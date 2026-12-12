@@ -27,7 +27,7 @@ def analyze(source: Path):
             if prev is not None:
                 delta = cv.absdiff(prev, roi)
                 row["change"] = round(float(delta.mean()), 3)
-                row["hold"] = row["change"] < .4 and np.count_nonzero(delta > 15) < 15
+                row["hold"] = row["change"] < .4 and int(np.count_nonzero(delta > 15)) < 15
                 if not row["hold"]:
                     flow = cv.calcOpticalFlowFarneback(prev, roi, None, .5, 3, 19, 2, 5, 1.1, 0)
                     moving = flow[::5, ::5].reshape(-1, 2) * 4.
