@@ -2,6 +2,7 @@
 import cv2 as cv
 import numpy as np
 from .timeline import H, W
+from .paper import diffuse
 
 
 def rounded(points, sizes):
@@ -10,7 +11,10 @@ def rounded(points, sizes):
     starts = np.r_[0, ends[:-1]+1]
     before, after = np.roll(points, 1, 0), np.roll(points, -1, 0)
     before[starts], after[ends] = points[ends], points[starts]
-    return np.stack((7*points+before, 7*points+after), 1).reshape(-1, 2)//8
+    handles = np.stack((before-points, after-points), 1)
+    cut = np.clip(handles//8, -14, 14)
+    cut[(points[:,0] < 1) | (points[:,0] >= W*16) | (points[:,1] < 1) | (points[:,1] >= H*16)] = 0
+    return (points[:,None,:] + cut).reshape(-1, 2)
 
 
 def draw(plates, scale=2):
@@ -30,5 +34,6 @@ def draw(plates, scale=2):
         y = cv.resize(y, (W, H), interpolation=cv.INTER_AREA)
     for i in (1, 2):
         planes[i] = cv.GaussianBlur(planes[i], (11,11), 2.15)
-    planes[0] = cv.GaussianBlur(y, (3,3), .62)
+    planes[0] = diffuse(y)
     return cv.cvtColor(cv.merge(planes), cv.COLOR_YCrCb2RGB)
+
