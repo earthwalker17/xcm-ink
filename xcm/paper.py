@@ -16,10 +16,13 @@ def paper():
     tooth = cloud(1)
     fibres = cv.GaussianBlur(tooth, (11,3), 2.6, sigmaY=.48)
     grain = .88*tooth + 2.2*fibres + .72*cloud(3) + .59*cloud(8) + .54*cloud(23)
-    return grain, .17*cloud(2)+.12*cloud(6), .17*cloud(2)+.1*cloud(6)
+    return grain, .08*cloud(2)+.075*cloud(6), .08*cloud(2)+.065*cloud(6)
 
 
-def diffuse(density, tile=512):
+def diffuse(density, tile=None):
+    if tile is None:
+        import psutil
+        tile = 256 if psutil.virtual_memory().available < 768 * 2**20 else 512
     # A guided diffusion pass. Preserve steep pen lines and dissolve
     # shallow quantization boundaries in the veils of diluted ink.
     result = np.empty_like(density)
@@ -31,8 +34,8 @@ def diffuse(density, tile=512):
             local = density[box].astype(np.float32)
             mean = cv.blur(local,(21,21))
             spread = cv.blur(local*local,(21,21)) - mean*mean
-            keep = cv.blur(spread/(spread+120.),(15,15))
-            soft = cv.GaussianBlur(local, (5,5), .53)
+            keep = cv.blur(spread/(spread+36.),(15,15))
+            soft = cv.GaussianBlur(local, (5,5), .435)
             wash = cv.blur(mean,(13,13))
             mixed = wash + keep * (soft-wash)
             # Let the paper displace the tips by a fraction of a pixel.
@@ -42,7 +45,7 @@ def diffuse(density, tile=512):
                               borderMode=cv.BORDER_REFLECT_101)
             edge = sample - cv.GaussianBlur(sample,(7,7),1.2)
             tint = np.clip(.20 + np.minimum(sample,255-sample)*.026,.20,1.05)
-            out = sample + .24*edge + grain[box]*tint
+            out = sample + .31*edge + .65*grain[box]*tint
             result[top:top+tile,left:left+tile] = np.clip(
                 out[top-y:top-y+tile,left-x:left-x+tile]+.5,0,255).astype(np.uint8)
     return result

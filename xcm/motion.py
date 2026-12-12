@@ -59,7 +59,7 @@ def light(rgb, n):
     layer = np.zeros((H,W), np.uint8)
     for i in np.flatnonzero((x>0)&(x<W)&(y>0)&(y<H)&(intensity>.035)):
         cv.circle(layer,(round(x[i]*16),round(y[i]*16)),round(5+18*size[i]**3),
-                  round(162*intensity[i]),-1,cv.LINE_AA,4)
+                  round(104*intensity[i]),-1,cv.LINE_AA,4)
     halo = cv.GaussianBlur(layer,(13,13),2.3)
     add = cv.addWeighted(layer,.9,halo,2.6,0)
     rgb[:] = cv.add(rgb, cv.merge((add,cv.convertScaleAbs(add,alpha=.84),cv.convertScaleAbs(add,alpha=.55))))
