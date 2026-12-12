@@ -1,6 +1,15 @@
 # Studio handoff
 
-The source clip stays outside version control. Run `uv sync --frozen` in this folder.
-The unit boundaries and sample ranges live in xcm.timeline. All frame indices are zero-based.
-After measurement the local shot index is in .local/analysis.json. The soundtrack and lettering
-are separate workstreams. The next gate is review of vector geometry on samples A, B and C.
+All 876 frames have been measured and fitted. The local drawing cache and
+private cue, direction and score files are excluded from version control.
+Full-resolution reels are in production. The most recent completed .mkv.json
+identifies a resume point. From the workspace root run these commands in order.
+
+    uv run xcm render --all --quality final --resume
+    uv run xcm audio
+    uv run xcm export
+    uv run xcm compare --all
+
+Open .local/report/index.html before publishing. Verify the Git object list,
+the master stream lengths, cue count, true peak, source-free demo and the
+remote commit. The reference video must stay out of all commits.
