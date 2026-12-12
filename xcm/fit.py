@@ -7,8 +7,8 @@ from .paths import Plate, store
 from .timeline import ROOT, W, H, read_index, init_cpu, digest, Meter, space, save
 
 # More levels in the light washes. The neutral point of the two pigments is 128.
-LIGHT = (255, 249, 241, 230, 218, 205, 191, 177, 163, 149, 135, 121, 107, 93, 79, 65, 51, 37, 24, 13, 4, 0)
-CHROMA = (0, 4, 9, 15, 22, 30, 39, 50, 62, 76, 92, 110, 127)
+LIGHT = (255, 251, 246, 240, *range(234, 9, -7), 6, 2, 0)
+CHROMA = (0, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, 78, 92, 108, 127)
 DRAWINGS = ROOT / "drawings"
 
 
@@ -51,14 +51,13 @@ def erase_letters(rgb, n):
     if n >= 773:
         # Under the title descender, keep the surrounding ink blooms intact.
         region = rgb[416:570, 340:940]
-        m = np.zeros(region.shape[:2], np.uint8)
-        m[13:133, 29:552] = 255
         # Paper is light and low contrast here. Interpolate its two margins.
         y = np.linspace(0, 1, 120, dtype=np.float32)[:,None,None]
         upper = cv.GaussianBlur(region[8:13], (39,5), 8).mean(0)
         lower = cv.GaussianBlur(region[133:138], (39,5), 8).mean(0)
         wash = (1-y)*np.maximum(upper,235) + y*lower
         region[13:133, 29:552] = wash[:,29:552]
+        region[5:18, 155:400] = np.maximum(region[5:18, 155:400], 246)
     elif n < 760:
         band = np.s_[575:702, 190:1090]
         m = mask(n)[band]
@@ -71,9 +70,9 @@ def fit(rgb, n):
     y, cr, cb = cv.split(cv.cvtColor(rgb, cv.COLOR_RGB2YCrCb))
     y = cv.GaussianBlur(y, (3,3), .55)
     detailed = 92 <= n < 195 or 304 <= n < 585 or 634 <= n
-    yield from polygonize(y, 0, LIGHT, .72 if detailed else .85, 1.75 if detailed else 2.75)
+    yield from polygonize(y, 0, LIGHT, .60 if detailed else .76, 1.45 if detailed else 2.35)
     for c, field in enumerate((cr, cb), 1):
-        small = cv.resize(field, (W//3+1, H//3), interpolation=cv.INTER_AREA)
+        small = cv.resize(field, (W//2, H//2), interpolation=cv.INTER_AREA)
         small = cv.GaussianBlur(small, (3,3), .68)
         for sign in (-1,1):
             yield from polygonize(small, c, tuple(128 + sign*v for v in CHROMA), .86, 3.5)
@@ -115,3 +114,4 @@ def prepare(selection=None, resume=False):
                 break
     if count != len(wanted):
         raise RuntimeError("Incomplete source or selection")
+
