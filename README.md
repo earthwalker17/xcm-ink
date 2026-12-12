@@ -1,8 +1,10 @@
 # XCM Ink
 
-A CPU animation studio for ink washes, traveling brush lines, and sample-free music.
-The public demo paints a landscape from equations. The study workflow fits editable
-contours to a locally supplied animation and renders those contours without reopening the movie.
+Can Python redraw 876 frames of Chinese ink-wash animation on a laptop?
+XCM Ink traces editable contours, paints them on textured paper, and synthesizes
+an instrumental score. The entire pipeline runs on the CPU.
+
+**[Read the original prompt · 中文 / English](PROMPT.md)** · [Run the demo](#render-the-demo) · [Production guide](docs/production.md) · [Study results](#study-results)
 
 ![A boat crosses pale water under a vermilion sun and a flock of birds](docs/evening-crossing.webp)
 
@@ -60,6 +62,18 @@ An MP4 alone cannot reproduce the exact editorial decisions or arrangement.
 
 See the [production guide](docs/production.md) for private inputs, rendering,
 resume behavior, output formats and measurement limits.
+
+## Study results
+
+The local study used a **29.2-second** clip at **1280 × 720 and 30 fps**.
+The first pass softened fine brushwork. Reducing the paper displacement and
+preserving more local contrast improved mean luma SSIM from **0.9529 to 0.9710**.
+All 30 detected motion landmarks aligned to the same frame as the reference.
+
+We compared every frame at half resolution, excluding the lower area reserved
+for bilingual captions and the revised end credit. The largest difference
+was a fast burst of gold particles. See the [verification notes](HANDOFF.md)
+for measurements and known limitations.
 
 ## Attribution and licensing
 
