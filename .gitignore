@@ -13,6 +13,11 @@
 *.zip
 *.ttf
 *.otf
+*.ink
+*.ffconcat
+*.aac
+*.flac
+*.pcm
 .local/
 output/
 private/
