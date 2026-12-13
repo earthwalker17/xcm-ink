@@ -285,16 +285,18 @@ def _cure(c,n):
     dim=key(n,(2129,0),(2175,.88),(2227,.66),(2264,.81),(2290,0))
     box(c,0,0,1280,540,mix(0xECEBEB,0x2D2A33,dim))
     bloom(c,640,275,778,W,220)
-    if n<2228:
+    if n<2224:
         _gather(c,n,False)
     elif n<2293:
         # The burst opens in a fan, with tapered, ragged ends.
-        phase=key(n,(2228,0),(2245,1),(2288,2.1))
+        phase=key(n,(2224,0),(2245,1),(2288,2.1))
         glow=key(n,(2228,1),(2281,.94),(2292,0))
-        bloom(c,640,278,823,SUN,glow*178)
+        spark=key(n,(2224,0),(2226,1),(2228,0))
+        box(c,0,0,1280,540,K,spark*255)
+        bloom(c,640,278,823,SUN,glow*178*(1-spark))
         for j in range(21):
             with place(c,640,405,1.03+.35*sin(j),j*12-120):
-                rgb=wash(0,0,76,-620,ROSE,SUN,0xFFF5B2)
+                rgb=wash(0,0,76,-620,ROSE,SUN,JADE if j%4==2 else 0xFFF5B2)
                 hair(c,(0,74,58,-255,163*sin(j+phase*2),-503,213*sin(phase+j),-730),
                      rgb,164,3,glow*245)
     blink=key(n,(2160,0),(2167,1),(2186,1),(2197,0),(2257,0),(2262,1))
@@ -322,22 +324,40 @@ def _change(c,n):
     if n<2354:
         box(c,0,0,1280,540,0xEAE8EA)
         bloom(c,657,280,658,W,218)
-    if n<2327:
-        x=key(n,(2315,690),(2322,888),(2326,653))
+    if n<2322:
+        x=key(n,(2315,690),(2319,813),(2321,878))
         girl(c,x,296,1.05,t=n/30,wind=.57,arms='pray',blink=1,
-             tilt=key(n,(2315,19),(2323,51)))
-        if n<2319:
+             tilt=key(n,(2315,19),(2320,53)))
+        if n<2320:
             return
-    if n<2334:
-        with place(c,678,240,1,(n-2320)*17):
-            for k in range(15):
-                y=-200+k*27
-                v=(n-2320)*71
-                hair(c,(810,y-v*.26,508,y-83,191,y+296,674-v,y-111),INK if k%2 else K,122,3)
+    if n<2332:
+        # On the turn the hair hides the profile. Two held drawings
+        # throw the roots up and left while the tips swing to the right.
+        pose=2322 if n<2326 else 2326 if n<2328 else 2328
+        x,y,angle={2322:(746,269,4),2326:(613,227,-127),2328:(619,48,-162)}[pose]
+        with place(c,x,y,1,angle):
+            for k in range(14):
+                v=k/13
+                x0=-138+276*v
+                tip=-1167+899*v+166*sin(k*1.7)
+                h=-44+602*v+162*cos(k*3)
+                hair(c,(x0,-64,43+304*cos(k*.89),419,tip*.73,h+315,tip,h),
+                     0x433E46 if k%3 else K,157,3)
+                for strand in range(4):
+                    shift=22*sin(k+strand)
+                    hair(c,(x0+shift,-74,x0+191*cos(k*.89),427,
+                            tip*.72,h+294+shift,tip+shift,h-3),K,12+14*strand,2,142)
+            oval(c,2,12,158,137,0x25222B)
+            for k in range(13):
+                with place(c,0,0,1,k*28):
+                    r=167+102*sin(1.47*k)
+                    hair(c,(0,9,-41,-126,r*.61,-198,r,-89),K,112,3)
+                    hair(c,(0,42,-5,-108,r*.64,-198,r,-89),0x514B54,51,1,147)
+                    hair(c,(7,-7,40,-189,r+68,-78,r,-222),K,34,3)
         return
     if n<2355:
-        x=key(n,(2334,183),(2338,425),(2344,899),(2348,1032))
-        y=key(n,(2334,376),(2338,343),(2344,176),(2348,131))
+        x=key(n,(2332,234),(2336,234),(2338,425),(2344,899),(2348,1032))
+        y=key(n,(2332,333),(2336,333),(2338,343),(2344,176),(2348,131))
         side=key(n,(2334,-1),(2339,0),(2346,1))
         for j in range(10):
             h=y-290+j*59
@@ -415,41 +435,67 @@ def _ruse(c,n):
         beast(c,x,y,.69,t=n/30,side=-1,tilt=-20,openjaw=ease((n-2430)/7))
         for j in (-1,1):
             hair(c,(x+737*j,38,x+355*j,212,x+459*j,298,x+239*j,407),W,22,4,198)
-    if 2470<=n<2519:
+    if 2508<=n<2548:
+        # Following the stroke into the sky, the distant ridge drops away.
+        a=key(n,(2508,0),(2512,1),(2518,.71),(2538,.5),(2547,0))
+        box(c,0,0,1280,540,wash(0,0,0,540,0x484449,0xACA7AD,0x79757C),255*a)
+        for j in range(14):
+            bloom(c,99*j,172+102*cos(.57*j),219,0xE2DDDF,a*87)
+    if 2470<=n<2511:
         a=key(n,(2470,23),(2484,-91),(2505,7),(2512,86))
         x=640+390*sin(.24*(n-2470))
         with place(c,x,209,1,a):
             hair(c,(1103,49,481,333,-33,-429,-301,175),K,137,3)
             hair(c,(1205,-23,531,360,-42,-475,-296,126),K,15,2,140)
-    if 2513<=n<2538:
-        u=ease((n-2513)/11)
-        hair(c,(689,-180,788,120,577,330,622,750*u),K,231,3)
+    if 2513<=n<2527:
+        u=ease((n-2513)/7)
+        hair(c,(689,-180,788,120,577,330,622,802*u-140),K,202,3)
         for j in range(28):
             with place(c,645,448,max(.08,u),j*7-97):
                 hair(c,(0,0,17,-76,14,-216,8,-254+88*sin(j)),K if j%3 else W,38,2)
         _spatter(c,642,494,314*u+1,W,238,138)
-    if n<2525:
+    if 2520<=n<2539:
+        # A mane of hooks grows out of the impact before the eyes surface.
+        rise=ease((n-2520)/10)
+        with place(c,638,456,1):
+            for side in (-1,1):
+                for j in range(7):
+                    x=side*(51+61*j)
+                    h=(198+638*rise)*(1-.05*j)
+                    y=-h*(.91+.14*sin(2*j))
+                    rgb=INK if j%2 else K
+                    hair(c,(0,88,-x*.3,-306*rise,x*1.51,y*.66,x,y),rgb,169,4,213)
+                    with place(c,x*.89,y*.69,1,side*(27+j*9),flip=side<0):
+                        hair(c,(-24,113,-195,-57,96,-109,13,12),rgb,87,3,208)
+                        hair(c,(-26,119,-148,-40,32,-68,6,-9),0xBAA599,8,3,129)
+    if n<2520:
         return
-    if n<2538:
-        for i in (-1,1):
-            for j in range(5):
-                x=640+i*(427+95*j)
-                hair(c,(640,345,x,188,x-145*i,147,x,-290),INK,153,3)
     if n>=2535:
         size=key(n,(2535,2.03),(2548,1),(2555,.91),(2569,1.19))
         y=key(n,(2535,579),(2542,221),(2550,192),(2560,169),(2570,153))
         beast(c,647,y,size,t=n/30,openjaw=ease((n-2556)/6))
         if n>=2548:
-            for j in range(7):
-                x=103+179*j
+            for j in (3,2,4,1,5,0,6):
+                x=86+181*j
                 dx=x-640
-                scale=.74+1.61*cos(j*1.9)**2
-            _person(c,x+dx*ease((n-2559)/11)*.59,544-scale*64+30*sin(j+n*.18),
-                        scale,n/25,back=True,reach=1.37*ease((n-2554)/11))
+                scale=.55+1.97*(abs(dx)/560)**1.57
+                jump=ease((n-2558+j%3)/9)
+                y=554-scale*62+26*sin(j+n*.18)+193*(1-ease((n-2548)/5))
+                _person(c,x+dx*jump*.49,y-63*jump,scale*(1+.67*jump),n/25,
+                        back=True,reach=1.37*ease((n-2554)/11))
         if n>=2563:
             for j in range(22):
                 with place(c,645,251,1,j*16):
                     hair(c,(718,0,516,8,392,-4,240,0),W,37,4,62)
+
+
+    if n<2548:
+        dust=key(n,(2518,0),(2524,1),(2529,.6),(2538,.5),(2547,0))
+        for j in range(25):
+            x=641+(j-12)*(28+36*ease((n-2518)/12))
+            y=457-143*abs(sin((j-12)*.19))*dust+51*cos(j*4.2)
+            _spatter(c,x,y,91+76*dust,0xF2EFF0,dust*156,413+j)
+        bloom(c,640,591,431,W,dust*211)
 
 
 def _stream(c, start, end, tangent, tail, width, color, alpha=225):
@@ -478,6 +524,32 @@ def _orbit(c,n):
     cy=key(n,(3066,432),(3087,382),(3118,294),(3153,269))
     u=ease((n-3108)/57)
     size=key(n,(3068,.94),(3117,.9),(3146,.52),(3172,.37))
+    if n<=3129:
+        # Three long, curving tips enter the empty sky before the orbit tightens.
+        opacity=238*(1-ease((n-3110)/19))
+        for i,(x,y,mid,tail,tip,w) in enumerate([
+                (794,-141,(357,14),(62,579),(605,327),153),
+                (1465,575,(922,-52),(66,179),(518,333),268),
+                (-173,-208,(17,157),(153,211),(712,246),127),
+                (647,722,(1053,353),(821,94),(472,351),128)]):
+            w*=.43
+            t=min(1,max(0,(n-3066-i*3)/(18+i)))
+            if t<=0:
+                continue
+            u=1-t
+            swing=ease((n-3080)/33)
+            tip=(tip[0]+135*swing,tip[1]-89*swing)
+            tail=(tail[0]+78*swing,tail[1]+86*swing*sin(.19*n+i))
+            start=(x,y)
+            def blend(a,b):
+                return tuple(u*f+t*g for f,g in zip(a,b))
+            a,b,d=blend(start,mid),blend(mid,tail),blend(tail,tip)
+            m=blend(a,b)
+            end=blend(m,blend(b,d))
+            for j in (-1,0,1):
+                knot=(m[0],m[1]+j*14*sin(n*.11+i))
+                hair(c,(*start,*a,*knot,*end),SUN if j else 0xFFF3D4,
+                     w if j==0 else w*1.18,3,opacity if j==0 else opacity*.41)
     for i in range(7):
         if n<3067+i*6:
             continue

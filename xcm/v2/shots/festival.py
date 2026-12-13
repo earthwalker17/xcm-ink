@@ -136,16 +136,16 @@ def _burst(c,n,start,x,y,r,hue,seed,span=38):
         angle=2*pi*(j+rng.uniform(-.33,.33))/69
         v=rng.uniform(.55,1.04)
         dx,dy=cos(angle)*reach*v,sin(angle)*reach*v
-        g=r*.54*u*u
-        w=(1.25+r*.01)*rng.uniform(.65,1.3)
-        start=1-rng.uniform(.18,.57)*(1-.87*u)
-        intensity=rng.uniform(.3,1)*a
+        g=r*1.26*u*u
+        w=(2.03+r*.0155)*rng.uniform(.74,1.3)
+        start=1-rng.uniform(.55,1.12)*(1-.56*u)
+        intensity=rng.uniform(.55,1)*a
         for k in range(5):
             t=start+(1-start)*k/5
             q=t+(1-start)*.19
             xy=(x+dx*t,y+dy*t+g*t*t,x+dx*q,y+dy*q+g*q*q)
-            alpha=255*intensity*(k+1)/5
-            line(c,*xy,w*2.9,hue,alpha*.23)
+            alpha=255*intensity*(k+3)/7
+            line(c,*xy,w*2.9,hue,alpha*.29)
             line(c,*xy,w,hue,alpha)
         dot(c,x+dx,y+dy+g,w*.48,w*.5,0xFFFFE1,255*intensity)
 
@@ -171,14 +171,14 @@ def _night(c,n):
             for i in range(7):
                 with place(c,0,0,.45,(i-3)*28):
                     twig(c,[(0,42),(7,70),(0,96)],17,0xEC4641,i)
-    _burst(c,n,2956,644,233,489,0xFF655B,39,25)
+    _burst(c,n,2956,644,211,521,0xFF796B,39,25)
     fireworks=[
         (2973,123,174,164,0xFFC589),(2981,695,271,183,0x89FFE1),
         (2983,308,411,91,0xFFDD94),(2984,1070,231,192,0xDEA5FF),
         (2989,835,44,125,0xFFB293),(3004,467,155,132,0xF9979F),
         (3014,1142,78,91,0xFFEDCE),(3015,185,38,192,0x77EAC5),
-        (3022,867,197,143,0xFFB1C0),(3027,729,235,89,0xFFD17B),
-        (3046,1001,120,83,0xAEFFFB),(3055,74,20,128,0xEE79B2)]
+        (3022,867,197,143,0xFFB1C0),(3040,763,42,198,0xFF8184),(3027,729,235,89,0xFFD17B),
+        (3043,266,18,181,0x91FFE1),(3053,1053,139,109,0xAEFFFB),(3055,74,20,128,0xEE79B2)]
     for j,(start,x,y,r,rgb) in enumerate(fireworks):
         if start-12<n<start:
             line(c,x,y+(start-n)*44,x+5,y+(start-n)*44+27,1.8,rgb,183)

@@ -6,35 +6,66 @@ from random import Random
 from functools import lru_cache
 
 from xcm.engine import canvas as sk
+from xcm.engine.brush import key
 
 from .reed import (K, W, at, blade, ease, fill, grad, line, loaded, mist,
                    orb, phase, shape, sheet, spray, wash)
 
 
 def _river(c,n):
-    turn = ease(n,1281,1308)
-    stretch = ease(n,1305,1339)
     grad(c,[0xd1cdcd,0xe1dddc])
     wash(c,13,W,67)
     if n < 1353:
-        if n<1298:
-            line(c,[(640,178),(640,550)],34,W,255*(1-ease(n,1281,1297)))
-        at(c,640,249-174*stretch,1+1.9*stretch**4)
-        path = [(0,i*9-324,20-17*turn) for i in range(37)]
-        for i in range(int(75*turn)):
-            p = i/74
-            path.append((272*sin(p*pi*.53),p*51,3+24*p))
-        for i in range(int(75*phase(n,1301,1323))):
-            p = i/74
-            path.append((271-610*p*p,51+p*73,27+49*p))
-        for i in range(int(75*phase(n,1323,1342))):
-            p = i/74
-            path.append((-339+837*p,124+31*p+291*p*p,76+p*408))
-        loaded(c,path,W,255,15,43)
-        c.restore()
+        # Carry a dry nib into three progressively wider bends. Pressure is
+        # vertical across the field so the fibres cannot fold at a tight turn.
+        y = key(n,(1281,613),(1290,419),(1297,332),(1305,245),(1317,209),
+                (1325,144),(1332,111),(1337,29),(1343,-418))
+        x = 640+53*ease(n,1299,1314)
+        w = 19-16*ease(n,1281,1304)
+        if n<1325:
+            opacity=255*(1-ease(n,1310,1325))
+            loaded(c,[(x-7*sin(i*.061),-70+(y+70)*i/38,w) for i in range(39)],
+                   W,opacity,26,11)
         if n<1296:
             orb(c,640,291+11*(n-1280),8,13,K,130)
-        sheet(c,W,255*ease(n,1332,1349))
+        spread=1+.41*ease(n,1317,1336)
+        vanish=ease(n,1324,1332)
+        curves = [
+            ((0,0),(0,28),(289,11),(289,55),w,15,1288,1303),
+            ((289-399*vanish,55-50*vanish),(289-529*vanish,91-71*vanish),
+             (-314,80),(-314,146-41*vanish),15-14*vanish,32,1303,1320),
+            ((-314,146-41*vanish),(-314,216-41*vanish),(289,170-32*vanish),
+             (289,262-28*vanish),32,55,1320,1328),
+            ((289,262-28*vanish),(289,345),(-510,398),(-640,686),55,178,1328,1334)]
+        for j,(start,b,d,tip,r0,r1,on,off) in enumerate(curves):
+            length=phase(n,on,off)
+            if length==0:
+                break
+            if j==0 and vanish==1:
+                continue
+            rng=Random(191+j)
+            curve=[]
+            for i in range(101):
+                t=length*i/100
+                q=1-t
+                a,h=(start[k]*q**3+3*b[k]*t*q*q+3*d[k]*t*t*q+tip[k]*t**3
+                     for k in (0,1))
+                pressure=(r0*q+r1*t)*(1+.04*sin(24*t)+.03*sin(73*t))
+                u=x+spread*a
+                v=y+h*(1+.25*ease(n,1331,1337))
+                curve.append((u,v,pressure))
+            fade=255*(1-ease(n,1324,1327)) if j==0 else 255
+            def fibre(offset):
+                return [(a,h+radius*(offset+rng.uniform(-.034,.034))) for a,h,radius in curve]
+            fill(c,fibre(1)+fibre(-1)[::-1],W,fade)
+            orb(c,u,v,pressure*.64,pressure,W,fade)
+            for i in range(21):
+                start=rng.randrange(32)
+                offset=rng.uniform(-1.13,1.13)
+                line(c,fibre(offset)[start:rng.randint(70,101)],rng.uniform(.5,3),
+                     W if abs(offset)>.75 else 0xbdb3c1,fade*(.52 if abs(offset)>.75 else .05))
+            spray(c,82+j,u,v,pressure*.88,pressure*.81,126,3,W,fade*.61)
+        sheet(c,W,255*ease(n,1335,1346))
     else:
         sheet(c,W)
     if n<1342:
