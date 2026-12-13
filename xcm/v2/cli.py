@@ -11,6 +11,9 @@ def register(commands):
         subs.add_parser(step)
     for step in ("analyze", "compare"):
         subs.add_parser(step).add_argument("--input", type=Path, required=True)
+    progress = subs.add_parser("progress", help="Summarize a local comparison or inspect pen lettering")
+    progress.add_argument("--report", type=Path, help="Folder containing frames.csv")
+    progress.add_argument("--lettering", action="store_true", help="Compare against private V1 cues")
     for step in ("render", "build"):
         cmd = subs.add_parser(step)
         cmd.add_argument("--resume", action="store_true")
@@ -23,6 +26,10 @@ def register(commands):
 
 def run(options):
     step = options.step
+    if step == "progress":
+        from .progress import review
+        review(options.report, options.lettering)
+        return
     if step == "list":
         for k, unit in UNITS.items():
             print(f"{k}  {(unit.start-IN)/FPS:7.3f}s   {unit.count:3} f   {unit.name}")
