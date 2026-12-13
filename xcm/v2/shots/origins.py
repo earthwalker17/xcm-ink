@@ -2,6 +2,7 @@
 from math import pi, cos, sin
 from random import Random
 
+from xcm.engine.brush import key
 from .reed import (K, W, at, blade, ease, fill, grad, line, loaded, mist,
                    orb, phase, shape, sheet, spray, wash)
 
@@ -47,6 +48,24 @@ def _eddy(c, n):
             line(c, [(x,y+w) for x,y,w in knots], .55+1.7*(k%4==0), K, 63)
         spray(c, 52, 412, -64, 210, 160, 170, 6, K, 177)
         c.restore()
+    # Lift the outer ink into broken, forked trails on the rising current.
+    lift = ease(n,133,175)*(1-ease(n,216,292))
+    if lift:
+        for side in (-1,1):
+            at(c,0,0,side,0,side)
+            for j in range(7):
+                start = .28*j + t*1.6
+                curve = []
+                for i in range(66):
+                    u = i/65
+                    a = start+4.6*u
+                    q = 110+208*u+17*cos(a*6+t*3+j*.23)
+                    x = q*cos(a)+u**3*(131+23*j)
+                    y = q*sin(a)+u**4*(223*sin(t+j))
+                    curve.append((x,y,(4+15*cos(j*2)**2)*sin(pi*u)))
+                loaded(c,curve,K,150*lift,37+j,3)
+                spray(c,109+j,x,y,86,44,75,6,K,174*lift)
+            c.restore()
     for j in range(24):
         knots = []
         p0 = j*.69+t*.52
@@ -125,12 +144,12 @@ def _grave(c,n):
     near = ease(n,345,380)
     bend = 465-730*travel
     for i in range(2):
-        y0 = 273+i*110+210*ease(n,379,408)
+        y0 = 262+i*110+209*ease(n,382,401)
         ribbon = []
         for j in range(100):
             a = j*.043-2.09
-            x = 740+200*near+870*sin(a)+bend
-            y = y0+90*sin(x*.006+travel*5)+130*cos(a)-70
+            x = 696+200*near+875*a+128*sin(a)+bend
+            y = y0+73*sin(x*.006+travel*5)+80*cos(a)-49
             ribbon.append((x,y,(120+i*42)*(.93+.07*sin(5*a))))
         loaded(c,ribbon,0x201d22, int(213*ease(n,323,350)),62+i,32)
     if n<407:
@@ -141,7 +160,15 @@ def _grave(c,n):
             s = rng.uniform(.42,1.36)
             _skull(c,x,y,s,rng.uniform(-32,32),0x302e31,int(245*ease(n,333,348)))
         t = phase(n,339,397)
-        at(c, 1650*t-216, 223+318*t+1333*(1-ease(n,340,352)), 2.55+2*sin(pi*t), -15+35*t)
+        # The near skull sinks as the next figure surges into its place.
+        if 345<=n<371:
+            _skull(c,777-12*(n-357),key(n,(345,584),(355,367),(365,546),(371,831)),
+                   3.2+.13*(n-345),12-2*(n-356),0x514e51)
+        x=key(n,(339,-442),(352,271),(359,112),(365,259),(375,658),(381,829),(393,419))
+        y=key(n,(339,781),(352,337),(359,252),(367,90),(373,19),(381,193),(385,839),(394,1519))
+        scale=key(n,(339,.76),(352,1.48),(364,2.9),(376,4.19),(383,5.23))
+        turn=key(n,(339,-21),(355,18),(363,28),(376,13),(382,47),(394,125))
+        at(c,x,y,scale,turn)
         for side in (-1,1):
             line(c,[(0,128),(side*44,23),(side*110,-17),(side*178,-82)],14)
             line(c,[(0,128),(side*44,23),(side*110,-17),(side*178,-82)],6,0x545053)
@@ -149,7 +176,12 @@ def _grave(c,n):
                 line(c,[(side*174,-79),(side*(178+d*5),-111+d*4),(side*(171+d*9),-123+d*2)],3)
             for y in range(30,111,17):
                 shape(c,(0,y,side*54,y-15,side*40,y+14,0,y+16), K, 255,-9)
-        _skull(c,0,0,1.3,35*t,0x575457,int(255*ease(n,338,350)))
+        _skull(c,0,0,1.15,16*t,0x575457,int(255*ease(n,338,350)))
+        for side in (-1,1):
+            blade(c,side*6,-49,side*47,-42,side*39,0,4,K,198)
+            for d in range(6):
+                blade(c,side*(d*4+9),11,side*24,24,side*22,35+d,1.6,K,122)
+        spray(c,73,36,-14,43,26,191,2.4,K,192)
         c.restore()
         spray(c, 54, 610+370*t, 212, 456, 144, 350, 8)
         wash(c,21,0x150f17,51,-180-201*t,-10,1805,779)

@@ -78,20 +78,20 @@ def _maelstrom(c,n):
     fall = ease(n,930,950)
     grad(c,[0x242227,0x59504f,0xb3a8a0])
     wash(c, 12, K, 57)
-    at(c,677,287-310*fall,1,-11+23*(1-u),1-.77*fall)
+    at(c,677,287-241*fall,1.19,-34+46*(1-u),1-.26*u-.57*fall)
     for i in range(5):
         for j in range(3):
             path = []
             for k in range(104):
                 p = k/103
                 r = (1-p)**1.15*821+(1-u)*114
-                a = i*2*pi/5+(n-898)*.027 - p*(1+8*u) + .093*sin(p*21+j*.21+n*.031)
+                a = i*2*pi/5+(n-898)*.027 - p*(1+10*u) + .046*sin(p*21+j*.21+n*.031)
                 wiggle = (1-u)*61*cos(p*37+j*.15-n*.29)+8*sin(p*71+i*2+n*.12)+6*cos(p*44+j*.4)
-                q = r+wiggle+j*19
-                path.append((q*cos(a),q*sin(a),11+17*sin(p*14+j)**2+10*(1-p)))
+                q = r+wiggle+j*19+7*sin(p*59+i*2.1+n*.04)
+                path.append((q*cos(a),q*sin(a),10+28*sin(p*14+j)**2+10*(1-p)))
             if j==2:
                 path = [(x,y,5+6*sin(k*.26)**2) for k,(x,y,w) in enumerate(path)]
-            loaded(c,path,0x591886 if j==2 else 0x050305,144 if j==2 else 231,4+i+j,16)
+            loaded(c,path,0x591886 if j==2 else 0x050305,107 if j==2 else 227,4+i+j,16)
             spray(c,21+i+j,path[53][0],path[53][1],98,81,239,6)
     spray(c,45,0,0,490,248,677,5)
     c.restore()
