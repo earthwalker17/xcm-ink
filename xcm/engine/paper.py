@@ -14,11 +14,11 @@ def stock(w, h):
         return cv.resize(small, (w,h), interpolation=cv.INTER_CUBIC)
 
     tooth = field(2.9, 1.6)
-    relief = .55 * tooth + .78 * field(13, 2) + 1.8 * field(27, 31) + 1.2 * field(151, 126)
+    relief = .55 * tooth + 1.04 * field(13, 2) + 2.45 * field(27, 31) + 1.2 * field(151, 126)
     # Add paper variation once to the three channels equally. Long fibres compress well.
     delta = np.rint(relief).astype(np.int16)
-    sx = np.arange(w,dtype=np.float32)[None,:] + .18*tooth + .26*field(9,8)
-    sy = np.arange(h,dtype=np.float32)[:,None] + .19*field(4,3) + .27*field(9,8)
+    sx = np.arange(w,dtype=np.float32)[None,:] + .37*tooth + .43*field(9,8)
+    sy = np.arange(h,dtype=np.float32)[:,None] + .32*field(4,3) + .47*field(9,8)
     return *cv.convertMaps(sx,sy,cv.CV_16SC2), delta
 
 
@@ -35,7 +35,7 @@ def finish(rgb, tile=512):
             dst = rgb[y:y+tile,x:x+tile]
             dh,dw = dst.shape[:2]
             b = np.s_[y-top:y-top+dh,x-left:x-left+dw]
-            cv.addWeighted(part[b],.90,haze[b],.10,0,dst)
+            cv.addWeighted(part[b],.84,haze[b],.16,0,dst)
             tone = grain[y:y+dh,x:x+dw]
             cv.add(dst,cv.merge((tone,tone,tone)),dst=dst,dtype=cv.CV_8U)
     return rgb

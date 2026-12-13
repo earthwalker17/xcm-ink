@@ -50,7 +50,7 @@ def caption(c, n):
             amount = min(1., (n - start + 1) / 3, (end - n) / 2)
             image, dx = _typeset(index)
             c.save()
-            c.translate(640, 420)
+            c.translate(640, 430 if 2109 <= n < 2117 else 420)
             c.scale(.5, .5)
             c.drawImage(image, dx, 0, None,
                         sk.Paint(Alphaf=amount))

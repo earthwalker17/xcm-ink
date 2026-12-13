@@ -29,9 +29,10 @@ def signature(unit, quality):
              *HERE.joinpath("lettering").rglob("*.py")]
     if unit.module != "lettering":
         files.append(HERE/"shots"/(unit.module+".py"))
-        files.extend(HERE.joinpath("characters").rglob("*.py"))
-        files.extend(f for f in HERE.joinpath("shots").rglob("*.py")
-                     if f.stem not in {u.module for u in UNITS.values()})
+        if unit.module in ("village", "power", "origins", "festival"):
+            files.extend(HERE.joinpath("characters").rglob("*.py"))
+        shared = {"origins": ("reed", "battle", "sha"), "lotus": ("reed",)}
+        files.extend(HERE/"shots"/(f+".py") for f in shared.get(unit.module, ()))
     key = hashlib.sha256(encoder_id())
     key.update(repr((quality,unit.start,unit.end,sk.__version__,np.__version__,cv.__version__)).encode())
     for f in sorted(files):
