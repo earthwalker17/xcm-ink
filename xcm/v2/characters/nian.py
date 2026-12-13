@@ -1,60 +1,104 @@
 """Nian in human and animal poses. Local origin at the bridge of the nose."""
 from math import sin, cos
 
-from .strokes import K, W, RED, GOLD, wash, mix, mark, shape, oval, bloom, hair, path
+from xcm.engine.brush import place
+from .strokes import K, W, RED, GOLD, wash, mix, mark, shape, oval, bloom, hair
+from .portrait import face
+from .gesture import costume, hands
 
 PEARL = 0xC2CDCF
 SKIN = 0xF3E6E4
 INK = 0x302B34
 
 
-def _locks(c, t, wind, glow, back=False):
-    # Each group follows a slightly different wave, trailing behind the head.
-    black = mix(0x08070C, 0xFBF7E3, glow)
-    sheen = mix(0x4A444F, 0xFFAFC1, glow)
-    slate = mix(0x312C37, 0xA0F3FB, glow)
-    shade = wash(-148, -89, 136, 204, black, slate, black, sheen)
-    if glow>.6:
-        p=61*sin(5*t)
-        iridescence = wash(-19,-193+p,61,186+p,0xAFE6EB,0xEEE59F,0xE8B7F2,
-                           0xB0BDF9,0xA5EEE2,0xF6FCBC,0xFFBBD6)
-        shade=wash(-17,-197,13,221,0xC0A4FA,0x91DFE9,0xFFFFE1,0xFFB5DB)
-    for i in (-1, 1):
-        c.save()
-        c.scale(i, 1)
-        f = sin(4*t+2*i)
-        g = sin(5*t+i)
-        b = 170*wind
-        if back:
-            mark(c, "0 -66 C151 -176 211 -59 183 41 C169 153 323 171 239 349 "
-                 "Q175 478 0 517Z", wash(0, 28, 0, 494, black, slate, black))
-            curves = [
-                (124, -51, 320+b, 36, 62+b, 124, 358+22*f+b, 193-178*wind+36*g, 132),
-                (157, 40, 205+b, 209, 337+b, 104, 318+22*g+b, 330-206*wind+58*f, 117),
-                (161, 61, 121+b, 212, 457+b, 304, 225+b, 451+46*f-258*wind, 96),
-                (114, 91, 297+b, 134, 82+b, 373, 275+35*g+b, 486-285*wind, 125),
-                (169, 8, 164+b, 218, 309+b, 197, 320+b+23*f, 80-80*wind-44*g, 47),
-            ]
-        else:
-            curves = [
-                (6, -165, 103, -244, 126+b*.5, -112, 167+b*.4, -199+18*f, 70),
-                (75, -157, 203, -161, 114+b, -20, 259+b*.5, -109+23*g, 71),
-                (109, -94, 190, -21, 230+b, -125, 279+b, 19-25*wind+27*f, 68),
-                (151, -41, 136+b, 11-98*wind, 281+b, -27, 245+b, 128-131*wind+34*g, 65),
-                (143, -11, 225+b, -48, 304+b, 87, 224+b+34*g, 119+31*f-80*wind, 23),
-                (48, -165, 193, -184, 134+b, -53, 233+b*.6, -126+22*f, 31),
-            ]
-        for j, (*coords, width) in enumerate(curves):
-            if i < 0:
-                coords[-2] += 16*sin(j)
-                coords[-1] -= 13*cos(j)
-            base = iridescence if glow>.6 else black
-            hair(c, coords, base if j % 3 else shade, width, 6)
-            x, y, u, v, h, k, m, n = coords
-            hair(c, (x, y-10, u-9, v-14, h+5, k-13, m, n), sheen,
-                 width*.25, 4, 135)
-            hair(c, (x, y, u+12, v+5, h+16, k+7, m+f, n+g), black, width*.16, 2, 201)
-        c.restore()
+def _locks(c, t, wind, glow, back=False, turn=0):
+    """Each lock springs from a fixed root. Length delays both lift and recoil."""
+    black = mix(0x07060B, 0xFFFADE, glow)
+    shine = mix(0x5A535C, 0xFFC3D5, glow)
+    light = wash(-35,-196,51,214,0xB6E5ED,0xFFEEB9,0xE0A5F3,0x90ECE2,0xFFB9CB)
+    base = wash(0,-42,0,221,black,mix(0x39353B,0xADEAE9,glow),mix(0x968F96,W,glow))
+    for side in (-1, 1):
+        with place(c,flip=side<0):
+            if back:
+                mark(c,"-6 -72 C105 -184 181 -88 178 31 Q151 110 180 148 "
+                     "Q251 248 185 414 L-6 470Z",base)
+                strands = [
+                    (132,-52,226,-27,107,78,193+20*side,136,68),
+                    (134,-9,198,129,292,90,275,221,53),
+                    (134,24,128,173,309,147,227,355,41),
+                    (106,16,94,107,163,90,100,148,27),
+                    (159,56,131,153,288,199,243,334,73),
+                ]
+            elif side < 0:
+                strands = [
+                    (2,-188,79,-261,113,-122,148,-205,42),
+                    (26,-142,122,-192,176,-136,189,-79,66),
+                    (106,-128,205,-125,163,-4,241,-79,77),
+                    (122,-38,171,-15,218,16,228,-18,41),
+                    (137,-8,200,-50,268,-2,237,93,71),
+                    (129,10,217,-14,246,55,194,98,43),
+                    (135,-23,174,-51,235,-34,255,43,17),
+                ]
+            else:
+                strands = [
+                    (0,-193,71,-247,103,-138,174,-206,49),
+                    (34,-145,133,-255,218,-110,190,-66,63),
+                    (87,-113,235,-153,166,-13,251,-70,101),
+                    (117,-65,165,0,218,-70,256,1,58),
+                    (147,-21,140,130,282,161,279,57,51),
+                    (157,-6,163,53,244,16,236,83,27),
+                    (157,12,157,71,224,176,279,85,12),
+                ]
+            if wind and not back:
+                drift = side*turn*wind
+                hair(c,(74,-88,225-64*drift,124,311-214*drift,-203,
+                        397-283*drift,51+153*max(0,drift)),base,176,2,wind*184)
+            for j,(x,y,u,v,h,k,m,n,width) in enumerate(strands):
+                length = .3+.7*min(1,abs(n-y)/160+j*.07)
+                wave = sin(4*t-length*2+side+j*.76)
+                flutter = sin(5*t-3*length+side*j)
+                # At full lift each tip curls in a different direction.
+                lift = wind*(.92+.08*wave)
+                if back:
+                    fan = ((204,108,293,-12,351,69),
+                           (209,169,369,15,412,193),
+                           (240,180,344,63,377,253),
+                           (156,148,258,82,301,174),
+                           (157,179,401,75,366,314))
+                else:
+                    fan = ((78,-271,113,-119,192,-230),
+                           (171,-258,159,-49,302,-163),
+                           (191,26,331,-261,398,-38),
+                           (186,97,371,-150,437,49),
+                           (320,182,377,-82,340,147),
+                           (166,110,285,102,305,61),
+                           (263,135,415,-118,399,-9))
+                a,b,d,e,f,g = fan[j]
+                trail = turn*wind
+                u += (a-u)*lift - side*64*trail
+                v += (b-v)*lift
+                h += (d-h)*lift - side*214*trail
+                k += (e-k)*lift+13*wave+47*lift*sin(2*j+side)
+                m += (f-m)*lift - side*283*trail + 12*wave
+                n += (g-n)*lift+13*flutter+59*lift*sin(j+side)
+                if trail*side>0:
+                    n += 153*trail
+                if back:
+                    hair(c,(x,y,u+2,v+22,h,k+26,m,n+28),base,width*1.35,1,123)
+                hair(c,(x,y,u,v,h,k,m,n),light if glow>.6 else black,width,2)
+                hair(c,(x,y-6,u-2,v-16,h,k-11,m,n),shine,width*(.34+.29*wind),2,130+59*wind)
+                hair(c,(x,y,u+7,v+12,h+12,k+9,m+4,n+4),black,width*.47,2,197)
+                if wind and j in (1,3,4):
+                    hair(c,(x,y,u,v+21,h+32,k-27,m,n-25),shine,width*.54,2,wind*159)
+                if j in (0,2,4):
+                    hair(c,(x,y,u,v+width*.51,h+18,k+14,m+4,n+13),black,9,2,178)
+                    hair(c,(x,y,u-8,v-width*.49,h+10,k-8,m+3,n-9),shine,6,1,140)
+                    for i in range(4):
+                        a = i*4-10
+                        hair(c,(x,y+a,u+a,v+width*.58,h+a,k+16+a,m+a,n+2*a),
+                             black,1.1+i*.36,1,160)
+    if not back:
+        hair(c,(0,-192,-1,-242,-54,-262,-85+14*sin(t*3),-234),black,10,2)
 
 
 SLATE = 0x4D555A
@@ -213,165 +257,24 @@ def beast(c,x,y,s=1,*,t=0,tilt=0,side=0,openjaw=0,full=True):
     c.restore()
 
 
-def _eye(c, blink, gaze, look, fierce, wound):
-    # Local space is the right side of the drawing. The upper lid has a red rim.
-    c.save()
-    c.translate(57, 0)
-    c.rotate(fierce*-8)
-    c.save()
-    c.translate(0, 10*blink)
-    c.scale(1, max(.02, 1-blink))
-    outline = "-35 10 Q-28 -12 -9 -15 Q29 -18 45 -28 Q35 24 -15 17 Q-25 16 -35 10Z"
-    mark(c, outline, W)
-    c.save()
-    c.clipPath(path(outline), doAntiAlias=True)
-    x = -4+gaze*17
-    y = look*10
-    oval(c, x, y, 12, 13, wash(0, -11, 0, 12, K, 0x928B92, 0x514C54))
-    oval(c, x, y, 12, 13, K, w=2.4)
-    oval(c, x+.5, y, 5.4, 6.6, K)
-    oval(c, x-4, y-5, 2.1, 2.1, W, 242)
-    c.restore()
-    mark(c, "47 -27 Q36 26 -21 16 Q-2 23 26 13 Q45 2 47 -27", K)
-    mark(c, "48 -28 Q43 0 21 17 Q43 11 48 -28 M-28 -9 Q-17 -29 8 -28 Q36 -26 47 -33 "
-         "Q38 -19 28 -20 Q-19 -17 -28 -9", RED)
-    mark(c, "-31 -9 Q-18 -33 11 -28 Q-12 -28 -31 -9 M-38 11 Q-27 7 -30 13Z")
-    c.restore()
-    c.save()
-    c.translate(0, 5*blink)
-    c.scale(1, 1-.88*blink)
-    mark(c, "-34 11 Q-28 -14 -8 -17 C13 -22 36 -17 55 -38 Q48 -18 19 -14 "
-         "C-8 -11 -20 -20 -34 11")
-    c.restore()
-    if blink:
-        mark(c, "-34 7 Q16 14 48 -16 Q30 16 -34 7", RED, a=230*blink)
-        mark(c, "-34 9 Q5 16 52 -11 Q29 16 8 15Z", K, a=255*blink)
-    if wound:
-        mark(c, "10 31 L45 20 M16 37 L34 32 M22 48 L42 53", INK, 1.2, 146)
-    c.restore()
-    c.save()
-    c.translate(15, -23+fierce*8)
-    c.rotate(fierce*9+1.5*blink)
-    mark(c, "0 0 Q8 -26 81 -40 C51 -31 14 5 0 0")
-    hair(c, (2, -4, 27, -30, 55, -30, 85, -42), K, 2.1, 2)
-    c.restore()
-
-
-def _face(c, t, blink, gaze, look, glow, wounded, smile, fierce, mouth, wind):
-    rim = mix(0x09080D, 0xF4ECC9, glow)
-    glint = mix(0x4F4C59, 0xF9A4DE, glow)
-    oval(c, 0, -47, 153, 161, rim)
-    f = sin(t*3.5)
-    for i in (-1, 1):
-        c.save()
-        c.scale(i,1)
-        shape(c, "79 21 Q132 -28 181 -40 C145 -3 145 43 93 56Z",
-              wash(139, -20, 138, 46, SKIN, W), 3.6)
-        mark(c, "104 21 Q138 -11 161 -24 Q139 -8 127 8 Q143 -4 119 28 Q131 8 123 12Z")
-        c.save()
-        c.translate(102, 51)
-        c.rotate(-10+5*i*f-36*wind)
-        oval(c, 0, 22, 1.1, 27, INK)
-        oval(c, 0, 51, 10, 12, 0x9B1727)
-        oval(c, -2, 48, 7, 6, RED)
-        bloom(c, -4, 47, 9, 0xFF9C96, 154)
-        c.restore()
-        c.restore()
-    shape(c, "0 -157 Q130 -101 115 15 Q110 76 23 130 Q6 144 0 144 "
-          "Q-11 141 -26 128 Q-108 77 -115 15 Q-133 -104 0 -157Z",
-          wash(0, -122, 0, 102, W, 0xE4CFCA, SKIN, W), 2.6)
-    mark(c, "-32 123 Q0 148 30 123 Q7 146 0 146 Q-9 147 -32 123")
-    bloom(c, 0, -57, 47, 0xE58878, 92)
-    mark(c, "0 -104 C20 -87 7 -81 0 -20 C-6 -81 -20 -87 0 -104",
-         wash(0, -104, 0, -19, 0xE67B6A, RED, 0xD75050))
-    mark(c, "-3 45 Q-11 48 -1 58 Q-4 54 -3 45 M-2 58 Q-11 52 -6 49Z")
-    if fierce > .15:
-        mark(c, "-12 -21 Q-6 -18 -6 2 Q-9 -14 -12 -21", K, a=255*fierce)
-    if wounded:
-        mark(c, "-84 58 L-49 33 M-65 44 L-37 30 M30 93 L44 98 M41 90 L49 92",
-             INK, 1.5, 171)
-    if smile > 0:
-        mark(c, f"-28 74 Q-4 {75+11*smile:.1f} 27 74 Q3 {81+10*smile:.1f} -28 74")
-        mark(c, "-30 75 Q-26 68 -21 72 Q-25 71 -27 75 M27 75 L21 72 Q27 70 27 75")
-    else:
-        c.save()
-        c.translate(0, 82)
-        c.scale(1, .5+mouth)
-        shape(c, "-20 1 Q-6 -6 8 -4 Q21 -3 20 5 L-19 5Z", W, 2.3)
-        mark(c, "-19 5 Q-30 0 -6 -4 Q-25 0 -12 5 M16 5 Q23 -2 7 -3 Q26 -4 20 5")
-        c.restore()
-    for i in (-1, 1):
-        c.save()
-        c.scale(i,1)
-        _eye(c, blink, gaze*i, look, fierce, wounded and i>0)
-        c.restore()
-    # Black hair divides off centre. The wet veils catch light at their edge.
-    mark(c, "-4 -144 C-66 -86 -138 -86 -104 23 Q-159 -57 -116 -131 C-106 -167 "
-         "-34 -228 4 -181 C59 -211 157 -139 132 -30 Q125 -76 -4 -144", rim)
-    mark(c, "1 -145 C72 -116 130 -44 99 35 C137 -31 144 -111 1 -145", rim)
-    hair(c, (-92,-45,-155,-117,-28,-234,0,-150), glint, 26, 5, 123)
-    hair(c, (-114, 10,-141,-71,-17,-120,-7,-164), glint, 18, 6, 160)
-    hair(c, (5,-151,100,-119,125,-21,102,30), glint, 7, 4, 143)
-    hair(c, (5,-143,44,-97,26,-69,8,-28+5*f), rim, 5, 5)
-    hair(c, (-3,-143,-19,-89,-137,-50,-111-9*f,48), rim, 4, 4)
-    hair(c, (-5,-145,-10,-103,-37,-81,-61,-62), rim, 3.5, 4)
-    hair(c, (2,-170,-23,-250,-67-18*f,-234,-86,-211), rim, 11, 5)
-    hair(c, (-7,-180,-41,-203,-91,-134,-115,-78), W, 8, 5, 110)
-    hair(c, (11,-173,39,-195,52,-180,86,-140), W, 6, 4, 122)
-
-def _palm(c, gesture):
-    if gesture == 'fist':
-        shape(c, "-35 21 C-55 -6 -69 -29 -52 -38 Q-46 -55 -33 -48 Q-21 -64 -9 -52 "
-              "Q1 -58 8 -47 Q30 -42 31 -6 Q35 9 23 27Z", SKIN, 4)
-        mark(c, "-33 -47 Q-26 -43 -28 -13 Q-23 -36 -33 -47 M-10 -52 Q-3 -35 -9 -11 "
-             "Q-2 -29 -10 -52 M9 -46 Q16 -39 14 -15 Q21 -40 9 -46")
-    else:
-        shape(c, "-25 19 Q-37 10 -39 -11 C-50 -30 -61 -37 -51 -42 Q-48 -45 -26 -23 "
-              "L-30 -87 Q-29 -101 -22 -85 L-15 -40 L-9 -104 Q-5 -118 0 -104 L0 -40 "
-              "L12 -92 Q19 -107 20 -88 L14 -39 L29 -72 Q37 -81 36 -65 L24 -13 "
-              "Q24 6 13 20Z", SKIN, 3)
-        mark(c, "-29 -21 Q-8 -25 1 -1 Q-10 -26 -29 -21 M4 -27 L16 -21 L7 -26")
-    shape(c, "-32 10 Q-1 0 26 15 L27 66 L-32 58Z", INK, 3)
-
-
-def _arms(c, t, arms, lift, wound):
+def _arms(c, arms, wound):
     for i in (-1, 1):
         c.save()
         c.scale(i, 1)
-        if arms=='pray':
-            shape(c,"153 204 Q202 253 228 344 Q237 405 176 397 L147 337 L117 254Z",SKIN,4)
-            shape(c,"13 258 Q67 249 103 301 L225 353 Q230 416 169 400 L7 322Z",INK,3)
-            shape(c,"0 211 L4 104 Q16 91 19 131 Q29 105 31 150 Q44 117 48 182 "
-                  "L62 164 L47 240 L74 273 Q26 288 0 272Z", W, 3)
-            mark(c,"15 194 L19 132 M26 185 L32 143 M45 202 L45 165", K, 2)
-        elif arms in ('face','raised') or (arms=='fist' and i<0):
-            f = 1 if arms=='face' else 0
-            x, y = (229-98*f, 99+18*f-50*lift)
-            if arms=='fist':
-                x,y=188+19*sin(6*t),232-103*lift
-            shape(c, "160 185 Q184 201 225 345 Q249 419 194 417 Q156 408 144 301 L123 225Z",
-                  SKIN, 4)
-            shape(c, f"{x-28:.1f} {y+14:.1f} L{x+24:.1f} {y+11:.1f} L223 363 "
-                  "Q233 442 171 409 L164 375Z", wash(113, y, 234, 398, K, INK), 4)
-            c.save()
-            c.translate(x, y)
-            _palm(c, arms)
-            c.restore()
+        shape(c, "136 206 Q187 211 206 381 L155 394 Q130 312 120 257Z", SKIN, 4)
+        if wound or i<0:
+            shape(c, "122 243 Q155 258 185 250 L202 372 Q183 387 148 382Z", W, 3)
+            mark(c, "132 271 Q166 295 190 280 M139 323 Q151 305 192 302 M144 350 "
+                 "Q168 335 194 335", INK, 2)
+        if arms=='carry' or (i<0 and arms=='candy'):
+            tx = 26 if arms=='candy' else 107
+            yy = 350 if arms=='candy' else 406
+            shape(c, f"151 359 Q191 328 208 385 Q216 432 {tx} {yy+15} "
+                  f"L{tx} {yy-17}Z", INK, 4)
         else:
-            shape(c, "136 206 Q187 211 206 381 L155 394 Q130 312 120 257Z", SKIN, 4)
-            if wound or i<0:
-                shape(c, "122 243 Q155 258 185 250 L202 372 Q183 387 148 382Z", W, 3)
-                mark(c, "132 271 Q166 295 190 280 M139 323 Q151 305 192 302 M144 350 "
-                     "Q168 335 194 335", INK, 2)
-            if arms=='carry' or (i<0 and arms=='candy'):
-                tx = 26 if arms=='candy' else 107
-                yy = 350 if arms=='candy' else 406
-                shape(c, f"151 359 Q191 328 208 385 Q216 432 {tx} {yy+15} "
-                      f"L{tx} {yy-17}Z", INK, 4)
-            else:
-                shape(c, "153 370 Q189 390 201 346 Q214 383 187 512 L152 512Z", INK, 4)
-                shape(c, "156 499 Q138 526 150 548 L161 529 Q168 563 179 555 Q197 542 182 504Z",
-                      SKIN, 3)
+            shape(c, "153 370 Q189 390 201 346 Q214 383 187 512 L152 512Z", INK, 4)
+            shape(c, "156 499 Q138 526 150 548 L161 529 Q168 563 179 555 Q197 542 182 504Z",
+                  SKIN, 3)
         c.restore()
     if arms=='carry':
         for x,y in [(-75, 334),(-4, 321),(72,332)]:
@@ -439,19 +342,24 @@ def _robe(c, t, wound, wind):
 
 
 def girl(c,x,y,s=1,*,t=0,blink=0,gaze=0,tilt=0,glow=0,wounded=False,arms='down',
-         full=True,smile=0,look=0,wind=0,lift=0,fierce=0,mouth=0,scars=False):
-    """The eye line is y=0. Gesture and look are independent of the camera."""
-    c.save()
-    c.translate(x, y)
-    c.scale(s, s)
-    _locks(c, t, wind, glow, True)
-    if full:
-        _robe(c,t,wounded,wind)
-    c.save()
-    c.rotate(tilt)
-    _locks(c, t, wind, glow)
-    _face(c,t,blink,gaze,look,glow,wounded or scars,smile,fierce,mouth,wind)
-    c.restore()
-    if full:
-        _arms(c,t,arms,lift,wounded)
-    c.restore()
+         full=True,smile=0,look=0,wind=0,fierce=0,mouth=0,scars=False,yaw=0,
+         pitch=0,brow=0,focus=0,shade=0,reach=None,nod=0):
+    """Translate the torso once. Pivot the head and hair together above the neck."""
+    with place(c,x,y,s):
+        with place(c,0,nod,1,tilt):
+            _locks(c,t,wind,glow,True,yaw)
+        if full:
+            if reach:
+                costume(c,reach,shade)
+            else:
+                _robe(c,t,wounded,wind)
+        with place(c,0,nod,1,tilt):
+            _locks(c,t,wind,glow,turn=yaw)
+            face(c,t,blink=blink,gaze=gaze,look=look,glow=glow,scars=wounded or scars,
+                 smile=smile,fierce=fierce,mouth=mouth,wind=wind,yaw=yaw,pitch=pitch,
+                 brow=brow,focus=focus,shade=shade)
+        if full:
+            if reach:
+                hands(c,reach,shade)
+            else:
+                _arms(c,arms,wounded)
