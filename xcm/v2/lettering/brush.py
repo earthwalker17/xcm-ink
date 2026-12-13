@@ -6,6 +6,7 @@ from random import Random
 
 from xcm.engine import canvas as sk
 from .han import CHINESE
+from . import running
 
 
 @lru_cache(maxsize=256)
@@ -61,6 +62,10 @@ def hanzi(letter, headline=False):
 
 def chinese(text, size):
     """Spaced brush lettering, optically centered."""
+    # Keep the original display lettering for the title and seal. Switch
+    # dialogue a whole line at a time so adjacent characters share one hand.
+    if all(ch == " " or ch in running.SCRIPT for ch in text):
+        return running.line(text, size)
     width = size * sum(.5 if ch == " " else 1.0 for ch in text)
     x = (size - width) / 2
     path = sk.Path()
