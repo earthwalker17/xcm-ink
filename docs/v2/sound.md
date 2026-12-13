@@ -27,8 +27,22 @@ an exclusive out point and strings in both languages. The cue list drives
 both burn-in and subtitle files. The translations preserve the pauses
 between phrases and keep the names Nian and Sha consistent.
 
-The [Chinese pen](../../xcm/v2/lettering/brush.py) turns the project's
-[gesture alphabet](../../xcm/v2/lettering/han.py) into variable-width strokes.
+The [Chinese pen](../../xcm/v2/lettering/brush.py) selects a hand for a
+whole line. The [running hand](../../xcm/v2/lettering/running.py) currently
+covers cues 1, 2, 3 and 10. Other lines use the original
+[gesture alphabet](../../xcm/v2/lettering/han.py) until every character on
+the line has a new design. The title and seal call the original pen directly.
+
+To edit a running character, open [the stroke list](../../xcm/v2/lettering/script.py).
+Each stroke starts with a nib angle in degrees followed by triples of x,
+y and brush breadth in a 100-unit square. A cubic passes through the positions.
+Pressure eases between knots as the nib turns. A short series of closely
+spaced knots gives a turn time to pool. The final stroke of 之, for example,
+presses into the foot before lifting at the right edge. The brush sweeps a
+flattened, asymmetric tip between positions. The hulls have a common winding
+so that overlapping ink fills cleanly. Set the advance, baseline offset and
+wrist rotation in `SPACING`. Check counters at playback size.
+
 [Latin letters](../../xcm/v2/lettering/roman.py) use constructed stems, bowls,
 serifs and advance widths. These inventories cover the edit. New text may
 require additional pen definitions. The pen paths are authored independently

@@ -2,41 +2,79 @@
 
 ## Start here next time
 
-**Next session — A, Nian's human performance and the Chinese lettering pilot.**
+**Next session — B, supporting cast, physical exchanges and the full pen.**
 The maintainer accepts the source-free reconstruction. The current film is
-a working cut, **not approved for publication**. Keep the public code,
-private viewing copy and future permission to publish the movie separate.
-Preserve `film-v1.0` and `film-v2.0`. The latter points to `e1211c0` and is
-the comparison baseline. This handoff adds review tools and leaves the film unchanged.
+a private working cut. Movie publication still requires approval. Preserve
+`film-v1.0` and `film-v2.0`. The latter points to `e1211c0` and stays the
+comparison baseline. Pass A changed the program and local previews only.
 
-Read the [refinement brief](docs/plans/v2-refinement.md) and follow A directly.
-The maintainer has already specified the priorities and allows parallel agents
-for different actors and lettering. Give each file one owner. Run costly
-renders in sequence. Work in English and report to the maintainer in Chinese.
+Read the [refinement brief](docs/plans/v2-refinement.md) and follow B directly.
+Review [pass A](docs/v2/pass-a.md), then open the frozen comparison in
+`.local/v2/film-v2.0/report/index.html`. Use source frames throughout and
+subtract 100 for the output clock. The maintainer allows parallel work on
+different actors and lettering. Keep one owner per file and serialize heavy
+jobs. Work in English and report to the maintainer in Chinese.
 
-1. Open `.local/v2/film-v2.0/report/index.html` and
-   `.local/v2/film-v2.0/lettering-review/pairs.png`. Watch the local
-   `xcm-v2.MP4` and the archived MP4 around the pullback and fist closure.
-   Subtract 100 from source frames to locate the output.
-2. Start on the eye, face, shoulder and hand in U08, especially 2090–2119
-   and 2186–2261. Prove the change in motion before extending the model.
-   In parallel redraw the pen on cues 1, 2, 3 and 10 using V1 as the
-   visual standard. Keep the V1 outlines local. Protect the end title.
-3. Compare against the frozen cut, record defects and improvements, commit
-   the work and advance the **next session** entry here. Carry open items into
-   the remaining budget. No new brief is needed.
+1. Prove the most difficult exchange first. Match the child and sweet at
+   1736–1803, the basket at 1845–1904 and the reach at 1555. Stage both
+   hands and the prop in a common coordinate system. Carry the shoulders
+   and bandaged torso through Nian's new profile at 1644–1659.
+2. Check the two fighters and the kneel at 582, 622, 656 and 720. Vary the
+   neighbours at 2629, the helper and elder at 2024 and the retreat at 2555.
+   Keep the A portrait, wrist and camera controls intact in shared scenes.
+3. Add the 148 remaining distinct characters to `script.py`, including
+   their optical settings. The four A lines are the pilot. A line changes
+   hand automatically once it has full coverage. Proof all 36 lines, the
+   long cue 24, fades, English clearance and the title. Compare the ten
+   identical V1 lines again with `uv run xcm v2 progress --lettering`.
+4. Keep before and after motion proofs, commit the work and update this
+   handoff for C. No new brief is needed.
+
+### Completed A · local review
+
+- The [new human model](docs/v2/animation.md) projects the eye through the
+  pullback. It stages the glance, open hand, curl, grip, recoil and prayer.
+  Waking, turning and flying use the same face. The four pilot lines
+  (1, 2, 3, 10) have 26 original [running characters](docs/v2/sound.md).
+  The 3390 title drawing matched the frozen code pixel for pixel.
+- Open `.local/v2/pass-a/U08-A.mp4` for the 305-frame 1280 × 540 preview
+  with the existing synthesized score. `compare-A.mp4` stacks the reference,
+  frozen MP4 and A in that order. Both use the same music excerpt from
+  output sample 3056000 through 3543999. Playback checks covered the two
+  30 fps clips, D, Wake, Turn and Radiance. The decoded mono downmix and
+  the WAV excerpt correlated at 0.99967 with a peak lag of zero samples.
+- In the same folder, `one.mp4` is the 172-frame first motion proof.
+  `two.mp4` is the silent U08 take, `match-*.jpg` are matched stills and
+  `beats.jpg` and `around.jpg` show transitions and adjacent scenes.
+  `two.csv` compares with the frozen release, `U08-study.csv` holds the
+  matching baseline preview. See `pilot.png`, `caption.jpg`, `full*.png` and
+  `.local/v2/lettering-review/pairs.png` for the pen and title.
+- Matching 540-line U08 previews improved from 0.46281 to 0.50449 SSIM
+  and 6.2343 to 5.6425 px. The A score for 2090–2261 was 0.59428. Five
+  of six mark samples passed. The beast at 1129 is still high. The four
+  lines' aspect and ink errors fell to 2.51% and 3.74%. On all ten lines
+  the errors are 5.95% and 11.84%. No new full-cut scores are available.
+- Carry the broad first ink strike at 2225, clean edge on the iris at
+  2094–2098, thin wrists near 2300 and grouped locks at the turn into
+  final triage. The closure and blink timing are deliberate. Review the
+  lifted hair and the turn through 2322 together with the beast in C.
+- `uv sync --frozen`, `uv run xcm doctor`, 69 tests, D and U08 previews,
+  resume, progress and the lettering proof passed. The six frozen V2
+  delivery hashes still match. No V1 paths, final reels or exports were
+  replaced. The original 13 final signatures describe the frozen code.
+  Do not export against them as if they contained A. Use the build and
+  archiving steps below only when assembling the candidate in C.
 
 ### Remaining production budget
 
-Plan for **three art sessions and one final review at most**. Combine C and D
+Plan for **two more art sessions and one final review at most**. Combine C and D
 if the work is ready. The shares estimate creative effort, excluding unattended
 render time. One cold production build took 65 minutes. Allow roughly two
 such builds for final delivery and independent verification.
 
 | Session | Effort | Main work and exit evidence |
 | --- | ---: | --- |
-| A · next | 30% | U08 face, hand, hair, costume and pose model. Compare D and the earlier pupil pullback at speed. Review the four pilot lines and the title. |
-| B | 30% | U03, U06, U07, U10 and village extras. Fix proportions, profiles, contacts and crowd acting. Finish and proof all 174 Chinese characters across 36 cues. |
+| B · next | 30% | U03, U06, U07, U10 and village extras. Fix proportions, profiles, contacts and crowd acting. Finish and proof all 174 Chinese characters across 36 cues. |
 | C | 25% | U05, U09, U11, U12. Refine animal anatomy, turns, landings, flight and remaining close-ups. Check all twelve story units for continuity. Produce a complete candidate. |
 | D · last | 15% | One bounded correction pass on the largest remaining defects, final encode, matched comparisons, listening, tests and independent rebuild. Give the maintainer the best cut and any misses for review. |
 
@@ -57,7 +95,7 @@ review and the [performance and pen checks](docs/plans/v2-refinement.md)
 even if every number passes. If a target is missed at D, document the gap
 and stop for the maintainer's decision. Do not add an automatic fifth session.
 
-### Current weaknesses
+### Frozen cut weaknesses
 
 - Nian's face is often frontal in a turn. The upper body and hands lag
   behind the intended acting. Hair, robe folds and the changing expression
@@ -74,7 +112,7 @@ and stop for the maintainer's decision. Do not add an automatic fifth session.
   designs. The adjacent English translation, synthesized score, edit,
   aspect ratio and bilingual end credit should survive the next passes.
 
-## Widescreen baseline and recovery
+## Widescreen baseline and recovery · film-v2.0
 
 Software 0.2.0. The [V2 plan](docs/plans/v2.md), [architecture](docs/architecture.md)
 and [shot list](docs/v2/production.md) cover the timing and design.
@@ -97,7 +135,7 @@ frames at 30 fps and 5347200 stereo PCM samples per channel.
   subtitles, reports, lettering proof and checksums. The original lossless
   master stays in `output/v2/`. Archive it before replacing that path.
   `.local/v2/before/` is an earlier draft. Do not score against that draft.
-- The new local analysis commands passed 64 tests in the working checkout.
+- Before A the local analysis commands passed 64 tests in the working checkout.
   All 13 baseline reel signatures and file hashes and the six delivery
   hashes were rechecked. The original clean build below used the earlier
   60-test suite.
@@ -105,7 +143,7 @@ frames at 30 fps and 5347200 stereo PCM samples per channel.
   measurements. Inspect poses and transitions at normal speed, including the
   flash at the pond, the exchange in the village and the final burst of light.
 
-## Local delivery
+## Frozen local delivery
 
 The viewing copy is `output/v2/XCM-Ink-V2.mp4`. The same folder holds the
 lossless RGB master, stereo PCM24 soundtrack, two SRTs and bilingual ASS.
@@ -140,7 +178,7 @@ for the per-shot times and `.local/v2/release-check.log` for the test sequence.
 The independent clone has its own ignored media. Keep the production
 directory's `output/v2/` and `.local/v2/reels/` as the recovery set.
 
-## Picture review
+## Frozen picture review
 
 Open `.local/v2/report/index.html` for the final private comparison,
 `.local/v2/before/report/index.html` for the first pass and

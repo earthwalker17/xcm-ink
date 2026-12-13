@@ -28,6 +28,29 @@ the hand gesture and the colored light are distinct controls. The beast has a
 separate muzzle, mane, eyes and articulated legs. A change in silhouette can
 be drawn with a new pose during the transition.
 
+### Directing the close-up
+
+The pupil anchors the camera in `_camera`. For example, at 2116 the reflection
+is centred at field x 590. The nose bridge is 47 model units to its right, so
+at scale 1.67 the head goes at x 668.49. Both the clip circle and the eye use
+the same radius. The early camera keys hold on twos and threes. As the face
+comes into view the spacing narrows to single frames, settling at 2121.
+
+The [portrait](../../xcm/v2/characters/portrait.py) turns by shifting the
+bridge, jaw and hair part by different amounts. The far eye narrows and
+disappears in profile. The near ear comes in front of the cheek. The iris
+stays round behind a lid-shaped clip. During the cure, `nod` lowers the whole
+head while `pitch` shortens the chin and shifts the forehead paint.
+
+In [the arm drawing](../../xcm/v2/characters/gesture.py), a `Reach` locates
+the elbow and wrist relative to the torso. The shoulder fold follows the
+shrug. The right hand and cuff share a rotating wrist. Raising `grip` folds
+the thumb behind the palm, shortens the fingers at staggered times and
+widens their visible knuckles. In `_healing_pose` the eyes reopen at 2184.
+The grip closes over 2211–2219, and two ink accents strike at 2225–2226.
+Compare 2208, 2219 and 2254 with subtitles off to see the changing silhouette.
+See the [A review](pass-a.md) for timing and framing observations.
+
 ## Building up the picture
 
 - [Brush primitives](../../xcm/engine/brush.py) taper between knots. Random

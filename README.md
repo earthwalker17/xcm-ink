@@ -21,9 +21,11 @@ and a complete instrumental score. The build requires no reference movie,
 production cache, installed typefaces, music samples or web service.
 
 The current cut is a reproducible work in progress. The
-[next art passes](docs/plans/v2-refinement.md) focus on character acting,
-crowd interactions and Chinese calligraphy. The maintainer has not yet
-approved the V2 movie for publication.
+[first refinement pass](docs/v2/pass-a.md) follows Nian from a reflected
+village to a closed fist and redraws four lines of Chinese calligraphy.
+The [remaining passes](docs/plans/v2-refinement.md) cover the supporting
+cast, other lettering, animal motion and final review. The maintainer has
+not yet approved the V2 movie for publication.
 
 Install [uv](https://docs.astral.sh/uv/) and put FFmpeg and ffprobe on PATH.
 Use an FFmpeg build with FFV1, libx264 and AAC. The locked environment uses
@@ -50,8 +52,9 @@ uv run xcm v2 list
 uv run xcm v2 render --shot D --quality preview
 ```
 
-Open `.local/v2/reels/D.mp4`. Shot previews are silent. For the original
-five-second landscape above run `uv run xcm demo` and open
+Open `.local/v2/reels/D.mp4`. Use `--shot U08` to include the entire
+pupil pullback and the turn after the fist closes. Shot previews are silent.
+For the original five-second landscape above run `uv run xcm demo` and open
 `output/Ink-Demo.mp4`. Run the test suite with `uv run pytest -q`.
 
 ## Inside the production
