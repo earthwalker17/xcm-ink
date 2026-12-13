@@ -59,6 +59,31 @@ machine when testing a rebuild. Muxer identifiers can change the file hash
 even when the streams match. Rasterization and floating point can differ
 between systems.
 
+## Independent build of film-v2.0
+
+An independent checkout with its own installed environment passed all 60
+tests. An offline build generated all thirteen final reels, the full score
+and captions in about 65 minutes including export and verification on an
+Intel Core i5-1035G1. The highest observed drawing process memory was
+232 MiB, excluding the encoder. A set of reels and the six deliverables
+used about 8 GiB together. These figures describe one machine.
+
+The two MP4s were byte-identical, as were the WAV and all three subtitle
+files. Their MP4 video and audio also matched after decoding. The two
+Matroska files had different container hashes and identical FFV1 and PCM
+stream hashes. Run these commands in each checkout to compare the decoded
+viewing copy and the lossless packet payloads respectively.
+
+```sh
+ffmpeg -v error -i output/v2/XCM-Ink-V2.mp4 -map 0:v -map 0:a -c:v rawvideo -threads:v 1 -c:a pcm_s16le -f streamhash -hash sha256 -
+ffmpeg -v error -i output/v2/XCM-Ink-V2-Master.mkv -map 0:v -map 0:a -c copy -f streamhash -hash sha256 -
+```
+
+For this build the MP4 file SHA-256 was
+`33c1d06cb8307845c86027bf372ba7bd1b1248fdf36aa0d3e427c7c327d4b765`.
+The SHA-256 of the 24-bit PCM samples in both the WAV and the master was
+`bb26e303a6402878f4497cb99aa6117934b96b0b352ddae7c7c38d5bb0dd2637`.
+
 ## Optional private comparison
 
 Only the following commands need a locally supplied copy of the same cut.
@@ -84,3 +109,52 @@ search compares three neighbouring exposures within ±3 frames of large changes.
 Use the visual evidence to review timing and framing. The score can be low
 for hand-authored differences in texture or high for a blank flash. The V1
 score used a different edit, crop, resolution and drawing method.
+
+## What changed after the first encode
+
+The second pass tipped the violet vortex into perspective and let a second
+skull cross the foreground. A white river now keeps the brush pressure in
+screen coordinates through its hairpin bends. Turning hair conceals the face
+for two held poses. Smoke covers the impact, seven villagers react to the
+roar and three light trails enter the sky before the final orbit.
+
+Both passes used the same 3240-frame crop. The edge measure clips distances
+at 12 source pixels, including a one-sided absence of edges. The timing
+search uses an 80 × 23 thumbnail and does not identify individual actors.
+
+| Diagnostic | First encode | Release |
+| --- | ---: | ---: |
+| Mean luma SSIM | 0.47024 | 0.46474 |
+| Mean symmetric edge distance in source pixels | 7.0074 | 6.8985 |
+| High-change matches within one frame | 37 of 108 | 37 of 108 |
+
+The release keeps the stronger motion and brighter fireworks despite the
+small drop in SSIM. At source 1279 the narrow white stroke and the textured
+black field scored particularly poorly. At 622 the two fighters share the
+composition but the poses diverge. At 2349 the mane crosses the camera on
+a different arc. The ink has cleaner edges and less dry-brush breakup across
+the cut. Deliberate holds, flash timing, pose and contrast all affect
+the automatic lag estimate. It cannot establish a global audio offset.
+
+### Spot checks of framing
+
+The forehead mark is a useful landmark in close-ups. On six local 960 × 405
+proof pairs, we located its red centre and measured displacement as a
+percentage of the full frame. Positive means right or down. The mark shifts
+with head angle and its painted length. These samples describe the mark
+alone. The two-percent framing goal was met on both axes in one of the six.
+
+| Source frame | Horizontal | Vertical |
+| --- | ---: | ---: |
+| 1129 | +0.14% | −4.72% |
+| 2116 | −3.21% | −2.35% |
+| 2154 | −0.04% | −2.57% |
+| 2254 | −0.05% | −1.28% |
+| 2300 | −0.10% | −4.79% |
+| 3214 | −2.82% | +3.63% |
+
+To repeat the estimate, split a proof into its top two images. In each image
+keep pixels with 365 < x < 650, y < 200, R − G > 51 and R − B > 43. Use
+the centroid of the largest connected component with at least 38 pixels
+and height greater than 1.25 times its width. Nearby red strokes and
+occlusion make this unreliable outside the selected close-ups.
