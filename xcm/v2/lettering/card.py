@@ -6,12 +6,12 @@ from random import Random
 
 import cv2 as cv
 import numpy as np
-import skia as sk
+from xcm.engine import canvas as sk
 
 from .brush import hanzi
 from .roman import roman
 
-_LINEAR = sk.SamplingOptions(sk.FilterMode.kLinear)
+_LINEAR = None
 
 
 def _smooth(t):

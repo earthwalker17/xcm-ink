@@ -4,7 +4,7 @@ from functools import lru_cache
 from math import cos, hypot, sin, pi
 from random import Random
 
-import skia as sk
+from xcm.engine import canvas as sk
 from .han import CHINESE
 
 

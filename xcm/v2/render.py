@@ -8,7 +8,7 @@ import subprocess as sp
 
 import cv2 as cv
 import numpy as np
-import skia as sk
+from xcm.engine import canvas as sk
 
 from xcm.engine.paper import finish
 from xcm.timeline import Meter, digest, init_cpu, save, space
@@ -46,9 +46,8 @@ class Stage:
         self.final = final
         self.size = (W,H) if final else (W//2,H//2)
         scale = 4 if final else 1
-        self.pixels = np.empty((540*scale,1280*scale,4),np.uint8)
-        info = sk.ImageInfo.Make(1280*scale,540*scale,sk.kRGBA_8888_ColorType,sk.kPremul_AlphaType)
-        self.board = sk.Surface.MakeRasterDirect(info,self.pixels)
+        self.board = sk.Surface(1280*scale,540*scale)
+        self.pixels = self.board.pixels()
         self.canvas = self.board.getCanvas()
         self.canvas.scale(scale,scale)
 
@@ -74,7 +73,7 @@ class Stage:
             finally:
                 c.restoreToCount(old)
         dst = cv.resize(self.pixels,self.size,interpolation=cv.INTER_AREA) if self.final else self.pixels
-        return finish(cv.cvtColor(dst,cv.COLOR_RGBA2RGB))
+        return finish(cv.cvtColor(dst,cv.COLOR_BGRA2RGB))
 
 
 def reel(name,quality="final"):

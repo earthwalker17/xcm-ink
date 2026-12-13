@@ -2,7 +2,7 @@
 from math import cos, sin, pi
 from random import Random
 
-import skia as sk
+from xcm.engine import canvas as sk
 
 from xcm.engine.brush import key, place, ease, box
 from xcm.v2.characters.strokes import K, W, RED, GOLD, bloom, mark, oval, shape, hair, wash, mix

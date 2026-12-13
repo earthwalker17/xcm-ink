@@ -4,7 +4,7 @@ from functools import lru_cache
 from math import sin, cos, pi
 import random
 
-import skia as sk
+from xcm.engine import canvas as sk
 
 INK = 0x18151B
 MILK = 0xFFFDFC

@@ -1,7 +1,7 @@
 """Confirm all glyphs, edited-clock text and the typography in the empty checkout."""
 
 import numpy as np
-import skia as sk
+from xcm.engine import canvas as sk
 
 from xcm.v2.lettering import CUES, caption, export, title
 from xcm.v2.lettering.han import CHINESE

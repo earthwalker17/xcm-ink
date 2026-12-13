@@ -3,7 +3,7 @@
 from functools import lru_cache
 import cv2 as cv
 import numpy as np
-import skia as sk
+from xcm.engine import canvas as sk
 
 from .brush import chinese
 from .dialogue import CUES, export
@@ -52,7 +52,7 @@ def caption(c, n):
             c.save()
             c.translate(640, 420)
             c.scale(.5, .5)
-            c.drawImage(image, dx, 0, sk.SamplingOptions(sk.FilterMode.kLinear),
+            c.drawImage(image, dx, 0, None,
                         sk.Paint(Alphaf=amount))
             c.restore()
             return
@@ -60,5 +60,5 @@ def caption(c, n):
 
 def title(c, n):
     """Draw the end card in source clock frames 3340 through 3441."""
-    from .title import card
+    from .card import card
     card(c, n - 3340)

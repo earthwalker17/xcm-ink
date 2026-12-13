@@ -1,6 +1,6 @@
 """Original pen-drawn Roman alphabet with bracketed feet and round terminals."""
 
-import skia as sk
+from xcm.engine import canvas as sk
 
 # Cap height 10. The first and last points of a serif sit on the baseline.
 _WIDTHS = {

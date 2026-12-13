@@ -3,7 +3,7 @@ import re
 from functools import lru_cache
 from math import sin, cos, hypot
 
-import skia as sk
+from xcm.engine import canvas as sk
 
 K = 0x100D14
 W = 0xFFFEFC
