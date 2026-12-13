@@ -28,8 +28,9 @@ def test_seekable_actors_and_paper(tmp_path,monkeypatch):
     assert not list(tmp_path.iterdir())
 
 
-@pytest.mark.parametrize("n",[110,345,605,894,1140,1500,1690,1777,1805,1848,1980,2099,
-                              2173,2394,2612,2713,2771,2801,2866,3032,3190,3311,3390])
+@pytest.mark.parametrize("n",[110,345,381,605,894,937,1140,1332,1500,1690,1777,1805,
+                              1848,1980,2099,2173,2226,2394,2525,2612,2713,2771,
+                              2801,2866,2967,3032,3085,3190,3311,3390])
 def test_draw_without_inputs(n,tmp_path,monkeypatch):
     init_cpu()
     monkeypatch.chdir(tmp_path)
@@ -37,6 +38,31 @@ def test_draw_without_inputs(n,tmp_path,monkeypatch):
     assert frame.shape==(540,1280,3) and frame.dtype==np.uint8
     assert np.ptp(frame)>26, unit_at(n)
     assert not list(tmp_path.iterdir())
+
+
+def test_mane_crosses_the_frame_before_the_change():
+    init_cpu()
+    stage = render.Stage(False)
+    for n in (2322,2324,2326,2328,2331):
+        picture=stage.frame(n,subtitles=False)
+        assert (picture[:390,:,1]<105).mean() > .08, n
+
+
+def test_all_seven_villagers_react(monkeypatch):
+    from xcm.v2.shots import power
+    init_cpu()
+    positions=[]
+    person=power._person
+
+    def record(canvas,x,*args,**kwargs):
+        if kwargs.get("back"):
+            positions.append(x)
+        return person(canvas,x,*args,**kwargs)
+
+    monkeypatch.setattr(power,"_person",record)
+    render.Stage(False).frame(2555,subtitles=False)
+    assert len(set(positions)) == 7
+    assert min(positions)<128 and max(positions)>1152
 
 
 def test_private_files_never_enter_signature(tmp_path,monkeypatch):
