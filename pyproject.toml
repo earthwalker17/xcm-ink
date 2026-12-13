@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "xcm-ink"
-version = "0.1.0"
+version = "0.2.0"
 description = "CPU vector animation and ink wash laboratory"
 requires-python = ">=3.11,<3.12"
 dependencies = [
@@ -18,5 +18,5 @@ dev = ["pytest>=8"]
 [project.scripts]
 xcm = "xcm.cli:main"
 
-[tool.setuptools]
-packages = ["xcm"]
+[tool.setuptools.packages.find]
+include = ["xcm", "xcm.*"]

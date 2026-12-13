@@ -27,6 +27,8 @@ def doctor():
 def main():
     parser = argparse.ArgumentParser(prog="xcm",description=__doc__)
     cmd = parser.add_subparsers(dest="action",required=True)
+    from .v2.cli import register
+    register(cmd)
     for action in ("doctor","demo","audio","export","captions"):
         cmd.add_parser(action)
     spec = cmd.add_parser("analyze")
@@ -46,7 +48,10 @@ def main():
         if action=="render":
             sub.add_argument("--quality", choices=("preview","final"), default="final")
     args = parser.parse_args()
-    if args.action=="doctor":
+    if args.action=="v2":
+        from .v2.cli import run
+        run(args)
+    elif args.action=="doctor":
         doctor()
     elif args.action=="analyze":
         from .measure import analyze
