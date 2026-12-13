@@ -10,7 +10,7 @@ from .timeline import UNITS, STUDIES, ROOT, read_index, save
 
 def doctor():
     import psutil
-    for pkg in ("numpy","scipy","av","opencv-python-headless","skia-python","pillow","psutil"):
+    for pkg in ("numpy","scipy","av","opencv-python-headless","skia-python","pillow","psutil","PySide6-Essentials"):
         print(pkg, version(pkg))
     for binary in ("ffmpeg","ffprobe"):
         print(subprocess.check_output([binary, "-version"],text=True).splitlines()[0])
@@ -21,7 +21,7 @@ def doctor():
     print(f"Free RAM {psutil.virtual_memory().available / 2**30:.2f} GiB")
     print(f"Free disk {shutil.disk_usage('.').free / 2**30:.2f} GiB")
     for file in ("private/score.json","private/cues.json","private/direction.json"):
-        print(file, "available" if Path(file).is_file() else "absent (demo still available)")
+        print(file, "available" if Path(file).is_file() else "absent (V1 only, V2 and demo are independent)")
 
 
 def main():
