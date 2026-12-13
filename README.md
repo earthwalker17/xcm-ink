@@ -20,6 +20,11 @@ as Python instructions, the animation, 36 bilingual cues, the lettering
 and a complete instrumental score. The build requires no reference movie,
 production cache, installed typefaces, music samples or web service.
 
+The current cut is a reproducible work in progress. The
+[next art passes](docs/plans/v2-refinement.md) focus on character acting,
+crowd interactions and Chinese calligraphy. The maintainer has not yet
+approved the V2 movie for publication.
+
 Install [uv](https://docs.astral.sh/uv/) and put FFmpeg and ffprobe on PATH.
 Use an FFmpeg build with FFV1, libx264 and AAC. The locked environment uses
 CPython 3.11. Windows 11 is the production platform.

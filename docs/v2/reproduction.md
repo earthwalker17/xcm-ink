@@ -97,6 +97,11 @@ Use `.local/v2/analysis/frames.csv` for the measured reference exposure changes
 and `.local/v2/report/index.html` for the visual report. The latter contains
 paired reference stills and must stay local.
 
+Run `uv run xcm v2 progress` to summarize the last comparison by fixed
+acting intervals. Use `uv run xcm v2 progress --lettering` to compare the
+ten common Chinese lines if you have the private V1 cues. See the
+[art review plan](../plans/v2-refinement.md) for measurements and limits.
+
 The report compares all 3240 story frames. It maps release frame zero to
 source frame 100 and leaves the new title outside the comparison. Both
 pictures are reduced to a common 640 × 184 area representing source rows
