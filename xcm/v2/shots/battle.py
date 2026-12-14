@@ -9,64 +9,250 @@ from .reed import (K, W, blade, ease, grad, line, mist, orb,
 
 from xcm.engine.brush import place, key
 from ..characters.clans import (PEARL, SHADOW, SILVER, EARTH, youth, elder,
-                                fist, sleeve, palm, herald)
+                                folded, sleeve, high_pair, low_hand, splayed,
+                                lifted, long_fingers, appeal,
+                                rear_scout, rear_guard, young_herald, veteran,
+                                raised_hand, crossed_hand, trailing_hand, escort_hand)
 from ..characters.strokes import shape as ink, mark, oval, wash as tint, hair
 
 
 RED, GREEN = 0x8e2830, 0x226b70
 
 
-@lru_cache(1)
-def _armies():
-    board = sk.Surface(2000, 920)
+def _line_of_march(x, side):
+    """The two columns bend around the pale hollow on different contours."""
+    low = max(0, -x)
+    return (-.17*x + (.42 if side == 1 else .16)*low
+            + 7*sin(.034*x+side) + 12*sin(.017*x) + 4*cos(.091*x))
+
+
+def _outrider(c, flag, tilt, step, high):
+    # Small pools of light separate a head, a shoulder and the horse in the wash.
+    with place(c, angle=tilt):
+        hair(c, (4,4,17,12,23,9,39,24), K, 9, 2, 115)
+        for leg in (-1,1):
+            dx = 3.4*leg*step
+            blade(c,-4,1,-7+dx,4,-6+dx,8,2.5,K,220)
+            blade(c,6,-3,8-dx,2,7-dx,5,2.1,K,194)
+        mark(c,"-10 -3 L-9 -8 L-8 -6 Q-3 -5 -3 -2 Q6 -10 9 -4 Q12 3 1 3 "
+             "L-5 2 L-10 1 Q-12 -1 -10 -3Z", K, a=225)
+        hair(c,(7,-4,13,-7,15,4,22,2),K,3,2)
+        hair(c,(-8,-4,-5,-6,-4,0,-2,1),W,1.8,1,174)
+        mark(c,"-4 -1 Q-6 -9 1 -10 Q6 -10 5 -2 L1 4 L-2 3Z",0x302E32)
+        orb(c,-2,-11,2.5,2.8,K)
+        hair(c,(-4,-12,-3,-14,1,-13,1,-11),W,1.6,1,203)
+        hair(c,(-3,-8,-1,-8,0,-4,4,-4),0xD6CECA,2,1,164)
+        hair(c,(0,-9,7,-8,8,-10,15,-7),flag,3,1,180)
+        if high:
+            with place(c,1,-3,1,12+11*step):
+                line(c,[(0,5),(0,-24)],1.15,K,234)
+                hair(c,(0,-21,8,-22,11,-13,23,-11),flag,8,2,240)
+                hair(c,(0,-19,6,-14,13,-17,24,-7),flag,5,1,207)
+                hair(c,(2,-21,5,-21,6,-18,12,-16),W,.95,1,195)
+
+
+def _wick(board, seed, scale):
+    """Break the painted edges at three scales. Keep the paper fixed in the layer."""
+    import cv2 as cv
+    import numpy as np
+
+    image = board.makeImageSnapshot()
+    h,w = image.height(), image.width()
+    pixels = np.frombuffer(image.bits(),np.uint8).reshape(h,w,4)
+    rng = np.random.default_rng(seed)
+    # A narrow band at a time keeps the two maps smaller than the painting.
+    knots = [(rng.standard_normal((h//cell+2,w//cell+2,2),dtype='f'),cell,amount)
+             for cell,amount in ((40*scale,3.4),(9*scale,1.65),(3*scale,.73))]
+    source = board.pixels()
+    for y in range(0,h,128):
+        end = min(y+128,h)
+        xy = np.empty((end-y,w,2),'f')
+        xy[:,:,0] = np.arange(w,dtype='f')
+        xy[:,:,1] = np.arange(y,end,dtype='f')[:,None]
+        warp = xy.copy()
+        for values,cell,amount in knots:
+            warp += cv.remap(values,xy/cell,None,cv.INTER_CUBIC)*(amount*scale)
+        cv.remap(source,warp,None,cv.INTER_LINEAR,dst=pixels[y:end],
+                 borderMode=cv.BORDER_REPLICATE)
+    return image
+
+
+@lru_cache(4)
+def _armies(side, scale):
+    """Build a broken ink silhouette for each advancing flank."""
+    board = sk.Surface(1580*scale,720*scale)
     c = board.getCanvas()
-    c.scale(1.5, 1.5)
-    rng = Random(419)
-    for sign, flag in ((-1, GREEN), (1, RED)):
-        with place(c, 665, 295, sign):
-            for i in range(272):
-                x = rng.gauss(26, 293)
-                y = rng.uniform(23, 241)-x*.38+abs(x)*.12
-                s = rng.uniform(.28, 1.28)
-                with place(c, x, y, s, rng.uniform(-14, 23)):
-                    hair(c, (1, 1, 40, 37, 114, 63, 310, 140), K, 54, 2, 22)
-                    hair(c, (0, 1, 10, 28, 50, 37, 97, 74), K, 19, 2, 103)
-                    orb(c, -2, -5, 3, 4, K, 186)
-                    blade(c, -10, 2, -7, 6, 11, 17, 8, K, 197)
-                    if i % 8 == 0:
-                        line(c, [(5, 7), (-9, -35)], 1, K)
-                        hair(c, (-9, -33, 9, -25, 1, -19, 27, -9), flag, 14, 1, 223)
-                spray(c, 50+i, x, y, 29, 15, 26, 4, K if i%3 else W, 143)
-    return board.makeImageSnapshot()
+    c.scale(scale,scale)
+    c.translate(795,234)
+    rng = Random(416+side)
+    flag = RED if side>0 else GREEN
+    # Pools of diluted ink trail the groups. Leave breaks between the companies.
+    for j in range(83):
+        x = rng.gauss(28,240)
+        y = _line_of_march(x,side)+rng.uniform(36,145)
+        mist(c,x,y,rng.uniform(49,191),rng.uniform(24,79),K,rng.randint(29,89))
+    for j in range(49):
+        x = rng.gauss(12,237)
+        y = _line_of_march(x,side)+rng.uniform(0,56)
+        dx = 155+.22*x
+        dy = rng.uniform(69,225)
+        for k in range(11):
+            u,v = x+rng.gauss(0,28),y+rng.gauss(0,12)
+            w = rng.uniform(4,68)
+            hair(c,(u,v,u+.29*dx,v+.32*dy,u+dx,v+.93*dy,
+                    u+1.35*dx,v+1.37*dy), W if k in (4,9) else K,w,2,
+                 rng.randint(9,35))
+    # Wet dabs for the ranks. Smaller silhouettes dissolve into the wake.
+    for j in range(138):
+        x = rng.gauss(32,272)
+        y = _line_of_march(x,side)+rng.expovariate(1/64)
+        size = rng.uniform(.52,1.22)
+        for k in range(11):
+            u,v = x+rng.gauss(0,14),y+rng.gauss(0,12)
+            length = rng.uniform(13,76)
+            color = K if k%5 else W
+            hair(c,(u,v,u+8,v+10,u+length*.5,v+length*.41,
+                    u+length,v+length*.76),color,size*rng.uniform(4,22),2,rng.randint(45,173))
+            orb(c,u-2,v-3,size*2.7,size*3.5,color,154)
+            if k==3:
+                hair(c,(u,v,u+6,v+7,u+6,v+17,u+18,v+23),flag,6,1,167)
+        spray(c,j+121,x,y,24,16,32,3.5,K if j%3 else W,174)
+    for j in range(40):
+        x = rng.gauss(0,229)
+        y = _line_of_march(x,side)+rng.uniform(48,193)
+        hair(c,(x,y,x+26,y+14,x+46,y+25,x+107,y+75),W,19,2,91)
+        spray(c,j+73,x,y,32,21,71,5,W,138)
+    for j in range(44):
+        x = rng.uniform(-549,579)
+        depth = rng.uniform(51,249)
+        y = _line_of_march(x,side)+depth
+        mist(c,x,y,143,81,0xD9D6D6,rng.randint(14,87))
+    # Wind tears the leading bands apart, leaving pale ribbons of bare ground.
+    for j in range(28):
+        x = rng.gauss(4,293)
+        y = _line_of_march(x,side)+rng.uniform(2,95)
+        for k in range(11):
+            u,v = x+rng.gauss(0,20),y+rng.gauss(0,18)
+            hair(c,(u,v,u+19,v+11,u+29,v+14,u+63,v+53),K if k%4 else W,
+                 rng.uniform(6,20),2,rng.randint(56,170))
+            spray(c,113*j+k,u,v,17,13,16,4,W if k%2 else K,151)
+    for j in range(7 if side>0 else 3):
+        x = rng.gauss(26,195)
+        y = _line_of_march(x,side)+rng.uniform(75,148)
+        loaded(c,[(x+i*4,y+2.9*i+3*sin(.37*i),max(.4,4.5-i*.14))
+                  for i in range(31)],K,rng.randint(85,175),j+71,3)
+        spray(c,j+151,x,y,30,19,23,2.5,W,199)
+    return _wick(board,315+side,scale)
+
+
+def _leaders(c,side,n):
+    rng = Random(261+side)
+    flag = 0xB52B36 if side>0 else 0x096F73
+    # Unequal intervals and staggered gallops keep the forward silhouettes distinct.
+    for row in (2,1,0):
+        for j in range(46):
+            x = (j-23)*12.7+4.8*row+rng.uniform(-7,7)
+            t = (n-510)*.45+rng.random()*6
+            y = _line_of_march(x,side)+rng.uniform(-9,8)+row*21+14*sin(.031*x+1.1*row)
+            z = rng.uniform(.58,1.38)*(1-.39*abs(x)/295)
+            with place(c,x+2.6*cos(t),y+1.5*sin(t),side*z,flip=side<0):
+                _outrider(c,flag,rng.uniform(-18,11),sin(t),not (j+2*row)%11)
+    for j in range(4):
+        x = (-83,-36,-9,60)[j] if side>0 else 39*j-21
+        y = _line_of_march(x,side)
+        with place(c,x,y,side*(1.23+.13*sin(2*j)),-8+4*sin(n*.42+j),side<0):
+            _outrider(c,flag,0,sin(n*.38+j),True)
+            if side<0:
+                hair(c,(3,-21,9,-32,30+7*j,-43,51+9*j,-74-11*sin(.18*n+j)),flag,6,2,204)
+    for j in range(11):
+        x = rng.uniform(-368,334)
+        y = _line_of_march(x,side)+rng.uniform(36,123)
+        mist(c,x,y,74,32,W,95)
+    for j in range(52):
+        x = rng.uniform(-398,395)
+        y = _line_of_march(x,side)+rng.uniform(-7,120)
+        spray(c,48+j,x,y,28,21,17,3.6,K if j%2 else W,162)
+
+
+def _falling_leaf(c,x,y,s,angle,a):
+    with place(c,x,y,s,angle):
+        loaded(c,[(-121+5*i,-12*sin(i*.134),32*sin(i*.0654)**1.28)
+                  for i in range(49)],K,a,66,13)
 
 
 def _stampede(c, n):
-    s = 1.04+.31*(1-ease(n, 507, 557))
-    grad(c, [0x847f7f, 0xbebabc, 0x8f8787])
-    wash(c, 73, W, 81)
-    for i, alpha in enumerate((.64, .15, .11)):
-        q = s*(1+.09*i*(1-ease(n, 514, 553)))
-        c.drawImageRect(_armies(), sk.Rect.MakeXYWH(665-665*q, 255-295*q, 1330*q, 610*q),
-                        None, sk.Paint(Alphaf=alpha))
-    wash(c, 9, W, 51, -250, -170)
-    mist(c, 176, 210, 512, 347, W, 94)
-    mist(c, 660, 250, 1085, 810, W, 228*(1-ease(n, 510, 529)))
-    if n < 528:
-        from .origins import _petal
-        _petal(c, 806-17*(n-512), 584-21*(n-512), 1.52, 172+7*n, 132)
+    scale = 1 if c.image.width()<=1280 else 2
+    air = sk.Surface(1280*scale,540*scale)
+    field = air.getCanvas()
+    field.scale(scale,scale)
+    grad(field,[0xA29E9F,0xBFBABC,0x9C9998])
+    mist(field,709,232,481,152,0x514D50,187)
+    wash(field,89,K,54)
+    wash(field,326,W,83)
+    camera = key(n,(510,.72),(518,.83),(528,.93),(546,1),(557,1.021))
+    gap = key(n,(510,154),(518,66),(528,42),(539,34),(547,24),(557,19))
+    for side in (-1,1):
+        with place(field,666+side*(gap*.53-4),253+side*gap,side*camera):
+            field.drawImageRect(_armies(side,scale),sk.Rect.MakeXYWH(-795,-234,1580,720))
+            _leaders(field,side,n)
+    # The camera finds the centre first. Broad strokes in the corners keep rushing by.
+    rng = Random(938)
+    for j in range(231):
+        x,y = rng.gauss(650,253),rng.gauss(262,157)
+        dot = rng.uniform(.4,2.6)
+        orb(field,x,y,dot,dot,K if j%3 else W,rng.randint(86,232))
+    for x,y in ((0,45),(30,480),(1280,250),(980,-70),(1081,551)):
+        mist(field,x,y,444,291,0xACA8A8,154)
+    for x,y,r in ((85,25,401),(1124,490,247),(1208,48,274),(653,250,118)):
+        mist(field,x,y,r*1.42,r,K,58)
+    wash(field,27,0xC6C3C3,71)
+    view = air.makeImageSnapshot()
+    rush = key(n,(510,.245),(520,.119),(531,.076),(540,.060),(549,.042),(557,.029))
+    count = 8+round(62*rush)
+    for j in range(count):
+        delta = rush*j/count
+        c.drawImageRect(view,sk.Rect.MakeXYWH(-659*delta,-245*delta,
+                        1280*(1+delta),540*(1+delta)),ink=sk.Paint(Alphaf=1/(1+j)))
+    strength = 1-ease(n,510,539)
+    for x,y,w,h in ((0,40,512,405),(1280,130,525,473),(115,540,581,283),
+                     (1061,564,509,227),(765,-85,394,241)):
+        mist(c,x,y,w,h,W,26+229*strength)
+    wash(c,9,W,53+131*strength,-231-3*(n-510),-170)
+    wash(c,71,W,199*(1-ease(n,509,520)))
+    for j in range(15):
+        x,y = rng.uniform(240,888),rng.uniform(140,401)
+        spray(c,67+j,x,y,57,31,14,3.5,K if j%3 else W,119*(1-strength))
+    _gust(c,n)
+
+
+def _gust(c,n):
+    if n<522:
+        t = n-510
+        drift = 1-ease(n,511,521)
+        _falling_leaf(c,429-38*t,54+4*t,1.33-.045*t,13+2.9*t,144*ease(n,503,509)*drift)
+        _falling_leaf(c,689-24*t,357-31*t,1.08-.022*t,50-22*sin(.53*t),150*ease(n,502,509)*drift)
+    if n<530:
+        t = n-510
+        _falling_leaf(c,1046-32*t,459-15*t,1.19-.036*t,15+95*ease(n,516,524),
+                      118*ease(n,505,509)*(1-ease(n,512,522)))
 
 
 def _rider(c, x, y, s, n, side, seed):
     col = RED if side > 0 else GREEN
     t = .13*n+seed*4
     with place(c, x, y+5*sin(2*t)*s, s, -3+4*sin(t), side < 0):
+        hair(c,(-163,38,-79,33,-15,56,70,38),K,18,2,99)
         for j in range(4):
-            a = 19 if j<2 else -29
-            knee = a+11*sin(t+j*2)
-            foot = knee+22*cos(t+j*2)
-            line(c, [(a, 0), (knee, 21), (foot, 32+11*cos(t+j*2))], 3.4, K, 172)
-            blade(c, a, -2, a, 14, knee, 24, 11, K, 163)
-            line(c, [(foot, 32+11*cos(t+j*2)), (foot+4, 34+11*cos(t+j*2))], 4.9, K, 192)
+            a = 21 if j<2 else -27
+            stride = 1.7*t+(0,.93,3.3,4.2)[j]
+            knee = a+16*cos(stride)+(4 if j<2 else -7)
+            lift = 12+11*sin(stride)
+            foot = knee+19*cos(stride-.67)
+            heel = 45-lift*.64-5*sin(stride*.8)
+            opacity = 205 if j%2 else 137
+            hair(c,(a,-4,a,8,knee,11,knee,21),K,12,2,opacity)
+            hair(c,(knee,19,knee,25,foot,heel-8,foot,heel),K,4,1,opacity)
+            line(c, [(foot,heel-4), (foot+3,heel)], 4.3, K, opacity)
         ink(c, '-37 -14 Q-14 -10 9 -18 C20 -36 32 -40 36 -49 L39 -41 L48 -44 '
             'L46 -39 Q69 -22 65 -19 Q62 -16 46 -21 Q41 -23 37 -12 '
             'Q30 24 -20 10 C-63 15 -61 -1 -74 4 Q-58 -23 -42 -2Z', K, 0, a=176)
@@ -74,11 +260,31 @@ def _rider(c, x, y, s, n, side, seed):
         for j in range(6):
             hair(c, (42, -41+j, 25, -47+j*3, 12, -31, 2+j, -38+j), K, 2, 1, 182)
         hair(c, (-39, -8, -69, -24, -68, 16, -81, 0), K, 11, 2, 148)
-        blade(c, -15, 1, -12, -29, 9, -41, 22, K, 212)
-        line(c, [(-9,-22), (-13,-6), (5,12)], 6, K, 212)
-        orb(c, 6, -39, 7, 9)
-        hair(c, (9,-47, 7,-58, -12,-42, -30,-56), K, 4, 1)
-        line(c, [(0,-33), (10,-17), (34,-29)], 3.7)
+        if s > .68:
+            hair(c,(45,-38,49,-29,56,-27,64,-21),SILVER,4,1,114)
+            hair(c,(38,-35,40,-33,50,-35,50,-28),K,5,1)
+            oval(c,46,-34,1.2,.7,PEARL,159)
+            hair(c,(12,4,24,0,32,-31,35,-26),W,5,1,92)
+            hair(c,(-20,12,-48,13,-51,-25,-20,-12),K,11,2,142)
+            hair(c,(-37,-10,-63,-31,-66,3,-83,-18+6*sin(t)),K,4,2,144)
+            hair(c,(-24,4,-82,23,-93,11,-127,26),K,19,2,75)
+        with place(c,-13,-12,1,6*sin(t)+(5 if seed%2 else -11)):
+            ink(c,'-9 8 Q-8 -18 9 -27 L22 -24 L17 -4 L29 5Z',
+                tint(-3,-26,24,-13,K,SHADOW,K),0,a=226)
+            hair(c,(16,-26,1,-30,-6,-3,-43,-12+6*sin(t)),K,16,2,205)
+            mark(c,'-1 -1 Q5 -14 14 -8 L9 11 L16 15 L3 14 L2 5Z', K)
+            orb(c,19,-31,7,8)
+            hair(c,(22,-36,21,-53,7,-26,-12,-45+3*sin(t)),K,4,1)
+            if s > .65:
+                mark(c,'18 -33 Q23 -36 25 -32 L24 -27 L20 -27Z',PEARL,a=129)
+                hair(c,(12,-17,1,-18,7,-26,18,-25),PEARL,4,1,122)
+                hair(c,(4,-7,13,-16,18,-9,8,5),SILVER,3,2,162)
+            if seed%3:
+                line(c,[(14,-21),(19,-11),(33,-18)],3.5)
+                oval(c,33,-18,3.2,2.7,K)
+            else:
+                line(c,[(14,-22),(28,-13),(34,-11)],3.8)
+                hair(c,(31,-11,48,1,58,-23,75,-14),K,1.9)
         if seed % 3 != 0:
             alpha = 4*sin(n*.17+seed)
             with place(c, 0, -33, 1, alpha-8):
@@ -93,8 +299,13 @@ def _horsemen(c, n):
     grad(c, [0x827e80, 0xcfcacd, 0x454145])
     for i in range(19):
         x = i*105-286
-        hair(c, (x,0, x+32,58, (x+640)*.5,118, 640,270), K, 97, 2, 24)
+        hair(c, (x,-120, x+32,58, (x+640)*.5,118, 640,270), K, 97, 2, 24)
     mist(c, 634, 274, 657, 299, W, 207)
+    for j in range(11):
+        x = 119*j-58
+        hair(c,(x,553,x-32,346,511+53*j,378,641,298),SHADOW,76,2,48)
+        hair(c,(x,271,x+40,299,x+312,280,x+545,299),K,12,2,60)
+    wash(c, 66, K, 76, -208,350,1734,362)
     for sign,color in ((1, RED), (-1, GREEN)):
         with place(c, 0 if sign>0 else 1280, 0, 1, 0, sign<0):
             for j in range(2):
@@ -104,23 +315,34 @@ def _horsemen(c, n):
                     hair(c, (254,-42,95,14,112,-16,-45,78),color,10,2,176)
                     hair(c, (208,-24,96,32,91,-26,-45,-42),color,9,2,166)
     for sign in (1,-1):
+        for j in range(24):
+            u = 648-sign*(16+17*j)
+            v = 263-5*sin(9*j)+.71*j
+            hair(c,(u,v,u-9,v-3,u+3,v-16,u-22*sign,v-12-1.1*j),K,8+.42*j,1,96)
+            hair(c,(u,v,u+14*sign,v-30,u+18*sign,v-18,u+sign*(15+21*sin(j)),v-37-12*cos(j*8)),K,1.9,1,91)
         for j in range(13):
             p = (j+.45)/12
-            _rider(c, 635-sign*(40+732*p*p-12*sin(j*18)),
-                   267+76*p*p+17*cos(j*27+sign), .16+1.89*p*p, n, sign, j+sign)
-    wash(c, 75, 0xe8e1df, 89)
-    wash(c, 6, W, 120, -249, 257, 1770, 202)
+            advance = 83*ease(n,551,586)*p*p
+            _rider(c, 635-sign*(43+733*p*p-26*sin(j*18+sign)-advance),
+                   267+87*p*p+19*cos(j*27+sign), .17+2.1*p*p, n, sign, j+sign)
+    wash(c, 75, 0xe8e1df, 61)
+    wash(c, 6, W, 83, -249, 257, 1770, 202)
     spray(c, 22, 668, 351, 392, 50, 346, 4, W, 197)
-    mist(c, 650, 310, 655, 131, W, 132)
+    mist(c, 650, 310, 655, 131, W, 115)
+    for i in range(8):
+        x = 212*i-89
+        y = 354+27*cos(i*13)
+        hair(c,(x,y,x+57,y+34,x+68,y-22,x+210,y+5),W,36,2,91)
+        spray(c,190+i,x,y,81,19,42,3.5,W,122)
     if n >= 560:
         for sign in (1, -1):
-            _rider(c, 644-sign*(926-109*ease(n, 558, 576)),
-                   367, 3.1, n, sign, 3)
+            _rider(c, 644-sign*(928-177*ease(n, 558, 576)),
+                   366, 3.16, n, sign, 3)
 
 
 def _far_pair(c, n):
     back = 1-ease(n, 571, 577)
-    with place(c, -365*back, 34*back):
+    with place(c, -365*back+20*ease(n,584,599), 34*back):
         ink(c, '84 572 Q179 541 274 429 Q352 341 392 266 L548 282 '
             'Q541 355 477 381 L451 443 Q421 538 527 563 L378 572 '
             'Q335 522 313 510 Q258 529 211 576Z',
@@ -129,25 +351,31 @@ def _far_pair(c, n):
         hair(c, (361,326, 404,365, 481,377, 497,417), K, 8, 2)
         hair(c, (372,431, 274,421, 270,535, 150,535), K, 7, 1)
         hair(c, (430,286, 377,387, 338,365, 128,338), K, 26, 2, 150)
-        with place(c, 567, 282, .5, 39):
-            herald(c, 0, 0, 1,1,5)
-            mark(c, '-47 55 Q-32 41 -21 61 Q-14 88 -47 68Z')
-        sleeve(c, (438,291), (401,273), (316,257), 88, EARTH)
-        ink(c, "407 246 Q362 253 362 215 Q409 238 428 227Z", EARTH, 4)
-        oval(c, 457, 282, 50, 46, tint(430,240,481,289, W, SHADOW))
-        mark(c, "432 240 Q461 231 479 246 M435 261 Q413 296 450 318", SHADOW, 2)
-        hair(c, (443,324, 529,334, 523,226, 453,239), K, 10, 2)
+        rear_scout(c)
+        ink(c,'391 269 Q424 222 488 246 Q518 286 467 337 '
+            'Q441 354 433 307 L388 303Z',tint(425,240,482,302,SHADOW,PEARL,W,SILVER),3.5)
+        hair(c,(469,331,485,321,509,262,484,246),K,7,1)
+        ink(c,'340 288 Q377 225 421 253 Q469 235 461 302 '
+            'Q452 357 398 315 L350 317Z',tint(397,247,382,311,0xb59c9e,EARTH,SHADOW,K),3.5)
+        ink(c,'328 279 L358 246 Q401 248 391 268 Q381 295 372 298Z',
+            tint(374,254,353,286,W,0xa89da1),2.6)
+        hair(c,(367,249,393,242,391,305,355,308),K,4,1)
+        hair(c,(413,252,401,246,409,282,440,265),K,7,2)
         ink(c, '-75 -5 L285 213 L259 259 L-96 24Z', PEARL, 5)
         line(c, [(245,271),(291,201)], 17, K)
         line(c, [(268,234),(319,262)], 16, K)
-        fist(c, 316, 253, .77, -107)
+        escort_hand(c)
     with place(c, 320*back, 14*back):
         ink(c, '826 214 Q970 260 881 379 L1024 560 L660 565 '
             'Q729 502 762 362 L775 264Z', tint(782,400,907,442, 0x514e53, SILVER, SHADOW), 5)
         hair(c, (807,397, 843,483, 921,437, 936,510), K, 9, 2)
         hair(c, (835,368, 809,388, 885,389, 914,423), K, 10, 1)
         sleeve(c, (880, 295), (873, 341), (791, 308), 83, SILVER)
-        herald(c, 812,233,.48,-1,-13)
+        rear_guard(c)
+        hair(c,(802,189,769,129,859,195,894,141-14*sin(.36*n)),K,19,2)
+        mark(c,'796 177 Q789 162 796 159 Q808 150 805 179', K,3)
+        hair(c,(787,257,866,247,857,327,834,333),K,4,1)
+        hair(c,(802,363,827,351,884,416,886,329),K,6,2)
         with place(c, 716, 326, 1, -13):
             oval(c, 0, 0, 90, 152, K)
             oval(c, -7, 0, 85, 143, tint(-77,-110,89,28, SHADOW, PEARL, SILVER))
@@ -177,23 +405,49 @@ def _middle_pair(c, n):
                     'Q46 283 -59 299Z', tint(20,143,99,297, SHADOW, col, K), 4)
                 for j in range(3):
                     hair(c, (-65,213+j*20, 33,158+j*14, 84,228+j*15, 120,210+j*24), K, 6, 2)
-                sleeve(c, (281,293), (323,401), (403,310) if side>0 else (571,296), 122, col)
-                if side == 1:
-                    herald(c, 251, 186, .97, 1, 12)
+                if side > 0:
+                    ink(c,'233 293 Q282 224 325 324 L358 387 Q322 474 263 444 '
+                        'Q226 405 233 293Z',tint(240,320,350,343,SHADOW,EARTH,0xb49896,K),4)
+                    ink(c,'229 351 C228 217 333 222 334 319 Q291 302 229 351Z',
+                        tint(242,314,309,276,K,SHADOW,PEARL),3.6)
+                    ink(c,'287 363 C322 399 344 347 376 330 L409 359 '
+                        'Q397 437 319 449 Q269 458 278 407Z',
+                        tint(319,348,371,413,PEARL,EARTH,SHADOW,K),3.8)
+                    ink(c,'312 369 L369 327 Q380 351 412 356 L373 411 Q331 413 312 369Z',
+                        tint(340,354,386,396,SHADOW,PEARL,W,0x7e747d),3)
+                    hair(c,(324,391,315,408,378,445,396,368),K,7,2)
+                    with place(c, 238, 187, 1, 8-5*ease(n,586,598)):
+                        young_herald(c)
                 else:
-                    with place(c, 251, 186, 1, 0, True):
-                        herald(c, 0, 0, .97, -1, -12)
+                    ink(c,'247 258 Q316 230 345 315 L432 312 L454 386 '
+                        'Q332 459 276 412 Q219 368 247 258Z',
+                        tint(358,251,288,426,SILVER,0x727278,SHADOW,K),4.5)
+                    ink(c,'286 233 Q393 232 401 323 Q341 376 294 336 Q326 294 286 233Z',
+                        tint(306,253,370,349,PEARL,SILVER,K),3.7)
+                    hair(c,(388,333,325,370,350,245,289,237),K,8,2)
+                    ink(c,'384 384 L515 343 L538 287 L444 299 Q365 275 384 384Z',
+                        tint(446,295,451,358,SILVER,PEARL,W,SHADOW),3.7)
+                    hair(c,(541,342,461,345,404,404,367,392),K,8,1)
+                    oval(c,152,335,58,46,tint(126,297,204,373,SILVER,W,SHADOW))
+                    hair(c,(207,328,197,384,142,385,101,373),K,9,2)
+                    hair(c,(71,241,123,288,174,138,225,263),SHADOW,4,1)
+                    ink(c,'-38 388 Q38 336 84 382 L66 443 L-24 458Z',
+                        tint(58,370,82,415,PEARL,SHADOW),3.2)
+                    with place(c, 249, 183, 1, 6, True):
+                        hair(c,(4,-80,-15,-173,94,-62,148,-119+12*sin(n*.22)),K,28,2)
+                        hair(c,(6,-80,-36,-157,86,-68,114,-110+15*sin(.2*n)),SHADOW,11,2)
+                        veteran(c)
             if side > 0:
                 ink(c, '-125 483 Q376 333 840 76 L1088 -79 L913 79 L836 98 '
                     'Q401 339 -118 507Z', tint(345,325,388,365, PEARL, SHADOW), 5)
                 hair(c, (840,80, 787,58, 736,132, 643,78), RED, 33, 2)
-                fist(c, 408, 312, .95, -38)
+                raised_hand(c)
             else:
                 ink(c, '163 -54 Q257 81 462 197 Q852 361 1352 462 L1351 484 '
                     'Q1071 448 460 212 Q264 189 163 -54Z', PEARL, 4)
                 line(c, [(456,232),(490,167)], 16)
-                fist(c, 681, 295, .96, -159)
-                fist(c, 1254, 451, .92, -170)
+                crossed_hand(c)
+                trailing_hand(c)
     if n >= 588:
         _flares(c, 541, 243, n-587, 1.35)
 
@@ -274,7 +528,13 @@ def _lock(c, n):
                 (611,51), (613,51), (614,27), (621,0), (631,-8))
     shake = 7*sin((n-614)*1.68)*(1-ease(n,614,631)) if n >= 614 else 0
     with place(c, left+shake, shake):
-        sleeve(c, (275, 351), (566, 127), (557, 172), 154, EARTH)
+        ink(c, '329 260 C413 191 459 84 523 72 Q618 11 658 109 '
+            'Q690 196 581 244 L516 183 Q444 367 329 260Z',
+            tint(519,78,596,240,0xb5a6a6,EARTH,SHADOW),4)
+        hair(c,(477,116,508,61,625,0,652,95),W,12,2,132)
+        ink(c, '534 127 Q587 70 626 117 Q677 170 585 221 L545 193Z',
+            tint(552,178,647,112,W,PEARL,0xaca4a4),3.2)
+        hair(c,(546,144,577,70,673,116,633,183),K,7,2)
         _white_body(c)
         youth(c, 369, 210, .983, -1+shake*.24)
         ink(c, '161 353 Q211 281 271 325 L374 421 L461 440 Q540 545 450 581 '
@@ -290,19 +550,19 @@ def _lock(c, n):
         hair(c, (421, 219, 432, 213, 453, 253, 476, 275), W, 4)
         ink(c, '471 271 L431 220 L577 111 Q607 104 615 151Z',
             tint(483, 207, 506, 238, K, 0xb8b3b7, K), 3.6)
-        fist(c, 546, 178, 1.11, -30)
-        fist(c, 490, 220, 1.06, -39)
-        ink(c, '418 451 Q514 384 480 260 Q494 224 573 217 '
-            'C547 269 609 437 505 496 Q464 516 418 451Z',
-            tint(467, 374, 579, 386, 0xada7ad, W, W, 0xbbb5b9), 4)
-        mark(c, '498 261 Q528 235 558 235 M486 396 Q484 438 554 437', SHADOW, 2.1)
-        hair(c, (564, 263, 558, 329, 609, 429, 488, 510), K, 7, 2)
-        hair(c, (489, 258, 499, 232, 532, 219, 580, 218), K, 4, 1)
+        high_pair(c)
+        ink(c, '439 412 C481 398 509 299 489 245 Q517 216 581 213 '
+            'C545 269 599 408 527 478 Q468 475 439 412Z',
+            tint(466, 348, 579, 383, 0xada7ad, W, W, 0xbbb5b9), 3.7)
+        mark(c, '497 259 Q523 232 569 229 M465 366 Q468 422 550 438', SHADOW, 2.3)
+        hair(c, (565, 263, 559, 329, 597, 409, 512, 489), K, 8, 2)
+        hair(c, (489, 247, 501, 231, 545, 208, 582, 214), K, 5, 1)
+        hair(c, (487, 241, 519, 270, 493, 288, 496, 322), K, 5, 1)
     with place(c, right+shake, shake-5*ease(n,618,631)):
-        sleeve(c, (694, 362), (680, 445), (476, 499), 136, SILVER)
+        sleeve(c, (694, 362), (680, 445), (532, 495), 136, SILVER)
         _green_body(c)
         elder(c, 758, 207, 1, .2*shake+2*ease(n,623,631), -7+2*shake)
-        palm(c, 1099, 166, 1.44, -72, True)
+        splayed(c, 1097, 191, .13*ease(n,620,631))
         ink(c, '1054 194 Q1085 130 1035 -42 L1227 -41 Q1145 43 1139 180 '
             'Q1094 215 1054 194Z', tint(1062, 44, 1173, 90, PEARL, SHADOW, K), 6)
         hair(c, (1086, 32, 1110, 8, 1111, 19, 1139, 6), K, 5, 2)
@@ -312,7 +572,7 @@ def _lock(c, n):
         hair(c, (29, 106, 135, 298, 210, 395, 413, 462), K, 5, 1)
         ink(c, '372 552 L409 443 Q427 414 438 448 L396 560Z', K, 4)
         hair(c, (393, 507, 405, 474, 410, 425, 429, 438), W, 3.5)
-        fist(c, 479, 506, 1.27, 198)
+        low_hand(c, 474, 503)
     if 614 <= n < 631:
         _flares(c, 190, 410, n-612, 1.2)
 
@@ -333,19 +593,39 @@ def _flares(c, x, y, t, radius):
 
 def _turn_white(c, n):
     if n < 636:
-        head, grip, angle, far = (351,226,.97,4), (529,279), -51, (574,319)
+        head, grip, angle, rear_wrist = (351,226,.97,4), (529,279), -51, (557,357)
     elif n < 638:
-        head, grip, angle, far = (356,229,.98,-6), (489,349), -12, (509,426)
+        head, grip, angle, rear_wrist = (356,229,.98,-6), (489,349), -12, (459,437)
     elif n < 642:
-        head, grip, angle, far = (268,252,.89,6), (474,420), 4, (467,499)
+        head, grip, angle, rear_wrist = (268,252,.89,6), (474,420), 4, (425,498)
     else:
-        head, grip, angle, far = (151,295,.98,-5), (339,482), -7, (400,313)
+        head, grip, angle, rear_wrist = (151,295,.98,-5), (339,482), -7, (401,353)
     at_edge = n >= 642
-    with place(c, -153 if at_edge else 0, 38 if at_edge else 0):
+    ax, ay = head[0]-355, head[1]-218
+    rear_elbow = ((393,444) if at_edge else
+                  (rear_wrist[0]-98, rear_wrist[1]+62))
+    if n < 648:
+        sleeve(c, (head[0]-28,364+ay), rear_elbow, rear_wrist, 108, EARTH, ivory=True)
+    else:
+        sleeve(c, (100,364), (106,186), (202,48), 110, EARTH, ivory=True)
+    if at_edge and n < 648:
+        lifted(c,400,314,1.03,6)
+    with place(c, ax, ay):
         _white_body(c)
-    sleeve(c, (head[0]-61,369), (far[0]-45,far[1]+66), far, 91, EARTH, True)
+    wrist = ((497,320) if n < 636 else (441,358) if n < 638 else
+             (423,416) if n < 642 else (289,488))
+    sleeve(c, (174+ax,390+ay), (grip[0]-187,451+ay*.49), wrist, 136, EARTH, ivory=True)
+    with place(c, ax, ay):
+        ink(c,'74 373 Q162 298 263 358 Q223 445 117 424Z',
+            tint(131,348,164,427,SHADOW,PEARL,W),3.1)
+        _mailed(c,125,365,.76,0)
+        ink(c,'296 244 Q150 245 -36 377 Q52 434 155 378 Q235 345 306 414 '
+            'Q370 352 446 349 L430 287Z',tint(11,397,328,239,0xa8a0a6,PEARL,W),3.6)
+        hair(c,(20,394,152,417,151,306,291,405),K,6,2)
+        mark(c,'180 292 Q208 321 300 333 C331 336 306 381 292 357 '
+             'Q288 344 303 349 M419 296 Q407 323 344 332 Q316 343 341 357 '
+             'Q358 358 349 345', SHADOW,3)
     youth(c, *head, profile=n>=638, anxious=at_edge)
-    sleeve(c, (43 if at_edge else 157,420), (grip[0]-149, grip[1]+51), grip, 122, EARTH)
     with place(c, *grip, 1, angle):
         ink(c, '-22 -38 Q-38 -299 -33 -643 L-14 -735 Q31 -431 24 -38Z',
             tint(-35,0,27,0,0x8c8186,W,PEARL), 4)
@@ -353,15 +633,21 @@ def _turn_white(c, n):
         line(c, [(-41,-53),(39,-53)], 24)
         hair(c, (-41,-59, -31,-68, 26,-60, 42,-57), W, 5)
         line(c, [(0,-40),(0,135)], 32)
-        fist(c, 0, 0, 1.02, 98)
-    fist(c, *far, .96, 26 if at_edge else 93)
+        if not at_edge:
+            folded(c, 0, 80, .98, -3, inward=True)
+        folded(c, 0, 0, 1.03)
+        ink(c,'-77 -23 L-46 -40 Q-33 -7 -45 25 L-65 30Z',
+            tint(-41,-38,-49,24,PEARL,W,PEARL),2.9)
+        hair(c,(-53,-35,-44,-12,-49,12,-54,25),K,3.7)
+        if n >= 648:
+            folded(c,-12,-462,1.17,-22)
 
 
 def _turn(c, n):
     grad(c, [0x656060, 0x979091, 0xd6d1ce, 0x736967])
     wash(c, 33, W, 91)
     if n < 646:
-        with place(c, 0, 174):
+        with place(c, 0, 102):
             _horsemen(c, 583)
             wash(c, 33, W, 129)
         if n >= 636:
@@ -374,11 +660,17 @@ def _turn(c, n):
         with place(c, 65 if n >= 636 else 0, 0):
             _green_body(c)
             elder(c, 804, 191, .91, 4, 28)
-            palm(c, 1095, 164, 1.43, -67, True)
-            ink(c, '1053 169 Q1080 120 1064 -25 L1195 -42 Q1149 105 1126 185Z',
-                tint(1087,54,1151,66, W, SHADOW), 3)
-            sleeve(c, (790,313), (704,380), (513,482), 152, SILVER)
-            fist(c, 502, 495, 1.41, 159)
+            splayed(c, 1096, 191, 1)
+            ink(c, '1053 177 Q1080 120 1064 -25 L1245 -42 Q1175 105 1141 216Z',
+                tint(1075,54,1193,66, SILVER,PEARL,SHADOW,K), 3)
+            hair(c,(1059,178,1091,170,1135,208,1141,214),K,6,2)
+            mark(c,'1074 125 Q1082 101 1116 111 M1076 80 Q1094 56 1137 68',SHADOW,3)
+            sleeve(c, (790,313), (704,380), (548,476), 152, SILVER)
+            ink(c, '679 347 Q743 321 818 392 Q887 297 794 256 '
+                'Q739 229 679 347Z',tint(682,333,824,341,W,SILVER,SHADOW),4)
+            hair(c,(679,352,742,322,783,389,819,393),K,10,2)
+            mark(c,'700 325 Q744 301 808 365 L824 325',SHADOW,3.6)
+            low_hand(c, 492, 498, -5)
             ink(c, '528 498 Q355 465 -80 446 L-91 614 Q274 584 528 498Z',
                 tint(268,452,291,532,SHADOW,PEARL), 8)
         if n >= 636:
@@ -401,39 +693,59 @@ def _turn(c, n):
             ink(c, '-112 325 C-312 252 -221 30 -100 34 Q-48 79 52 114 Q-54 141 -112 325Z',
                 tint(-173,95,-7,265,SILVER,SILVER,W), 9)
             hair(c, (-101,291, -289,199, -169,67, -116,69), K, 11, 2)
-            sleeve(c, (236,139), (254,35), (304,18), 123,SILVER)
-            fist(c, 302, 21, 1.17, 110)
+            if n < 642:
+                ink(c,'58 29 C93 -156 293 -112 268 8 L241 54 '
+                    'Q183 12 116 87Z',tint(126,-87,207,30,SILVER,PEARL,SHADOW),5)
+                hair(c,(134,-65,215,-124,297,-42,260,6),K,8,2)
+                ink(c,'144 -29 C213 -72 263 -30 259 4 L246 45 '
+                    'Q217 20 176 29Z',tint(160,2,253,-12,SHADOW,W,SILVER,SHADOW),4)
+                lifted(c,206,31,1.04,-147)
+            else:
+                sleeve(c,(124,10),(183,27),(289,97),129,SILVER)
+                lifted(c,326,104,1.03,113)
             elder(c, 0, 0, 1, 10, -13)
-            with place(c, 367, 54, 1, 27 if n<642 else 45):
+            reach = (367,54) if n<642 else (495,172)
+            with place(c, *reach, 1, 27 if n<642 else 57):
                 ink(c, '-10 -229 Q16 -363 226 -466 Q60 -303 14 -213 '
                     'L14 37 L-17 37Z', W, 4)
                 line(c, [(0,-60),(0,118)], 34)
                 line(c, [(-36,-49),(36,-49)], 22)
-                fist(c, 0,0,1.14,79)
-            sleeve(c, (-36,262), (154,244), (367,54), 159, SILVER, True)
-            fist(c, 366, 58, 1.11, 113)
+            sleeve(c, (-36,262), (144,247) if n<642 else (206,266),
+                   (reach[0]-50,reach[1]+25), 167, SILVER, True)
+            folded(c, *reach, 1.16, -36 if n<642 else -18, inward=True)
+            ink(c,'-138 273 Q-185 109 -31 55 Q55 47 87 163 Q11 133 -4 303Z',
+                tint(-128,141,8,269,SILVER,0x85858a,W),5.5)
+            hair(c,(-140,267,-160,98,-14,25,54,116),K,9,2)
+            hair(c,(-12,290,-23,225,10,142,93,155),K,14,2)
     elif n < 651:
         if n < 648:
             ink(c, '367 290 C581 47 818 210 1366 -50 L1340 485Z', W, 6)
             with place(c, -399, -125, 1.14):
-                _green_body(c)
-                ink(c, '968 435 L1302 403 L1420 852 L743 884Z', PEARL, 3)
-                elder(c, 695, 230, 1.12, -6, 2)
-                sleeve(c, (498,376), (481,527), (1120,304), 150, SILVER)
+                ink(c, '650 343 Q878 168 1248 528 L1298 827 L560 799Z',
+                    tint(802,284,1085,593,PEARL,SILVER,SHADOW),5)
+                sleeve(c, (799,221), (959,349), (1234,584), 170, SILVER)
+                elder(c, 683, 258, 1.12, -11, 2)
+                sleeve(c, (496,473), (715,681), (1158,566), 232, SILVER)
                 ink(c, '448 506 L423 268 L615 296 L524 500Z',
                     tint(433,300,583,443,SHADOW,SILVER,SHADOW), 6)
                 hair(c,(434,282,472,309,565,287,591,343),K,10,2)
-                fist(c, 1125,317, 1.56, 58)
+                folded(c, 1227,560,1.84,-16, inward=True)
+                hair(c,(591,672,808,557,1023,530,1477,352),SHADOW,48,2)
         else:
-            with place(c, -183, -6):
+            with place(c, -164, 44):
                 _turn_white(c, n)
-            sleeve(c, (618,257), (957,183), (1222,176), 284,SILVER)
+            sleeve(c, (618,257), (944,187), (1287,106), 241,SILVER)
             ink(c, '284 592 Q346 94 668 104 L1392 619Z', SILVER, 5)
-            sleeve(c, (472,249), (381,179), (214,389), 109, SILVER)
-            elder(c, 434, 193, 1.02, 1, 36, True)
-            fist(c, 230,405,1.03,112)
-            ink(c, '214 369 Q609 612 1397 34 L1420 245 Q741 747 214 369Z', W, 10)
-            _flares(c, 185, 414, 3+n-648, 1.57)
+            ink(c,'538 145 Q717 46 924 145 L838 317 Q712 324 558 362Z',
+                tint(541,225,902,268,SHADOW,PEARL,SILVER,SHADOW),5)
+            hair(c,(836,306,814,271,838,178,921,145),K,16,2)
+            mark(c,'577 190 Q713 111 842 153 L788 242',SHADOW,4)
+            sleeve(c, (472,249), (345,188), (255,282), 103, SILVER)
+            elder(c, 434, 193, 1.02, 6, 36)
+            folded(c, 226,305,1.12,130)
+            ink(c, '193 329 Q609 485 1397 2 L1420 185 Q741 669 193 329Z', W, 8)
+            hair(c,(203,356,539,543,1055,439,1331,143),K,22,2,164)
+            _flares(c, 190, 368, 3+n-648, 1.57)
     else:
         _reverse(c, n)
 
@@ -445,12 +757,13 @@ def _reverse(c, n):
         return
     # The near arm and the plume unwind at different rates as the cloak overtakes them.
     if 653 <= n < 656:
-        hair(c, (1159,102, 763,123, 271,240, 113,430), W, 26, 2, 185)
+        hair(c, (1191,103, 821,150, 271,240, 113,430), W, 28, 2, 185)
     with place(c, -369 if n<653 else 0, -61 if n<653 else 0, 1.31 if n<653 else 1):
         ink(c, '809 164 Q1001 159 989 645 L709 672 L822 377Z', SILVER, 5)
-        sleeve(c, (857, 207), (912, 209), (1007, 194), 95, SILVER)
-        ink(c, '1005 190 Q1140 144 1205 101 Q1151 178 1006 207Z', PEARL, 3)
-        fist(c, 1008, 194, .48, 79)
+        with place(c, -77*ease(n,655,660), 0):
+            sleeve(c, (857, 207), (912, 209), (977, 194), 88, SILVER)
+            ink(c, '1005 190 Q1140 144 1205 101 Q1151 178 1006 207Z', PEARL, 3)
+            folded(c, 1000, 193, .48, -15, inward=True)
         if n < 653:
             hem = '828 196 C1045 300 1280 71 1430 -140 L1432 341 Q1071 731 809 242Z'
         elif n < 656:
@@ -473,12 +786,13 @@ def _reverse(c, n):
         hair(c, (791,212, 834,214, 854,192, 874,196), K, 4, 2)
         if n<653:
             ink(c, '771 131 Q798 268 724 225 Q717 148 771 131Z', PEARL, 2)
-        target = (534,341) if n < 659 else (585,244)
-        sleeve(c, (762,286), (702,348), target, 119, SILVER)
+        target = (510,339) if n < 659 else (585,244)
         if n < 659:
-            palm(c, *target, .75, 5, True)
+            long_fingers(c, 516, 342, .81, 1, 0)
+            sleeve(c, (762,286), (680,340), target, 119, 0x898691, True)
         else:
-            fist(c, *target, .68, -33)
+            folded(c, 568, 248, .84, -146)
+            sleeve(c, (762,286), (678,318), target, 113, SILVER, True)
         ink(c, '646 310 L736 220 Q842 195 830 331 Q740 278 646 310Z',
             tint(683,229,813,306,W,SILVER,SHADOW), 4)
         hair(c, (646,309, 710,269, 819,302, 831,334), K, 15, 2)
@@ -510,11 +824,14 @@ def _rise(c, n):
         ink(c, '703 250 Q805 163 885 293 Q958 349 813 488 L800 629 L582 603 '
             'Q673 478 612 398 Q588 277 703 250Z', tint(599,309,862,477,W,SILVER,SHADOW), 5)
         _medallion(c, 710, 353, 1.71, -55)
-        sleeve(c, (616,288), (520,321), (385,265), 102,SILVER)
-        fist(c, 385,265,.79,-134)
+        sleeve(c, (616,288), (520,321), (410,267), 104,SILVER)
+        folded(c, 381,265,.8,160, inward=True)
+        ink(c,'533 275 Q593 278 649 236 L655 313 Q600 311 531 364Z',
+            tint(522,312,654,306,PEARL,SILVER,0x85818a),4)
+        hair(c,(533,362,578,321,611,312,666,311),K,7,2)
         elder(c, 710, 203, .6, 11, 20)
-        sleeve(c, (858,238), (829,181), (679,103), 132,SILVER, True)
-        palm(c, 679,103,.73,17,True)
+        long_fingers(c,686,108,.88,4,1)
+        sleeve(c, (858,238), (829,181), (685,111), 132,SILVER, True)
         ink(c, '-49 335 Q260 205 861 631 L-62 656Z',
             tint(50,337,494,473, K,SHADOW,W), 7)
         hair(c, (-44,354, 201,187, 614,502, 803,621), K, 21, 2)
@@ -569,23 +886,22 @@ def _upright(c,n):
             swing = 68*cos(n*.29)+65*bend
             ink(c, f'676 225 Q690 288 {644+swing} 393 Q719 363 {732+swing} 378 '
                 'Q727 278 736 223Z', tint(693,230,743,396, W,PEARL,SHADOW),3)
-            sleeve(c, (694,157),(665,66),(740,55-15*anticipate),73,SILVER,True)
-            elder(c, 748,133,.385,16-7*anticipate,22)
+            target = (755,55-5*anticipate)
+            sleeve(c, (694,157),(665,66),(718,target[1]+7),73,SILVER,True)
             ink(c, '646 224 Q635 139 730 143 Q793 163 810 113 '
                 'Q822 183 756 254 Q698 229 646 224Z',tint(635,212,807,138,W,SILVER,SHADOW),4.6)
             ink(c, '643 209 Q695 170 770 228 L760 257 Q713 225 653 238Z',
                 tint(689,193,685,249,SHADOW,PEARL,W),3.6)
             _medallion(c,717,165,.76,-20)
             elder(c, 748,126,.373,16-7*anticipate,22)
-            target = (740,55-15*anticipate)
             with place(c, *target, 1, 8*anticipate):
                 ink(c, '0 0 Q-117 83 -165 212 Q-121 154 14 4Z',
                     tint(-84,106,-56,133,SHADOW,W,PEARL),3.7)
                 hair(c,(0,0,-48,57,-131,118,-165,212),K,6,2)
                 line(c,[(-39,6),(-14,32)],14,K)
-            fist(c, target[0]-16, target[1]+10,.435,51)
-            sleeve(c,(798,170),(813,76),target,61,SILVER,True)
-            fist(c,*target,.417,41)
+            folded(c, target[0]-23, target[1]+7,.39,-24, inward=True)
+            folded(c, *target,.43,-121)
+            sleeve(c,(798,170),(793,76),(763,target[1]+11),68,SILVER,True)
 
 
 def _mist_field(c,n):
@@ -701,18 +1017,17 @@ def _kneel(c,n):
         line(c,[(-4,25),(7,-29)],18,K)
         line(c,[(-22,28),(11,34)],13,K)
     elbow = (534-22*drop, 318-32*drop)
-    sleeve(c,(602,278),elbow,grip,71,SILVER,True)
-    fist(c,grip[0]-3,grip[1]-14,.452,108)
+    sleeve(c,(602,278),elbow,(grip[0]-16,grip[1]+17),71,SILVER,True)
     elder(c, 600+10*drop-22*bow, 256-27*drop+57*bow,.427, 15-44*bow,
           14*sin(n*.2),bow>.5, 10*bow)
     near = (671-27*bow,312+28*bow-18*drop)
-    sleeve(c,(676,263),near,grip,76,SILVER)
-    fist(c,grip[0]-3,grip[1]-14,.452,108)
+    sleeve(c,(676,263),near,(grip[0]+17,grip[1]-7),72,SILVER,True,ivory=True)
+    folded(c,grip[0]-6,grip[1]+13,.395, -19)
+    folded(c,grip[0]+2,grip[1]-13,.421,-163)
     with place(c, *near, 1, 3+19*bow):
         ink(c, '-31 -29 C-11 -81 30 -61 46 -22 Q6 -43 -31 -16Z',
             tint(14,-53,6,-22,W,PEARL,SILVER),3.3)
         hair(c,(-31,-16,1,-39,33,-31,46,-17),K,5,1)
-    fist(c,grip[0]-4,grip[1]+7,.404,102)
 
 
 def _down_pose(n):
@@ -741,11 +1056,10 @@ def _down(c,n):
     ink(c,'535 468 Q633 440 648 500 Q631 541 536 506Z',PEARL,2.7)
     reach = ease(n,678,704)
     fall = ease(n,745,756)
-    target = (465+106*reach+7*fall,492-169*reach+140*fall)
-    elbow = (358+177*reach,489-101*reach+44*fall+38*drop)
-    sleeve(c, (x+24,396+71*drop), elbow, target, 57, EARTH, True)
-    if n >= 678:
-        palm(c, *target, .51, -88*reach+108*fall)
+    target = (482+112*reach+7*fall,488-167*reach+142*fall)
+    elbow = (368+175*reach,489-101*reach+44*fall+38*drop)
+    appeal(c, *target, reach, fall)
+    sleeve(c, (x+24,396+71*drop), elbow, target, 57, EARTH, True, ivory=True)
     with place(c,572,474,1,-53*drop):
         ink(c,'-114 -138 Q-92 -193 -50 -120 L32 -24 '
             'Q7 7 -31 22 C-100 -6 -154 -92 -114 -138Z',
@@ -766,14 +1080,14 @@ def _down(c,n):
     else:
         youth(c, x+3,y-9,.405,-44-43*drop,True,True)
         shoulder = (x+61,y+81-73*drop)
-    sleeve(c, shoulder, (552,490), (647,504), 63, EARTH)
+    sleeve(c, shoulder, (540-23*drop,490), (639,505), 63, EARTH, ivory=True)
     with place(c,*shoulder,.99,-8-47*drop):
         ink(c,'-5 -17 C-51 12 -45 77 -32 95 Q7 125 47 73 C35 19 25 -44 -5 -17Z',
             tint(-23,8,32,102,SILVER,W,0xa59b9e),3)
         _mailed(c,-19,8,.58,-8)
         _mailed(c,-27,47,.57,0)
         hair(c,(-51,31,-19,-59,8,-32,32,-7),K,7,2)
-    fist(c,654,507,.38,-17)
+    folded(c,655,501,.41,-15)
     mist(c,386,398,336,260,W,155-87*ease(n,669,716)+115*drop)
 
 

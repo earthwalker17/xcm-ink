@@ -232,7 +232,7 @@ def _rebirth(c,n):
         if p:
             x1 = 800+820*sin(a)*p-500*p*p
             y1 = 289+618*cos(a)*p-221*sin(p*3)
-            _petal(c,x1,y1,.8*p+.45*sin(p*pi),p*300+a*44,129)
+            _petal(c,x1,y1,.8*p+.45*sin(p*pi),p*300+a*44,129*(1-ease(n,498,510)))
     if n>496:
         sheet(c,W,145*ease(n,496,516))
         mist(c, 640, 260, 550, 170, 0x605b59, 121*ease(n,496,514))
@@ -243,8 +243,11 @@ def draw(c,n):
         _eddy(c,n)
     elif n < 406:
         _grave(c,n)
-    elif n < 513:
+    elif n < 510:
         _rebirth(c,n)
+        if n>=502:
+            from .battle import _gust
+            _gust(c,n)
     elif n < 789:
         from .battle import combat
         combat(c,n)
