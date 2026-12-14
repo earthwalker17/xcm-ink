@@ -177,5 +177,4 @@ def prayer_turn(c,n):
                 with place(c,flip=side<0):
                     c.scale(1+.5*side*yaw,1)
                     _prayer(c,0xFFF9F7)
-                    hair(c,(23,-64,23,-48,19,-19,20,4),K,2.4,1)
-                    mark(c,"0 8 L42 6 L55 93 L0 112Z",K)
+                    mark(c,"0 8 L31 6 L55 93 L0 112Z",K)

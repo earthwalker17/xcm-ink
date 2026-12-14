@@ -158,8 +158,12 @@ def _villager(c, x, y, s, angle, style, flinch, wind, flutter):
             arms = ((-65,73,-75-25*wind,96-90*wind), (61,51,80,-21-40*wind))
             lean = -7+18*wind
         elif style == "vest":
-            arms = ((-72, 72-46*wind, -44-108*wind, 81-77*wind),
-                    (88, 63-37*wind, 115-26*flinch+44*wind, 49-18*flinch-34*wind-21*flutter))
+            # A low elbow first. The open wrist drops back below the elbow
+            # between gusts and the profile finger fan turns with the sleeve.
+            low = (90, 66, 115-26*flinch, 49-18*flinch)
+            extended = (80-7*flutter, 9+8*flutter, 123-20*flutter, 24-43*flutter)
+            near = tuple(j+(k-j)*wind for j,k in zip(low,extended))
+            arms = ((-72, 72-46*wind, -44-108*wind, 81-77*wind), near)
             lean = 6*flinch+9*flutter
         elif style == "sage":
             arms = ((-65+16*wind, 87-34*wind, -86+22*wind, 144-104*flinch-51*wind),
@@ -184,6 +188,11 @@ def _villager(c, x, y, s, angle, style, flinch, wind, flutter):
                  skin, wind>.45 or light, dark=robe)
         _coat(c,style,wind)
         _head(c, style, lean, wind)
+
+
+def _brace(n):
+    """The close figure shields his face twice, holding each exposure."""
+    return float(n >= 2566), float(2568 <= n <= 2570 or 2576 <= n <= 2578)
 
 
 def retreat(c, n):
@@ -240,6 +249,11 @@ def retreat(c, n):
             dx,dy = -96*cs, 142*cs
             x = cx+dx*cos(radians(ca))-dy*sin(radians(ca))-80*s
             y = cy+dy*cos(radians(ca))+dx*sin(radians(ca))+37*s
-        _villager(c,x+flick*9,y+flick*13,s,a+flick*6,who,brace,wind,flick)
+        raised = flick
+        if who == "vest":
+            wind, raised = _brace(n)
+            x -= 41*wind
+            y -= 18*wind
+        _villager(c,x+flick*9,y+flick*13,s,a+flick*6,who,brace,wind,raised)
     bloom(c, 569,523,337, W, 49)
     bloom(c, 878,514,264, W, 47)

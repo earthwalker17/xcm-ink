@@ -52,3 +52,31 @@ def test_seek_across_the_turn_and_ink_hit(tmp_path, monkeypatch):
         assert not np.array_equal(a, stage.frame(other, subtitles=False))
         np.testing.assert_array_equal(a, stage.frame(n, subtitles=False))
     assert not list(tmp_path.iterdir())
+
+
+def test_the_two_hands_meet_along_one_edge_through_the_turn(monkeypatch):
+    from xcm.v2.characters import turn
+
+    init_cpu()
+    stage = Stage(False)
+    contacts = []
+
+    def register(c, skin):
+        # Compare two points on the shared edge, including after foreshortening.
+        contacts.append([c.p.transform().map(0., y) for y in (-125., -30.)])
+
+    monkeypatch.setattr(turn, "_prayer", register)
+    for n in (2304, 2311, 2314, 2315, 2319, 2321):
+        contacts.clear()
+        stage.frame(n, subtitles=False)
+        assert len(contacts) == 2
+        np.testing.assert_allclose(*contacts, atol=1e-5)
+        assert contacts[0][0][1] < contacts[0][1][1] - 80
+
+
+def test_the_front_villager_lifts_his_hand_twice():
+    from xcm.v2.characters.retreat import _brace
+
+    beats = range(2563, 2581)
+    assert [n for n in beats if _brace(n)[0]] == list(range(2566, 2581))
+    assert [n for n in beats if _brace(n)[1]] == [2568, 2569, 2570, 2576, 2577, 2578]

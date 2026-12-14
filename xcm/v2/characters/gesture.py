@@ -19,62 +19,89 @@ class Reach:
 
 
 def _fingers(c, grip, skin):
-    # Back of the right hand. The thumb folds behind the metacarpals first.
-    thumb = ease(grip*1.75)
-    with place(c, -36, -36, 1, -32 + 56*thumb):
-        shape(c, "-11 9 Q-16 -26 -9 -35 C-7 -69 9 -65 9 -46 L14 -9 L20 6Z",skin,2.8)
-        hair(c, (-9,-38,-5,-34,-2,-36,4,-31),K,1.6)
-    mark(c,"-41 9 Q-65 -25 -57 -53 Q-29 -83 51 -46 Q63 -25 41 13Z",skin)
-    hair(c,(-56,-51,-66,-34,-49,6,-34,15),K,3.7,2)
-    hair(c,(50,-51,60,-26,61,-10,41,14),K,4.4,2)
-    # Little finger rolls first. A bent proximal joint presents a wider knuckle.
-    for i in range(4):
-        fold = ease((grip-.055*(3-i))/.835)
-        x = -44+i*29
-        y = -39+abs(i-1)*4
-        length = (94,108,93,68)[i]*(1-fold)+(47,51,48,39)[i]*fold
-        dx = (14,25,25,23)[i]*(1-fold)+(-3,0,1,3)[i]*fold
-        w = 9+7.6*fold-1.1*(i==3)
-        with place(c,x,y):
-            tip = -length
-            joint = -.55*length
-            left = -w
-            right = w
-            mark(c,f"{left} 12 Q{left-1} {joint} {dx-w} {tip+7} "
-                 f"C{dx-w*.8} {tip-11} {dx+w} {tip-7} {dx+w} {tip+6} "
-                 f"Q{right+3} {joint} {right} 12Z",skin)
-            mark(c, f"{dx-w} {tip+7} C{dx-w*.8} {tip-11} {dx+w} {tip-7} "
-                 f"{dx+w} {tip+6}",K,2.7)
-            hair(c,(dx-w,tip+5,left,joint,left,0,left+3,14),K,4.2,2)
-            hair(c,(dx+w,tip+5,right+1,joint,right,0,right,12),K,
-                 3.6 if i==3 else 2.8,2,255 if i==3 else 255*(1-fold))
-            hair(c,(dx-w+3,joint,dx-7,joint+4,dx-1,joint+2,dx+2,joint+3),
-                 K,1.2,1,140*(1-fold))
-    hair(c,(-47,-23,-38,-14,-21,-17,-14,-14),K,1.7,1,85*(1-grip))
+    # As the hand turns away, the thumb disappears behind the index finger.
+    # Each row runs from the web on the left over the tip to the next web.
+    fold = ease(grip*1.53)
+    with place(c, 43-28*fold, -29, 1, 18-37*fold):
+        shape(c,"-18 3 Q-4 -28 3 -45 C16 -65 21 -55 18 -43 "
+              "Q16 -28 14 -13 Q13 -4 3 9Z",skin,2.6)
+        hair(c,(4,-44,4,-37,10,-34,14,-33),K,1.6,1)
+    # A second glimpse of the folded thumb beyond the first knuckle.
+    if grip>.55:
+        with place(c,-38,-41,ease((grip-.55)/.45)):
+            shape(c,"-9 19 C-35 -2 -38 -15 -34 -21 L-13 -42 "
+                  "Q0 -55 9 -39 L10 2Z",skin,3.2)
+            hair(c,(-31,-17,-33,-12,-27,1,-15,4),K,4,2)
+    open_rows = (
+        (-57,-46,-56,-61,-52,-74,-47,-99,-41,-114,-35,-108,-30,-102,-37,-82,-32,-66),
+        (-25,-86,-22,-104,-11,-120,-1,-139,9,-149,13,-140,17,-129,-8,-93,-6,-66),
+        (6,-82,7,-92,20,-108,29,-120,39,-122,39,-111,39,-100,19,-72,19,-55),
+        (29,-65,33,-77,43,-86,53,-95,59,-90,56,-78,51,-59,54,-39,52,-25),
+    )
+    bent_rows = (
+        (-57,-42,-54,-62,-47,-75,-41,-90,-25,-100,-17,-86,-15,-84,-14,-82,-14,-81),
+        (-9,-92,-3,-97,5,-97,12,-97,16,-93,18,-85,19,-81,19,-80,20,-79),
+        (26,-82,34,-84,41,-80,46,-78,47,-74,48,-68,48,-65,48,-63,49,-62),
+        (58,-63,63,-57,64,-49,65,-37,69,-23,64,-14,59,-4,52,4,44,11),
+    )
+    start = -30-2*grip
+    outline = f"-40 12 Q-61 -11 -56 {start}"
+    seams = []
+    for i, (a,b) in enumerate(zip(open_rows,bent_rows)):
+        u = ease((grip-.045*i)/.865)
+        row = [round(j+(k-j)*u,2) for j,k in zip(a,b)]
+        outline += "".join(" C"+" ".join(map(str,row[j:j+6])) for j in (0,6,12))
+        if i<3:
+            seams.append(row[-2:])
+    shape(c,outline+" Q45 8 35 18 Q-1 3 -40 12Z",skin,2.8)
+    hair(c,(-41,11,-57,-4,-62,-19,-52,-55),K,4.8,2)
+    for i, (x,y) in enumerate(seams):
+        end = (-25,-1,26)[i]*(1-grip)+(-14,18,52)[i]*grip
+        base = (-26,-31,-26)[i]-grip*3
+        hair(c,(end,base,x-6,y+19,x-1,y+13,x,y-2),K,4.6,2)
+    hair(c,(-49,-52,-45,-43,-40,-42,-31,-43),K,2,1,127*(1-grip))
+    hair(c,(43,-38,47,-30,59,-24,46,0),K,2,1,110*grip)
 
 
 def _open(c, skin, inward):
-    # The palm turns edge-on as the forearm crosses the breastplate.
-    c.save()
-    c.scale(1-.22*inward,1)
-    shape(c,"10 -21 Q28 -31 51 -48 Q74 -59 58 -32 L12 14Z",skin,2.5)
-    shape(c, "-37 16 L-47 -50 Q-52 -71 -53 -92 C-55 -116 -37 -107 -34 -81 "
-          "L-28 -53 Q-32 -88 -30 -119 C-27 -155 -11 -129 -10 -108 "
-          "L-5 -64 L0 -119 C5 -145 17 -130 17 -107 L18 -58 "
-          "Q33 -117 43 -96 Q47 -86 37 -51 L31 -24 Q19 20 -37 16Z",skin,3)
-    hair(c,(-36,-87,-29,-59,-33,-48,-24,-29),K,3)
-    hair(c,(-10,-82,-6,-65,-13,-43,-9,-30),K,3.5)
-    hair(c,(17,-90,19,-58,12,-50,11,-28),K,3)
-    hair(c,(28,-28,12,-26,6,-22,2,-11),K,2,1)
-    c.restore()
+    # Two distinct drawings. In both the thumb is behind the palm.
+    if inward>.5:
+        shape(c,"-22 3 Q-36 -23 -40 -55 Q-48 -97 -60 -132 "
+              "C-63 -143 -52 -141 -46 -131 Q-29 -105 -23 -78 "
+              "Q-25 -113 -28 -121 C-27 -130 -18 -126 -14 -115 "
+              "Q-1 -89 -4 -60 Q5 -71 8 -87 C13 -104 24 -95 23 -79 "
+              "Q21 -62 16 -51 C33 -83 44 -66 38 -52 Q23 -24 22 7 "
+              "Q22 39 -8 53 L-22 25Z",skin,3)
+        hair(c,(-23,-80,-21,-71,-23,-61,-33,-46),K,3.4,2)
+        hair(c,(-4,-62,-7,-45,-11,-43,-14,-38),K,4,2)
+        hair(c,(15,-51,11,-39,7,-33,9,-20),K,3,2)
+        hair(c,(-34,-46,-24,-43,-15,-43,-14,-38),K,1.5,1,162)
+    else:
+        shape(c,"-22 12 Q-37 -16 -52 -36 Q-60 -52 -61 -85 "
+              "C-61 -104 -48 -98 -44 -79 L-34 -60 "
+              "Q-39 -98 -39 -126 C-33 -137 -21 -123 -18 -111 "
+              "Q-14 -99 -12 -69 Q-8 -110 -5 -123 C0 -136 10 -121 12 -110 "
+              "Q16 -93 11 -63 Q20 -73 23 -93 C29 -115 41 -100 41 -84 "
+              "Q39 -58 29 -37 Q23 -23 26 8 Q-4 34 -22 12Z",skin,3)
+        hair(c,(-34,-61,-34,-47,-28,-41,-28,-24),K,3.8,2)
+        hair(c,(-12,-74,-11,-56,-11,-41,-14,-27),K,4.1,2)
+        hair(c,(11,-66,8,-51,4,-42,9,-27),K,4.4,2)
+        hair(c,(-59,-84,-58,-54,-55,-45,-42,-26),K,3.7,2)
 
 
 def _prayer(c, skin):
-    shape(c, "0 8 L1 -135 Q4 -153 10 -137 L15 -92 Q20 -116 22 -91 "
-          "L31 -26 Q34 -8 42 8Z",skin,2.5)
-    mark(c,"5 -54 L10 -124 Q15 -140 16 -114 L16 -66 Q22 -83 22 -65 "
-         "L22 -16 Q16 -35 16 -57 L13 -37Z",skin,1.9)
-    hair(c,(16,-66,14,-36,14,-12,15,8),K,1.8)
+    # One seam along the centre and stepped overlaps down the outer edge.
+    shape(c,"0 11 L0 -129 C1 -148 12 -150 12 -128 L13 -116 "
+          "Q19 -113 19 -99 Q20 -69 28 -45 Q34 -31 30 -20 L31 9Z",skin,2.1)
+    mark(c,"0 -114 Q5 -134 12 -128 Q17 -123 18 -98 L24 -49 "
+         "Q14 -64 11 -91 L0 -76Z",skin)
+    mark(c,"0 -114 Q5 -134 12 -128 Q17 -123 18 -98",K,1.9)
+    hair(c,(19,-50,16,-61,14,-77,13,-105),K,2.3,1)
+    mark(c,"0 -63 C0 -96 11 -113 12 -78 Q13 -42 15 -38 L15 8 L0 8Z",skin)
+    mark(c,"0 -63 C0 -96 11 -113 12 -78",K,1.9)
+    hair(c,(16,-30,12,-40,12,-61,12,-80),K,2.4,1)
+    hair(c,(28,-36,26,-28,23,-14,25,11),K,2.3,2)
+    hair(c,(0,13,0,-46,0,-112,0,-136),K,1.3,1)
 
 
 def costume(c, reach, shade):
@@ -125,26 +152,31 @@ def hands(c, reach, shade):
                     _prayer(c,skin)
                 continue
             inward = ease((x+302)/185) if reach.lift else 0
-            dx = 23-inward if reach.lift else 39
-            bend = 16 if reach.lift else 49
-            dy = 20*inward
+            cloth = wash(x-47,y,x+4,y+94,0x52494D,0x201C22,0x0D0B11)
+            if reach.lift:
+                with place(c,x,y):
+                    with place(c,angle=reach.roll):
+                        _open(c,skin,inward)
+                    if inward>.5:
+                        shape(c,"-150 137 Q-130 199 -66 171 "
+                              "C-39 115 3 68 -6 33 Q-13 -19 -29 -29 "
+                              "C-9 32 -66 43 -150 137Z",
+                              wash(-26,-28,-57,83,0x868088,0x352F37,K),3.4)
+                        hair(c,(-25,-19,-12,26,-42,37,-59,57),0xCCC1C1,4,2,156)
+                        hair(c,(-7,32,2,63,-33,105,-38,116),K,4,1)
+                    else:
+                        shape(c,"22 239 Q66 290 105 240 "
+                              "C69 159 92 22 23 2 Q-30 -20 -18 16 "
+                              "C25 75 -1 114 22 239Z",
+                              wash(-18,2,30,96,0x79737B,0x2F2932,K),3.3)
+                        hair(c,(-16,13,18,44,11,67,13,114),0x827C84,4,2)
+                        hair(c,(-14,0,-11,-7,8,-3,24,4),0xD6CAC9,2.7,1,173)
+                continue
             shape(c,f"{ex-40} {ey} Q{ex-37} {ey+49} {ex+42} {ey} "
-                  f"Q{ex+44+9*inward} {y+83} {x+dx} {y+dy} L{x-dx} {y-dy} "
-                  f"Q{x-bend} {y+72} {ex-40} {ey}Z",
-                  wash(x-47,y,x+4,y+94,0x52494D,0x201C22,0x0D0B11),3)
+                  f"Q{ex+44} {y+83} {x+39} {y} L{x-39} {y} "
+                  f"Q{x-49} {y+72} {ex-40} {ey}Z",cloth,3)
             hair(c,(ex-28,ey,ex-22,ey-14,x-42,y+52,x-23,y+3),0x635D64,6,2,136)
             with place(c,x,y,1,reach.roll):
-                if reach.lift:
-                    with place(c,0,4,flip=inward>.5):
-                        _open(c,skin,inward)
-                    # A curved cuff projects beyond the heel of the palm.
-                    # Keep the inner edge sharp where it joins the forearm.
-                    lip=wash(-36,-15,5,55,0x8E8488,0x524953,0x18141A)
-                    shape(c,"-56 -31 Q9 -17 27 7 L19 35 L-22 60 "
-                          "Q-23 -5 -56 -31Z",lip,2.5)
-                    mark(c,"-19 11 Q8 3 27 9 L10 68 L-21 58Z",lip)
-                    hair(c,(-46,-25,-24,-9,-20,17,-17,57),0xB8ABAB,4,1,162)
-                    continue
                 _fingers(c,reach.grip,skin)
                 mark(c,"-42 9 Q-26 -17 37 0 L39 20 Q-12 17 -38 25Z",
                      wash(-36,2,33,7,0x4E484F,0x161319))

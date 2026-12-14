@@ -325,8 +325,8 @@ def _reach(n):
     # The hands rise beside the temples, descend and meet beneath the chin.
     inward = key(n,(2290,0),(2291,1))
     join = n >= 2304
-    return Reach(((-302+185*inward)*(1-join),99+86*inward+80*join),
-                 (-238+16*inward-42*join,339-57*join),(-28+46*inward)*(1-join),0,1,True,join)
+    return Reach(((-302+180*inward)*(1-join),99+86*inward+80*join),
+                 (-238+16*inward-42*join,339-57*join),(-16+26*inward)*(1-join),0,1,True,join)
 
 
 def _healing_pose(c,n,x,y,s,dim):
