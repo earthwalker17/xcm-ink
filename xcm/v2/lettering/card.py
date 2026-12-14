@@ -8,8 +8,8 @@ import cv2 as cv
 import numpy as np
 from xcm.engine import canvas as sk
 
-from .brush import hanzi
 from .roman import roman
+from .titling import IMPRINTS, impression, seal
 
 _LINEAR = None
 
@@ -29,41 +29,6 @@ def _noise(rng, shape, dx, dy):
     h, w = shape
     knots = rng.standard_normal((h//dy + 2, w//dx + 2), dtype="f")
     return cv.resize(knots, (w, h), interpolation=cv.INTER_CUBIC)
-
-
-@lru_cache(maxsize=6)
-def _mark(ch, seed):
-    """Catch the paper's irregular valleys along the direction of the brush."""
-    rng = np.random.default_rng(seed)
-    s = 480
-    surf = sk.Surface(s, s)
-    c = surf.getCanvas()
-    c.clear(sk.ColorTRANSPARENT)
-    c.translate(s/2, s/2)
-    c.scale(35, 35)
-    path = hanzi(ch, headline=ch == "年")
-    white = sk.Paint(Color=sk.ColorWHITE, AntiAlias=True)
-    if ch in "有熊":
-        white.setStyle(sk.Paint.kStrokeAndFill_Style)
-        white.setStrokeWidth(.18 if ch == "熊" else .12)
-    c.drawPath(path, white)
-    cover = surf.toarray(colorType=sk.kRGBA_8888_ColorType)[:, :, 3]
-    y, x = np.indices(cover.shape, dtype="f")
-
-    def scatter():
-        return (4.6*_noise(rng, cover.shape, 55, 30) + 2.1*_noise(rng, cover.shape, 15, 21)
-                + 1.1*_noise(rng, cover.shape, 4, 2) + rng.standard_normal(cover.shape, dtype="f"))
-
-    dx, dy = scatter(), scatter()
-    edge = cv.remap(cover, x+dx, y+dy, cv.INTER_LINEAR)
-    direction = _noise(rng, cover.shape, 2, 32)
-    grain = cv.remap(direction, x + dx*.69, y + dy*.55, cv.INTER_LINEAR)
-    cloud = _noise(rng, cover.shape, 28, 28)
-    dry = _noise(rng, cover.shape, 81, 76) * .12 + y/s
-    shade = np.clip(1.21 - .47*dry + .12*cloud + .11*grain, .10, 1)
-    tooth = np.maximum(0, .69*grain + 1.3*dry - 1.72)**2
-    alpha = np.clip(edge * (shade - tooth*.61), 0, 255).astype("uint8")
-    return _mask(alpha)
 
 
 @lru_cache(maxsize=4)
@@ -100,51 +65,27 @@ def _seal(c, alpha):
         return sk.Paint(Color=sk.ColorSetARGB(round(255*alpha), value, value, value),
                         AntiAlias=True)
     c.save()
-    c.translate(617, 86)
-    c.rotate(-6)
+    c.translate(616, 83)
+    c.rotate(-5)
     rng = Random(67)
-    for i in range(3):
-        a = -pi/2 + (i-1)*.64
-        c.drawCircle(45*cos(a), 44*sin(a), 6.8-i*.26, ink(33))
+    rim = ink(255)
+    rim.setStyle(sk.Paint.kStroke_Style)
+    rim.setStrokeWidth(.83)
+    for i, (x, y, r) in enumerate(((-31,-39,8.3), (0,-53,10.3), (31,-40,8.4))):
+        c.drawCircle(x, y, r, ink(22))
+        c.drawArc(sk.Rect.MakeLTRB(x-r+1, y-r+1, x+r-1, y+r-1), i*87, 281, False, rim)
     outline = []
-    for j in range(100):
-        a = j*2*pi/100
-        r = 33 + rng.uniform(-1, 1)
-        outline.append((r*cos(a), r*sin(a)))
-    c.drawPath(sk.Path().addPoly(outline, True), ink(27))
-    for i in range(2):
-        color = ink(255)
-        color.setStyle(sk.Paint.kStroke_Style)
-        color.setStrokeWidth(.86)
-        c.drawArc(sk.Rect.MakeLTRB(-30, -30, 30, 30), 40+i*180, 154, False, color)
-    for ch, x, y, s in (("熊", 0, -11, 2.23), ("出", -11, 10, 1.86), ("没", 10, 10, 1.82)):
-        c.save()
-        c.translate(x, y)
-        c.scale(s, s)
-        c.drawPath(hanzi(ch), ink(255))
-        c.restore()
+    for j in range(132):
+        a = j*2*pi/132
+        r = 37 + rng.uniform(-.77,.77)
+        outline.append((r*cos(a),r*sin(a)))
+    c.drawPath(sk.Path().addPoly(outline, True), ink(20))
+    for a, sweep in ((9,132), (154,27), (185,68), (259,85)):
+        c.drawArc(sk.Rect.MakeLTRB(-35,-35,35,35), a,sweep, False, rim)
+    c.drawArc(sk.Rect.MakeLTRB(-33,-33,33,33), 80,61, False, rim)
+    c.drawArc(sk.Rect.MakeLTRB(-33,-33,33,33), 195,71, False, rim)
+    seal(c, ink(255))
     c.restore()
-
-
-def _flourishes(c, t):
-    rng = Random(1277)
-    for sweep in (True, False):
-        for _ in range(176):
-            opacity = rng.uniform(12, 95)
-            p = sk.Paint(Color=sk.ColorSetARGB(round(opacity*t), 20, 19, 18), AntiAlias=True,
-                         Style=sk.Paint.kStroke_Style, StrokeWidth=rng.uniform(.16, 1.35))
-            if sweep:
-                r = rng.uniform(-1, 1)
-                x = rng.uniform(941, 983)
-                y = rng.uniform(111, 176)
-                path = sk.Path().moveTo(878+r*10, 256+r*5).cubicTo(
-                    918, 220+13*r, 963, 321+28*r, 986+15*r, 253+9*r)
-                path.cubicTo(1005+13*r, 213, 922+26*r, 187, x, y)
-            else:
-                x = 390+rng.uniform(-9, 10)
-                path = sk.Path().moveTo(x, 244).quadTo(
-                    x-9+rng.uniform(-4, 5), 287, x-12, rng.uniform(282, 350))
-            c.drawPath(path, p)
 
 
 def card(c, frame):
@@ -161,13 +102,12 @@ def card(c, frame):
         growth = (.35 + .55*_smooth((frame-i)/36) + .24*t)
         _print(c, _bloom(i % 4), x, y, d*growth, d*growth, 77*i, strength*_smooth(frame/26))
     _seal(c, _smooth((frame-3)/9))
-    _flourishes(c, _smooth((frame-8)/10))
-    for i, (ch, x, y, w, h, rot) in enumerate((
-        ("年", 374, 208, 238, 252, -8), ("年", 527, 219, 156, 166, -2),
-        ("有", 662, 213, 190, 187, -6), ("熊", 821, 193, 248, 235, -5),
-    )):
+    for i, (left, top, w, h, _) in enumerate(IMPRINTS):
         a = _smooth((frame - 2*i)/9)
-        _print(c, _mark(ch, 98+i), x, y, w, h, rot, a)
+        body, release = impression(i)
+        if release is not None:
+            _print(c, release, left+w/2, top+h/2, w, h, 0, _smooth((frame-8)/10))
+        _print(c, body, left+w/2, top+h/2, w, h, 0, a)
     for string, y, size, tracking, onset in (
         ("BOONIE BEARS: THE HIDDEN PROTECTOR", 316, 13.6, 1.5, 6),
         ("UNOFFICIAL AI ANIMATION STUDY", 383, 15.8, 2.45, 8),

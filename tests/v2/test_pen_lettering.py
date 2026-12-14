@@ -110,12 +110,34 @@ def test_every_caption_clears_english_and_fades():
 
 def test_seal_and_title_use_independent_hand(monkeypatch):
     from xcm.v2.lettering import running, brush
+    from xcm.v2.lettering.titling import impression
 
-    # Both the large title and the small seal use the original display pen.
     def fail(*args, **kwargs):
-        raise AssertionError("The title must not call the running hand")
+        raise AssertionError("The title has its own wet brush and negative cuts")
 
     monkeypatch.setattr(running, "letter", fail)
-    brush.hanzi.cache_clear()
-    assert brush.hanzi("年", headline=True)
-    assert brush.hanzi("出")
+    monkeypatch.setattr(brush, "hanzi", fail)
+    impression.cache_clear()
+    surface = sk.Surface(1280, 540)
+    c = surface.getCanvas()
+    title(c, OUT + 50)
+    settled = surface.pixels()[:, :, 1].copy()
+
+    # Count light cuts in the left column and each half of the right one.
+    for y,x in ((slice(65,98),slice(593,618)), (slice(60,79),slice(622,640)),
+                (slice(83,100),slice(622,640))):
+        white = (settled[y,x] > 150).mean()
+        assert .12 < white < .85
+
+    # The column left of the English credit opens into separate hairs.
+    fibres = settled[314,390:437] < 198
+    assert np.count_nonzero(fibres[1:] != fibres[:-1]) >= 4
+    assert settled[304:325,435:442].min() > 240
+
+    # Check both ends of the delayed release cue on the 102-frame clock.
+    title(c, OUT + 8)
+    assert surface.pixels()[312:330,400:428,1].min() > 240
+    title(c, OUT + 18)
+    assert surface.pixels()[312:330,400:428,1].min() < 170
+    title(c, OUT + 50)
+    np.testing.assert_array_equal(surface.pixels()[:, :, 1], settled)
