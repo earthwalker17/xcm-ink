@@ -50,11 +50,13 @@ def _fan(c,n,turn):
         drag = max(0,-turn*side)
         fold = max(0,turn*side)
         with place(c,flip=side<0):
-            c.scale(1+drag*.78-.55*fold,1)
-            silk = wash(0,-20,53,281,BLACK,0x68616A,0xB7B1BA)
+            # The ends lag the skull for the first exposure, then fan out.
+            lag = max(0,1-abs(turn-.43)/.32)
+            c.scale(1+drag*.78-.55*fold+(.13 if side>0 else -.18)*lag,1)
+            silk = wash(0,-20,53,232,BLACK,0x8D878F,0xCAC5CA)
             mark(c,"-6 -150 C154 -279 183 -71 257 34 Q300 128 290 315 L-8 359Z",silk)
-            hair(c,(12,-8,217,-39,322,160,366,188),silk,193,2)
-            hair(c,(52,-65,208,-1,345,-196,356,5),silk,168,2)
+            hair(c,(12,-8,217,-39,322,160,366,188),silk,125,2)
+            hair(c,(52,-65,208,-1,345,-196,356,5),silk,115,2)
             hair(c,(31,17,281,35,284,112,318,275),silk,143,2)
             hair(c,(68,-83,194,64,271,-81,389,41),BLACK,119,2)
             for i,(x,y,a,b,r,h,u,v,m,k,w) in enumerate((
@@ -68,7 +70,7 @@ def _fan(c,n,turn):
                     (0,-165,79,-197,41,11,174,-152,179,-231,39))):
                 phase = n*.21+i*3.7+side
                 flutter = 12*sin(phase)
-                lift = drag*(103-19*i)+fold*(71-8*i)
+                lift = drag*(103-19*i)+fold*(71-8*i)-12*lag
                 if side<0:
                     if i==1:
                         u,v,m,k = 345,95,417,128
@@ -90,9 +92,9 @@ def _fan(c,n,turn):
                     u,v,m,k = 364,234,406,99
                 if side>0 and i==2:
                     u,v,m,k = 319,1,356,182
-                _wave(c,(x,y),(a,b+flutter+lift*.58,r,h-24*drag),
+                _wave(c,(x,y),(a,b+flutter+lift*.58+(21 if i<2 else 0),r,h-24*drag),
                       (u,v+lift+18*sin(phase+1),m+flutter,k+lift+22*side*sin(phase)),
-                      w,0x938E95 if i%3 else 0x5C5860,phase)
+                      w*(.64 if i<2 else .96),0xB7B1B8 if i%3 else 0x77727B,phase)
             # Curl a few locks away from the common wind direction.
             hair(c,(99,-113,178,-47,308,-64,301,-171),K,46,2)
             hair(c,(131,-116,207,-52,289,-97,285,-139),0x726B72,19,2,182)
@@ -114,8 +116,8 @@ def _fan(c,n,turn):
 def _shoulders(c,turn):
     plate = wash(0,107,19,268,W,0xCFD2D6,0xA5A7A9)
     skin = wash(52,73,41,238,0xF0DDDC,W,0xF5E6E2)
-    with place(c,-28*turn,-12,1,turn*11):
-        shape(c,f"-46 159 Q-43 141 {-41+72*turn} 43 L{42+83*turn} 47 "
+    with place(c,-24*turn,-11,1,turn*11):
+        shape(c,f"-46 159 Q-43 141 {-41+72*turn} 43 L{42+48*turn} 47 "
               "Q36 148 46 159 L172 195 L138 371 L-152 386 L-159 169 Q-65 178 -46 159Z",plate,2)
         for side in (1,-1):
             with place(c,flip=side<0):
@@ -141,11 +143,21 @@ def prayer_turn(c,n):
     x = key(n,(2310,636),(2311,640),(2314,640),(2315,681),(2318,681),(2319,729))
     y = key(n,(2310,272),(2311,282),(2314,282),(2315,296),(2318,296),(2319,314))
     with place(c,x,y):
-        _fan(c,n,yaw)
+        with place(c,14*yaw,-6*yaw):
+            c.scale(1-.024*yaw,1+.03*yaw)
+            _fan(c,n,yaw)
+        if yaw:
+            # Fill the shadow underneath the chin before the neck comes in front.
+            shadow=wash(0,0,8,176,BLACK,0x45414A,0x968F96)
+            mark(c,"-84 10 Q0 -7 126 7 C119 87 161 138 200 143 "
+                 "Q164 117 142 113 C164 142 104 154 64 166 "
+                 "L-36 161 Q-134 154 -168 182 Q-64 123 -84 10",shadow,a=191)
+            for i in range(6):
+                hair(c,(91+6*i,11,95,92,143,122+i*6,181+i*4,119+i*8),shadow,7,2,167)
         _shoulders(c,yaw)
-        with place(c,0,0,1,16*yaw):
-            c.scale(1+.07*sin(yaw*pi),1-.022*yaw)
-            face(c,n/30,yaw=yaw,blink=1,wind=.38,pitch=.75,brow=.49*sin(yaw*pi))
+        with place(c,-5*yaw**2,-5*yaw**3,1,16*yaw+2*yaw**4):
+            c.scale(1+.062*sin(yaw*pi),1-.045*yaw)
+            face(c,n/30,yaw=yaw,blink=1,wind=.38,pitch=.75,brow=.11 if yaw else -.44,prayer=True)
             for i in range(8):
                 v=sin(i*2.5)
                 hair(c,(57*yaw-7,-151+i,-3,-220+41*v,-133,-113+29*v,-149,-74+9*i),
@@ -160,7 +172,7 @@ def prayer_turn(c,n):
                 with place(c,flip=True):
                     _wave(c,(69,14+i*8),(210,100+i*26,47,-9),
                           (324,37+i*66,382,183+i*79),54,0x837980,n*.19+i)
-        with place(c,78*yaw**1.8,260+49*yaw,1,12*yaw):
+        with place(c,78*yaw**1.8,259+39*yaw,1,15*yaw):
             for side in (-1,1):
                 with place(c,flip=side<0):
                     c.scale(1+.5*side*yaw,1)

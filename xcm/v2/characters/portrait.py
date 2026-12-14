@@ -90,19 +90,19 @@ def _mouth(c, mouth, smile, shade):
                 oval(c, 18, y-.5, 1.4, 1.8, K, 255*smile)
 
 
-def _oblique(c,t,yaw,skin,rim,sheen,wind,blink,gaze,look,brow,focus,shade,smile,mouth,scars):
+def _oblique(c,t,yaw,skin,rim,sheen,wind,blink,gaze,look,brow,focus,shade,smile,mouth,scars,prayer):
     """Turn around the cheekbone. The nose breaks the contour only near profile."""
     p = ease((yaw-.39)/.61)
     profile = ease((yaw-.65)/.31)
     bridge = 101*yaw-9*p
-    chin = 81*yaw
+    chin = 81*yaw - (14-12*p if prayer else 0)
     part = 67*yaw
     ear = 53*yaw+17*p
     if yaw < .6:
-        with place(c,15,0):
+        with place(c,22 if prayer else 15,0):
             _ear(c,t,1,wind,skin,1-.57*yaw)
     # Forehead, nasal bridge, tip, lips and jaw form one continuous silhouette.
-    edge = 101-7*profile
+    edge = 101-7*profile - (10*(1-profile) if prayer else 0)
     tip = edge+14*profile
     outline = (f"{part} -141 Q{125-14*p} -89 {edge} 1 Q{edge-4} 22 {tip} 39 "
                f"Q{tip+2} 43 {edge+1} 47 L{edge-3} 62 L{edge-2} 69 "
@@ -110,27 +110,37 @@ def _oblique(c,t,yaw,skin,rim,sheen,wind,blink,gaze,look,brow,focus,shade,smile,
                f"Q{chin} 124 {chin-17} 116 C{chin-60} 94 {-79+ear*.67} 81 "
                f"{-98+ear*.45} -3 Q-93 -97 {part} -141Z")
     mark(c,outline,skin)
-    hair(c,(edge,-17,edge+2,66,edge-8,84,chin+8,119),K,2.9,2,212*(1-profile))
+    if prayer:
+        hair(c,(edge,2,edge+2,72,edge-2,86,chin+10,117),K,2.4,2,209*(1-profile))
+    else:
+        hair(c,(edge,-17,edge+2,66,edge-8,84,chin+8,119),K,2.9,2,212*(1-profile))
     mark(c,f"{edge} -28 Q{edge} -6 {edge} 1 Q{edge-4} 22 {tip} 39 "
          f"Q{tip+2} 43 {edge+1} 47 L{edge-3} 62 L{edge-2} 69 "
          f"Q{edge-11} 77 {edge-8} 86 Q{edge-7} 96 {chin+8} 113",K,2,248*profile)
     hair(c,(chin-43,102,chin-14,119,chin+2,130,chin+17-7*p,109),K,3.6,2)
-    hair(c,(-91+ear*.51,17,-72+ear*.42,63,-63+ear*.7,70,chin-28,108),K,2.8,1,220*(1-p))
+    if not prayer:
+        hair(c,(-91+ear*.51,17,-72+ear*.42,63,-63+ear*.7,70,chin-28,108),K,2.8,1,220*(1-p))
     with place(c,bridge-1,4):
         c.scale(1-.7*yaw,1)
         mark(c,"0 -99 C19 -73 6 -71 0 -22 C-6 -67 -18 -78 0 -99",
              wash(0,-90,0,-15,0xDE7969,RED,0xD14443))
-    with place(c,bridge-6*profile,0,flip=True):
+    # The lower lash and red crease must share the same foreshortening.
+    with place(c,bridge-6*profile-(5*p if prayer else 0),6 if prayer else 0,flip=True):
         c.scale(1-.18*yaw-.35*profile,1)
+        if prayer:
+            mark(c,"27 9 C54 -3 68 12 97 -26 C89 6 68 20 27 9",RED,a=110)
+            hair(c,(39,7,73,10,79,3,96,-23),RED,13,2,87)
         _eye(c,blink,-gaze*.71,look,0,brow,focus,-1,shade)
     if yaw < .88:
-        with place(c,bridge-4,1):
+        with place(c,bridge-4,8 if prayer else 1):
             c.scale((1-yaw)*1.04,.97)
+            if prayer:
+                mark(c,"27 9 C54 -3 68 12 97 -26 C89 6 68 20 27 9",RED,a=142)
             _eye(c,blink,gaze*.4,look,0,brow,focus,1,shade)
     hair(c,(bridge,7,bridge-1,1,bridge-3,-8,bridge+3,-20),K,2.3,2)
     mark(c,f"{bridge+2} 39 Q{bridge+3} 45 {bridge-5} 49 Q{bridge-5} 41 {bridge+2} 39",
          K,a=255*(1-profile))
-    with place(c,bridge*.93,71-5*p):
+    with place(c,bridge*.93-(9 if prayer else 0),71-5*p+(6 if prayer else 0)):
         c.scale(1-.58*yaw,1)
         _mouth(c,mouth,smile,shade)
     if scars:
@@ -142,22 +152,31 @@ def _oblique(c,t,yaw,skin,rim,sheen,wind,blink,gaze,look,brow,focus,shade,smile,
     for j in range(4):
         hair(c,(part,-141,-9,-132+j*16,-115,-51+j*12,-126,-7+j*23),rim,42,2)
         hair(c,(part,-149,-34,-129+j*16,-105,-56+j*12,-121,-18+j*23),sheen,12,2,132)
+    if prayer:
+        hair(c,(part,-135,part-46,-84,-89+ear,-83,-95+ear,-4),rim,22,2)
     hair(c,(part-7,-141,121,-220,189,-88,127,-7),rim,75,2)
     hair(c,(part-6,-152,123,-194,169,-99,142,-45),sheen,15,2,168)
     hair(c,(part+1,-144,115,-108,147,-58,99+14*p,39),rim,23,2)
     hair(c,(part+8,-126,117,-75,100,32,179,17),rim,14,2,250*p)
-    with place(c,ear,-6*yaw,1,4*yaw):
+    with place(c,ear-(3 if prayer else 0),-6*yaw+(9 if prayer else 0),1,4*yaw):
         _ear(c,t,-1,wind,skin,1)
-    hair(c,(part-4,-141,part-22,-48,-135+ear*.83,-8,-95+ear,92),rim,3.9,2)
+    if prayer:
+        hair(c,(part-4,-141,part+27,-45,-136+ear*.83,11,-103+ear,101),rim,3.1,2,202)
+        hair(c,(part-8,-137,part-69,-83,-111+ear,-62,-103+ear,16),sheen,10,2,95)
+    else:
+        hair(c,(part-4,-141,part-22,-48,-135+ear*.83,-8,-95+ear,92),rim,3.9,2)
     hair(c,(-106+ear,18,-123+ear,55,-91+ear,91,-98+ear,111),W,2,1,135)
     hair(c,(part,-147,-15,-218,-104,-118,-158,-77),sheen,28,2,153)
     hair(c,(part,-151,5,-216,-157,-61,-159,26),rim,21,2)
     hair(c,(part,-154,24,-245,-91,-124,-91,-130),sheen,9,2,220)
-    hair(c,(part,-133,109,-64,88,27,67,45),rim,3.2,2,218*(1-profile))
+    if prayer and yaw < .65:
+        hair(c,(part+4,-134,116,-63,105,21,64,58),rim,3.3,2,199)
+    elif not prayer:
+        hair(c,(part,-133,109,-64,88,27,67,45),rim,3.2,2,218*(1-profile))
 
 
 def face(c, t, *, blink=0, gaze=0, look=0, glow=0, scars=0, smile=0, fierce=0,
-         mouth=0, wind=0, yaw=0, pitch=0, brow=0, focus=0, shade=0):
+         mouth=0, wind=0, yaw=0, pitch=0, brow=0, focus=0, shade=0, prayer=False):
     """Yaw ranges from left profile (-1) to right profile (1)."""
     if yaw < 0:
         gaze = -gaze
@@ -169,7 +188,7 @@ def face(c, t, *, blink=0, gaze=0, look=0, glow=0, scars=0, smile=0, fierce=0,
                     mix(0xF9EEEB,0xC9BFC0,shade),mix(W,0xD6D1D4,shade))
         oval(c, 0,-58,148,143,rim)
         if turn >= .34:
-            _oblique(c,t,turn,skin,rim,sheen,wind,blink,gaze,look,brow,focus,shade,smile,mouth,scars)
+            _oblique(c,t,turn,skin,rim,sheen,wind,blink,gaze,look,brow,focus,shade,smile,mouth,scars,prayer)
             return
         _ear(c, t, 1, wind, skin, 1-.75*turn)
         _ear(c, t, -1, wind, skin, 1-.53*turn)
