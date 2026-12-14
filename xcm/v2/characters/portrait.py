@@ -90,6 +90,72 @@ def _mouth(c, mouth, smile, shade):
                 oval(c, 18, y-.5, 1.4, 1.8, K, 255*smile)
 
 
+def _oblique(c,t,yaw,skin,rim,sheen,wind,blink,gaze,look,brow,focus,shade,smile,mouth,scars):
+    """Turn around the cheekbone. The nose breaks the contour only near profile."""
+    p = ease((yaw-.39)/.61)
+    profile = ease((yaw-.65)/.31)
+    bridge = 101*yaw-9*p
+    chin = 81*yaw
+    part = 67*yaw
+    ear = 53*yaw+17*p
+    if yaw < .6:
+        with place(c,15,0):
+            _ear(c,t,1,wind,skin,1-.57*yaw)
+    # Forehead, nasal bridge, tip, lips and jaw form one continuous silhouette.
+    edge = 101-7*profile
+    tip = edge+14*profile
+    outline = (f"{part} -141 Q{125-14*p} -89 {edge} 1 Q{edge-4} 22 {tip} 39 "
+               f"Q{tip+2} 43 {edge+1} 47 L{edge-3} 62 L{edge-2} 69 "
+               f"Q{edge-11} 77 {edge-8} 86 Q{edge-7} 96 {chin+14-6*p} 113 "
+               f"Q{chin} 124 {chin-17} 116 C{chin-60} 94 {-79+ear*.67} 81 "
+               f"{-98+ear*.45} -3 Q-93 -97 {part} -141Z")
+    mark(c,outline,skin)
+    hair(c,(edge,-17,edge+2,66,edge-8,84,chin+8,119),K,2.9,2,212*(1-profile))
+    mark(c,f"{edge} -28 Q{edge} -6 {edge} 1 Q{edge-4} 22 {tip} 39 "
+         f"Q{tip+2} 43 {edge+1} 47 L{edge-3} 62 L{edge-2} 69 "
+         f"Q{edge-11} 77 {edge-8} 86 Q{edge-7} 96 {chin+8} 113",K,2,248*profile)
+    hair(c,(chin-43,102,chin-14,119,chin+2,130,chin+17-7*p,109),K,3.6,2)
+    hair(c,(-91+ear*.51,17,-72+ear*.42,63,-63+ear*.7,70,chin-28,108),K,2.8,1,220*(1-p))
+    with place(c,bridge-1,4):
+        c.scale(1-.7*yaw,1)
+        mark(c,"0 -99 C19 -73 6 -71 0 -22 C-6 -67 -18 -78 0 -99",
+             wash(0,-90,0,-15,0xDE7969,RED,0xD14443))
+    with place(c,bridge-6*profile,0,flip=True):
+        c.scale(1-.18*yaw-.35*profile,1)
+        _eye(c,blink,-gaze*.71,look,0,brow,focus,-1,shade)
+    if yaw < .88:
+        with place(c,bridge-4,1):
+            c.scale((1-yaw)*1.04,.97)
+            _eye(c,blink,gaze*.4,look,0,brow,focus,1,shade)
+    hair(c,(bridge,7,bridge-1,1,bridge-3,-8,bridge+3,-20),K,2.3,2)
+    mark(c,f"{bridge+2} 39 Q{bridge+3} 45 {bridge-5} 49 Q{bridge-5} 41 {bridge+2} 39",
+         K,a=255*(1-profile))
+    with place(c,bridge*.93,71-5*p):
+        c.scale(1-.58*yaw,1)
+        _mouth(c,mouth,smile,shade)
+    if scars:
+        with place(c,ear*.5,0):
+            mark(c,"-83 31 L-53 22 M-86 38 L-65 28 M8 81 L17 85 M19 79 L29 82",K,1.7,170)
+    # As the far temple rolls out of view the crown falls forward over it.
+    mark(c,f"{part} -141 Q{part-34} -96 {-95+ear*.57} -24 L-135 37 "
+         f"Q-211 -176 -27 -207 Q105 -242 147 -93 L130 -51 Q116 -93 {part} -141",rim)
+    for j in range(4):
+        hair(c,(part,-141,-9,-132+j*16,-115,-51+j*12,-126,-7+j*23),rim,42,2)
+        hair(c,(part,-149,-34,-129+j*16,-105,-56+j*12,-121,-18+j*23),sheen,12,2,132)
+    hair(c,(part-7,-141,121,-220,189,-88,127,-7),rim,75,2)
+    hair(c,(part-6,-152,123,-194,169,-99,142,-45),sheen,15,2,168)
+    hair(c,(part+1,-144,115,-108,147,-58,99+14*p,39),rim,23,2)
+    hair(c,(part+8,-126,117,-75,100,32,179,17),rim,14,2,250*p)
+    with place(c,ear,-6*yaw,1,4*yaw):
+        _ear(c,t,-1,wind,skin,1)
+    hair(c,(part-4,-141,part-22,-48,-135+ear*.83,-8,-95+ear,92),rim,3.9,2)
+    hair(c,(-106+ear,18,-123+ear,55,-91+ear,91,-98+ear,111),W,2,1,135)
+    hair(c,(part,-147,-15,-218,-104,-118,-158,-77),sheen,28,2,153)
+    hair(c,(part,-151,5,-216,-157,-61,-159,26),rim,21,2)
+    hair(c,(part,-154,24,-245,-91,-124,-91,-130),sheen,9,2,220)
+    hair(c,(part,-133,109,-64,88,27,67,45),rim,3.2,2,218*(1-profile))
+
+
 def face(c, t, *, blink=0, gaze=0, look=0, glow=0, scars=0, smile=0, fierce=0,
          mouth=0, wind=0, yaw=0, pitch=0, brow=0, focus=0, shade=0):
     """Yaw ranges from left profile (-1) to right profile (1)."""
@@ -97,46 +163,37 @@ def face(c, t, *, blink=0, gaze=0, look=0, glow=0, scars=0, smile=0, fierce=0,
         gaze = -gaze
     with place(c, flip=yaw < 0):
         turn = abs(yaw)
-        profile = ease((turn-.48)/.49)
         rim = mix(0x08070C, 0xFDF6D6, glow)
         sheen = mix(0x514F57, 0xF6ADDB, glow)
         skin = wash(0,-112,0,103,mix(W,0xD7CDD0,shade),mix(0xF2E4E0,0xABA0A3,shade),
                     mix(0xF9EEEB,0xC9BFC0,shade),mix(W,0xD6D1D4,shade))
         oval(c, 0,-58,148,143,rim)
-        if turn < .7:
-            _ear(c, t, 1, wind, skin, 1-.75*turn)
-        if turn < .38:
-            _ear(c, t, -1, wind, skin, 1-.53*turn)
+        if turn >= .34:
+            _oblique(c,t,turn,skin,rim,sheen,wind,blink,gaze,look,brow,focus,shade,smile,mouth,scars)
+            return
+        _ear(c, t, 1, wind, skin, 1-.75*turn)
+        _ear(c, t, -1, wind, skin, 1-.53*turn)
         chin = turn*71
         bridge = turn*91
-        tip = 12*profile
         part = 54*turn
         bottom = 126-9*pitch
         # A receding cheek and projecting nose replace the far half of the face.
         outline = (f"{part} -136 Q{116+16*turn} -78 {100+7*turn} 6 "
-                   f"L{98+12*turn+tip} 43 L{92+11*turn} 48 "
+                   f"L{98+12*turn} 43 L{92+11*turn} 48 "
                    f"Q{81+18*turn} 91 {chin+20} {bottom-10} "
                    f"Q{chin} {bottom+10} {chin-24} {bottom-10} "
                    f"C{chin-64} 87 -83 68 -99 2 Q-116 -63 {part} -136Z")
         mark(c, outline, skin)
         for side in (-1, 1):
             with place(c, flip=side<0):
-                if side < 0 or turn < .55:
-                    hair(c,(91,29,79,65,72,71,37+side*chin,101),K,3.3,2)
-        if turn >= .55:
-            hair(c,(107,4,104,26,116,39,110+tip,43),K,2.3,1,255*profile)
-            mark(c, f"{98+12*turn+tip} 43 L{92+11*turn} 48 Q{81+18*turn} 91 "
-                 f"{chin+20} {bottom-10}", K, 2.1)
+                hair(c,(91,29,79,65,72,71,37+side*chin,101),K,3.3,2)
         with place(c, chin, bottom):
             mark(c,"-31 -17 Q0 5 31 -17 Q12 2 0 2 Q-8 3 -31 -17")
         with place(c, bridge, 0):
-            mark(c, "-7 41 Q-13 44 -2 55 Q-6 43 -7 41", K, a=255*(1-profile))
+            mark(c, "-7 41 Q-13 44 -2 55 Q-6 43 -7 41", K)
             hair(c, (-10,-17,-6,-14,-5,-4,-5,6), K, 2.1, 1)
             if fierce:
                 hair(c, (12,-19,9,-17,5,-3,4,4), K, 2.4, 1, 255*fierce)
-        if profile:
-            hair(c,(107,0,121,-41,123,-85,55,-134),rim,27,2,255*profile)
-            hair(c,(105,-69,125,26,70,44,69,63),rim,4.7,1,255*profile)
         with place(c, 80*turn, 8*pitch):
             c.scale(1-.43*turn,1-.08*pitch)
             mark(c,"0 -90 C18 -76 6 -70 0 -18 C-4 -61 -19 -75 0 -90",
@@ -150,7 +207,7 @@ def face(c, t, *, blink=0, gaze=0, look=0, glow=0, scars=0, smile=0, fierce=0,
             c.scale(1-.54*turn,1)
             _mouth(c,mouth,smile,shade)
         for side in (-1,1):
-            factor = 1 - (.15*turn if side<0 else .56*turn+.44*profile)
+            factor = 1 - (.15*turn if side<0 else .56*turn)
             if factor > .05:
                 with place(c,bridge,0,flip=side<0):
                     c.scale(factor,1)
@@ -174,7 +231,3 @@ def face(c, t, *, blink=0, gaze=0, look=0, glow=0, scars=0, smile=0, fierce=0,
             hair(c,(4,-2,106-35*turn,33,139-28*turn,134,55-17*turn,180),rim,8,2)
             hair(c,(35,9,86,41,122,95,98,129),W,4.3,2,145)
             hair(c,(0,-25,23,-68,63,-8,79,0),sheen,6,2)
-        if turn >= .38:
-            # In profile the near ear overlaps the cheek and sideburn.
-            with place(c, 85*turn, -4*turn, 1, 7*turn):
-                _ear(c, t, -1, wind, skin, 1)

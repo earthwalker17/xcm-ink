@@ -9,6 +9,8 @@ from xcm.v2.characters.strokes import K, W, RED, GOLD, bloom, mark, oval, shape,
 from xcm.v2.characters.nian import girl, beast, SKIN, INK, FIRE
 from xcm.v2.characters.portrait import face, IRIS_R, IRIS_X
 from xcm.v2.characters.gesture import Reach
+from xcm.v2.characters.turn import prayer_turn
+from xcm.v2.characters.figure import ascending
 
 SUN = 0xFFE4AE
 ROSE = 0xFFBDAC
@@ -386,7 +388,10 @@ def _cure(c,n):
         _gather(c,n,False)
     elif 2223<=n<2291:
         _burst(c,n)
-    _healing_pose(c,n,x,y,s,dim)
+    if n>=2304:
+        prayer_turn(c,n)
+    else:
+        _healing_pose(c,n,x,y,s,dim)
     if n<2109:
         _reflection(c,n,x,y,s)
     if 2129<n<2223:
@@ -400,9 +405,7 @@ def _change(c,n):
         box(c,0,0,1280,540,0xEAE8EA)
         bloom(c,657,280,658,W,218)
     if n<2322:
-        x=key(n,(2315,682),(2318,682),(2319,734))
-        girl(c,x,284,1,t=n/30,wind=1,reach=_reach(2314),blink=1,yaw=.63 if n<2319 else 1,
-             tilt=17 if n<2319 else 21)
+        prayer_turn(c,n)
         return
     if n<2332:
         # On the turn the hair hides the profile. Two held drawings
@@ -653,7 +656,7 @@ def _orbit(c,n):
     power=ease((n-3106)/21)
     bloom(c,cx,cy,230,SUN,185*power)
     if n>=3122:
-        girl(c,cx,cy-55,.125+.025*u,t=t,glow=.95,blink=1,wind=1)
+        ascending(c,n,cx,cy-55,.35+.07*u)
         bloom(c,cx,cy-55,78,LILAC,145)
     for i in range(6):
         a=t*3.5+i*1.07
@@ -672,7 +675,7 @@ def _radiance(c,n):
     size=key(n,(3185,1.51),(3204,1.68),(3213,2.15),(3222,1.94),(3227,1.71))
     box(c,0,0,1280,540,wash(0,0,165,580,0x80777A,W,0x79717C))
     girl(c,x,y,size,t=t,tilt=key(n,(3185,4),(3210,6),(3228,22)),glow=1,
-         wind=.56,blink=1-ease((n-3204)/3),fierce=1,look=-.28,
+         reach=_reach(2150),wind=.56,blink=1-ease((n-3204)/3),fierce=1,look=-.28,
          yaw=key(n,(3185,.07),(3214,0),(3227,.11)))
     for k in range(4):
         u=ease((n-3181-k*5)/6)

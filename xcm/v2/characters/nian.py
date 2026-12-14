@@ -257,109 +257,19 @@ def beast(c,x,y,s=1,*,t=0,tilt=0,side=0,openjaw=0,full=True):
     c.restore()
 
 
-def _arms(c, arms, wound):
-    for i in (-1, 1):
-        c.save()
-        c.scale(i, 1)
-        shape(c, "136 206 Q187 211 206 381 L155 394 Q130 312 120 257Z", SKIN, 4)
-        if wound or i<0:
-            shape(c, "122 243 Q155 258 185 250 L202 372 Q183 387 148 382Z", W, 3)
-            mark(c, "132 271 Q166 295 190 280 M139 323 Q151 305 192 302 M144 350 "
-                 "Q168 335 194 335", INK, 2)
-        if arms=='carry' or (i<0 and arms=='candy'):
-            tx = 26 if arms=='candy' else 107
-            yy = 350 if arms=='candy' else 406
-            shape(c, f"151 359 Q191 328 208 385 Q216 432 {tx} {yy+15} "
-                  f"L{tx} {yy-17}Z", INK, 4)
-        else:
-            shape(c, "153 370 Q189 390 201 346 Q214 383 187 512 L152 512Z", INK, 4)
-            shape(c, "156 499 Q138 526 150 548 L161 529 Q168 563 179 555 Q197 542 182 504Z",
-                  SKIN, 3)
-        c.restore()
-    if arms=='carry':
-        for x,y in [(-75, 334),(-4, 321),(72,332)]:
-            oval(c,x,y,39,34,0xDFA5A1)
-            oval(c,x,y,39,34,K,w=2.2)
-        shape(c, "-165 337 Q0 314 165 337 Q152 466 4 471 Q-135 466 -165 337Z",
-              wash(-150, 0, 168, 14, 0x7C7176, 0xC4ACA3, 0x8F8286), 4)
-        for x in range(-141, 149, 36):
-            mark(c, f"{x} 345 L{int(x*.78)} {round(461-x*x*.002)}", INK, 2, 158)
-        mark(c, "-161 351 Q8 334 161 354", INK, 4)
-        for i in (-1,1):
-            c.save()
-            c.scale(i,1)
-            shape(c, "140 410 Q116 378 89 384 L123 403 Q57 414 80 419 Q45 441 99 439 "
-                  "L83 450 Q126 448 149 420Z", W, 3)
-            c.restore()
-    if arms=='candy':
-        mark(c, "-35 374 L64 100",INK,5)
-        for j in range(6):
-            x, y = 62-12*j, 101+34*j
-            oval(c, x, y, 20, 20, 0xB3454B)
-            oval(c, x-5, y-8, 10, 6, 0xE8857E)
-            oval(c, x+7, y-9, 4, 4, W)
-        shape(c, "-59 354 Q-59 286 -30 311 Q14 296 1 315 Q11 325 -5 329 "
-              "Q3 343 -10 346 L-22 361Z", W)
-        mark(c, "-25 321 L0 317 M-28 332 L-9 331 M-33 342 L-8 341", INK, 2)
-
-
-def _robe(c, t, wound, wind):
-    shape(c, "-88 405 Q-160 680 -218 1040 Q0 1139 234 1043 Q139 620 86 405Z",
-          wash(-204, 611, 212, 668, INK, 0x545258, INK), 5)
-    for i in (-1,1):
-        c.save()
-        c.scale(i, 1)
-        f = 35*sin(4*t+i)+wind*164
-        shape(c, f"22 436 Q{104+f:.1f} 900 {112+f:.1f} 1083 Q{171+f:.1f} 1056 "
-              f"{284+f:.1f} 1088 Q170 739 101 405Z", 0x748C8C, 6)
-        c.restore()
-    shape(c, "-51 86 L-56 167 Q-64 189 -140 189 Q-159 237 -102 320 L-89 427 "
-          "Q0 461 93 427 L105 330 Q170 235 143 191 Q51 183 53 165 L50 89Z",
-          W if wound else wash(0, 189, 0, 406, 0xEAE9EB, PEARL, 0x8D9E9F), 4)
-    if wound:
-        for y in range(206,435,40):
-            mark(c, f"-106 {y} Q8 {y+48} 108 {y-4}", INK, 3)
-        shape(c, "-149 185 Q-101 196 87 404 L98 341 Q-56 163 -81 174Z", W, 3)
-        shape(c, "130 172 Q-3 201 -110 286 L-95 347 Q28 221 163 205Z", W, 3)
-        mark(c, "141 191 Q19 220 -101 319", INK, 3)
-    else:
-        for i in (-1, 1):
-            c.save()
-            c.scale(i, 1)
-            mark(c, "0 220 Q4 181 52 145 Q65 200 0 220", 0x534D55)
-            shape(c, "51 167 Q113 221 226 143 Q223 187 188 234 Q158 284 61 283",
-                  wash(76, 190, 163, 281, 0xECEDF1, 0x9FAFB2), 3)
-            mark(c, "72 278 Q144 278 177 212 Q194 169 226 143 Q208 173 192 225 "
-                 "Q160 293 72 278")
-            mark(c, "77 255 Q133 232 127 213 Q120 198 154 183 M7 341 Q63 286 69 191",
-                 INK, 2.6, 154)
-            c.restore()
-        shape(c, "-20 295 Q-46 285 -32 313 L-6 358 Q0 363 6 355 L35 307 Q43 287 20 294 "
-              "Q9 281 0 303 Q-6 283 -20 295", W, 1, PEARL)
-        shape(c, "-98 386 Q-45 392 0 443 Q45 391 98 386 L92 433 Q47 436 0 479 "
-              "Q-46 434 -95 433Z", W, 4)
-        mark(c, "-87 426 L-39 443 L-75 414 L-37 432 M30 443 L72 407 L67 426 L83 414", INK, 4)
-
-
-def girl(c,x,y,s=1,*,t=0,blink=0,gaze=0,tilt=0,glow=0,wounded=False,arms='down',
-         full=True,smile=0,look=0,wind=0,fierce=0,mouth=0,scars=False,yaw=0,
+def girl(c,x,y,s=1,*,t=0,blink=0,gaze=0,tilt=0,glow=0,
+         smile=0,look=0,wind=0,fierce=0,mouth=0,scars=False,yaw=0,
          pitch=0,brow=0,focus=0,shade=0,reach=None,nod=0):
     """Translate the torso once. Pivot the head and hair together above the neck."""
     with place(c,x,y,s):
         with place(c,0,nod,1,tilt):
             _locks(c,t,wind,glow,True,yaw)
-        if full:
-            if reach:
-                costume(c,reach,shade)
-            else:
-                _robe(c,t,wounded,wind)
+        if reach:
+            costume(c,reach,shade)
         with place(c,0,nod,1,tilt):
             _locks(c,t,wind,glow,turn=yaw)
-            face(c,t,blink=blink,gaze=gaze,look=look,glow=glow,scars=wounded or scars,
+            face(c,t,blink=blink,gaze=gaze,look=look,glow=glow,scars=scars,
                  smile=smile,fierce=fierce,mouth=mouth,wind=wind,yaw=yaw,pitch=pitch,
                  brow=brow,focus=focus,shade=shade)
-        if full:
-            if reach:
-                hands(c,reach,shade)
-            else:
-                _arms(c,arms,wounded)
+        if reach:
+            hands(c,reach,shade)

@@ -6,7 +6,7 @@ from random import Random
 from xcm.engine import canvas
 from xcm.engine.brush import (INK, MILK, bloom, box, dot, draw as pen, glow, key,
                               line, place, twig, wash, ease)
-from xcm.v2.characters.nian import girl
+from xcm.v2.characters.figure import waking, courtyard, procession, whisper
 
 PINK, RED = 0xE5677A, 0xC82D2B
 SKIN, STONE, CHAR = 0xFEEFE9, 0xAEA7A8, 0x423E44
@@ -187,7 +187,7 @@ def _child(c,x,y,s,n,pose,bun=False):
                     with place(c,0,0,1,-43 if back else -8):
                         pen(c,"-9 -17/29 -7 74 -31/87 -7/38 41 -6 29",MILK,3)
                         if pose!='empty':
-                            _sweets(c,84,-14,1,37 if back else -19)
+                            _sweets(c,84,-14,.57,53 if back else -15)
                         dot(c,84,-14,11,13,SKIN)
                         dot(c,84,-14,11,13,INK,255,2)
                 else:
@@ -317,7 +317,16 @@ def _neighbour(c,x,y,s,kind,feeling='joy',gesture='idle',tilt=0,flip=False,turn=
         with place(c,1,1,1,tilt):
             _head(c,kind,feeling,turn)
         if gesture=='give':
-            _basket(c,78,129,1.14)
+            # A common rim origin keeps both sleeves attached as the carrier leans in.
+            pen(c,"68 55/126 38 192 67/202 119/113 156 61 94",cloak,3)
+            _basket(c,137,67,1.13)
+            pen(c,"163 103/194 91 213 76/231 87/209 116 170 119",SKIN,2)
+            pen(c,"191 103/208 94 211 90",None,1.5)
+            pen(c,"-91 65/-113 184 45 155/100 121/84 86/-31 127 -55 78",
+                wash((-72,90),(71,165),cloak,0x928890),3)
+            pen(c,"79 89/92 76 106 87/122 91 140 88/128 119 94 120/79 89",SKIN,2)
+            pen(c,"102 105/121 108 131 97",None,1.6)
+            return
         if gesture=='hold':
             dot(c,4,142,88,77,RED)
             dot(c,4,142,82,71,0xED7364)
@@ -333,13 +342,11 @@ def _neighbour(c,x,y,s,kind,feeling='joy',gesture='idle',tilt=0,flip=False,turn=
                         _open_hand(c)
                     hx,hy=hand
                     pen(c,f"11 81/{hx-19} {hy+22}/{hx+18} {hy+8}/80 66/72 104 11 81",cloak,3)
-                elif gesture in ("hold","give","think"):
-                    dx=68*side if gesture=='give' else 0
-                    with place(c,dx,0):
-                        pen(c,f"{13-dx} -21/{85-dx} 51 22 86/-49 129 -83 79/-72 41/{-dx} 8",
-                            wash((0,-21),(-36,123),cloak,0x82797C),3)
-                        dot(c,-71,63,26,16,SKIN)
-                        pen(c,"-49 66/-80 85 -98 64",None,2)
+                elif gesture in ("hold","think"):
+                    pen(c,"13 -21/85 51 22 86/-49 129 -83 79/-72 41/0 8",
+                        wash((0,-21),(-36,123),cloak,0x82797C),3)
+                    dot(c,-71,63,26,16,SKIN)
+                    pen(c,"-49 66/-80 85 -98 64",None,2)
                 else:
                     pen(c,"-9 -22/61 21 56 106/8 143/-17 75 -9 -22",cloak,3)
                     dot(c,30,120,20,20,SKIN)
@@ -352,13 +359,7 @@ def _gifts(c,n):
         pan=key(n,(1598,0),(1654,39),(1719,7))
         s=key(n,(1598,1.08),(1656,1.04),(1718,.76))
         _scene(c,0,640-620*s+pan,257-266*s,s)
-        y=key(n,(1598,412),(1635,295),(1651,230),(1717,253))
-        tilt=key(n,(1598,27),(1630,16),(1645,-12),(1656,-7),(1675,12))
-        x=key(n,(1598,960),(1652,820),(1717,757))
-        turn=key(n,(1598,.19),(1630,.07),(1644,-.94),(1652,-1),(1659,-1),(1674,-.45))
-        girl(c,x,y+breath,s*.51,t=t,tilt=tilt,yaw=turn,
-             blink=key(n,(1598,1),(1636,1),(1647,.1),(1662,0)),
-             gaze=key(n,(1601,-.35),(1643,-1),(1661,-1),(1680,.35)),wounded=True)
+        waking(c,n)
         if n>=1664:
             u=ease((n-1664)/54)
             with place(c,640,281,2.42-u*1.67):
@@ -370,18 +371,15 @@ def _gifts(c,n):
             box(c,0,0,1280,540,MILK,231*ease((n-1710)/9))
         return
     s=key(n,(1719,1.04),(1822,.93),(1886,.98),(2009,.905))
-    x=key(n,(1719,646),(1775,657),(1850,621),(1921,671),(2009,641))
-    y=key(n,(1719,174),(1822,209),(1934,221),(2009,190))+breath*2
     if n<1822:
         _scene(c,1,-56+39*cos(t*1.1),-8,s)
-        girl(c,x,y,.351*s,t=t,gaze=-.66,look=.63,tilt=key(n,(1736,0),(1754,-7),(1779,-11),(1798,5)),
-             blink=key(n,(1764,0),(1766,1),(1769,0)),arms='candy' if n>=1784 else 'down',smile=ease((n-1781)/20))
+        courtyard(c,n)
         if n<1749:
             _child(c,1160-49*(n-1719),448+12*sin(n*.42),.86,n,"run",True)
         if n>=1731:
-            xx=key(n,(1731,1223),(1750,321),(1760,340),(1777,537),(1785,504),(1804,196),(1818,-186))
-            pose='run' if n>1788 else 'empty' if n>=1784 else 'give' if n>1761 else 'carry'
-            _child(c,xx,348+9*sin(n*.52),.939,n,pose)
+            xx=key(n,(1731,1223),(1750,321),(1760,340),(1773,468),(1785,472),(1804,196),(1818,-186))
+            pose='run' if n>1788 else 'empty' if n>=1785 else 'give' if n>1768 else 'carry'
+            _child(c,xx,352+32*ease((n-1763)/9)+6*sin(n*.52),.939,n,pose)
         if n<1726:
             box(c,0,0,1280,540,MILK,196*ease((1726-n)/7))
         for i in range(22):
@@ -391,12 +389,11 @@ def _gifts(c,n):
         _scene(c,2 if n<1889 else 3,-69+29*cos(t*2),-15,1.02)
         if 1882<=n<=1896:
             box(c,0,0,1280,540,MILK,177*ease((7-abs(n-1889))/7))
-        girl(c,x,y,.3*s,t=t,look=.71,gaze=sin(t*5)*.74,arms='carry' if n>=1851 else 'down',
-             tilt=7*cos(t*4),smile=.57)
+        procession(c,n)
         if n<1889:
             f=key(n,(1822,2.42),(1848,1.01),(1854,1.14),(1878,1.76))
-            xx=key(n,(1822,1339),(1844,839),(1853,835),(1868,1143),(1889,1354))
-            _neighbour(c,xx,185+118*sin((n-1822)*.092),f,1,'joy','give' if n<1851 else 'wave',-6,True)
+            xx=key(n,(1822,1339),(1844,839),(1853,822),(1868,1143),(1889,1354))
+            _neighbour(c,xx,185+118*sin((n-1822)*.092),f,1,'joy','give' if n<1853 else 'wave',-6,True)
         else:
             if n<1953:
                 u=key(n,(1889,0),(1906,1),(1912,1),(1948,0))
@@ -409,17 +406,6 @@ def _gifts(c,n):
                 _neighbour(c,key(n,(1949,-215),(1973,489),(1988,514),(2006,-297)),
                            217+59*sin(n*.15),1.14,0,'joy','give',18)
                 _child(c,1281-9*(n-1949),431+9*breath,.42,n,"run",True)
-            for j in range(round(key(n,(1933,0),(1939,1),(1976,2),(1986,3),(1997,4)))):
-                _basket(c,x+11*sin(j*5),y+69-j*29,.53+.05*j)
-            if n>=1990:
-                with place(c,x,y-66,.38):
-                    dot(c,35,17,94,59,MILK)
-                    dot(c,-36,-25,33,46,MILK)
-                    for j in range(3):
-                        dot(c,-49+j*14,-64,14,17,RED)
-                    dot(c,-49,-39,5,5)
-                    pen(c,"-66 -39/-98 -30/-68 -15",0xD69361)
-                    pen(c,"65 -18/147 -72 162 -38/129 -5 91 24",INK)
             if n>=2004:
                 box(c,0,0,1280,540,MILK,161*ease((n-2004)/6))
 
@@ -448,21 +434,16 @@ def _banner(c,x,y,s,angle,text='福'):
 
 def _gossip(c,n):
     box(c,0,0,1280,540,wash((0,0),(0,530),0xE6E2E2,MILK,MILK))
-    if n<2666:
+    if n<2653:
         # The camera travels with the rumour from one pair of neighbours to another.
-        offset=key(n,(2581,-247),(2595,-196),(2598,0),(2625,0),(2631,-1085),(2665,-1085))
+        offset=key(n,(2581,-247),(2595,-196),(2598,0),(2624,0),(2630,-1085),(2652,-1085))
         with place(c,offset,0):
             _neighbour(c,671,287+6*sin(n*.31),2.06,0,'shock','idle',key(n,(2582,-17),(2600,0)),True)
             _neighbour(c,1110,144,2,3,'doubt','think',-13,True)
             _neighbour(c,1532,213,2.14,7,'shock','idle',12)
             if n>=2596:
                 second=n>=2627
-                xx=2075 if second else 328
-                _neighbour(c,xx,254+6*sin(n*.49),2.03,5 if second else 4,'whisper','whisper',
-                           18+3*sin(n*.44),second)
-                for j in range(3):
-                    with place(c,xx+(1-2*second)*145,278,1,j*23-21,second):
-                        twig(c,[(13,0),(48+13*sin(n*.51),0)],5,INK,j,160)
+                whisper(c,1929 if second else 328,330 if second else 320,n,second)
         return
     if n<2696:
         zoom=key(n,(2666,2.26),(2675,2.16),(2688,1.41))
