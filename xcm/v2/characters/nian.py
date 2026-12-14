@@ -12,7 +12,7 @@ SKIN = 0xF3E6E4
 INK = 0x302B34
 
 
-def _locks(c, t, wind, glow, back=False, turn=0):
+def _locks(c, t, wind, glow, back=False, turn=0, prayer=False):
     """Each lock springs from a fixed root. Length delays both lift and recoil."""
     black = mix(0x07060B, 0xFFFADE, glow)
     shine = mix(0x5A535C, 0xFFC3D5, glow)
@@ -50,7 +50,26 @@ def _locks(c, t, wind, glow, back=False, turn=0):
                     (157,-6,163,53,244,16,236,83,27),
                     (157,12,157,71,224,176,279,85,12),
                 ]
-            if wind and not back:
+            if prayer:
+                # The lifted wrists leave a crescent of paper behind each palm.
+                # The far ends uncurl while the hands move in.
+                reach=103*wind-5+5*sin(t*4+side)
+                curl=16*sin(t*3.5+side)
+                if back:
+                    strands=[
+                        (115,-43,142,34,211,44,175,102,47),
+                        (115,1,131,89,235+reach,171,287+reach,78+curl,49),
+                        (141,39,181,146,244+reach,86,280+reach,247+curl,37),
+                        (106,16,94,107,163,90,100,148,27),
+                        (147,32,149,170,247+reach,91,238+reach,284,57)]
+                else:
+                    strands[2:] = [
+                        (96,-119,191,-138,157,-39,244+reach,-98+curl,77),
+                        (111,-62,161,13,207,-89,246+reach,-1+curl,51),
+                        (116,-11,192,-45,281+reach,-8,242+reach,76+curl,64),
+                        (142,12,165,63,234+reach,-86,257+reach,51,24),
+                        (151,13,188,-33,281+reach,-8,230+reach,88+curl,11)]
+            if wind and not back and not prayer:
                 drift = side*turn*wind
                 hair(c,(74,-88,225-64*drift,124,311-214*drift,-203,
                         397-283*drift,51+153*max(0,drift)),base,176,2,wind*184)
@@ -60,6 +79,8 @@ def _locks(c, t, wind, glow, back=False, turn=0):
                 flutter = sin(5*t-3*length+side*j)
                 # At full lift each tip curls in a different direction.
                 lift = wind*(.92+.08*wave)
+                if prayer:
+                    lift *= .15
                 if back:
                     fan = ((204,108,293,-12,351,69),
                            (209,169,369,15,412,193),
@@ -254,15 +275,15 @@ def beast(c,x,y,s=1,*,t=0,tilt=0,side=0,openjaw=0,full=True,stride=0,rear=0):
 
 def girl(c,x,y,s=1,*,t=0,blink=0,gaze=0,tilt=0,glow=0,
          smile=0,look=0,wind=0,fierce=0,mouth=0,scars=False,yaw=0,
-         pitch=0,brow=0,focus=0,shade=0,reach=None,nod=0):
+         pitch=0,brow=0,focus=0,shade=0,reach=None,nod=0,prayer=False):
     """Translate the torso once. Pivot the head and hair together above the neck."""
     with place(c,x,y,s):
         with place(c,0,nod,1,tilt):
-            _locks(c,t,wind,glow,True,yaw)
+            _locks(c,t,wind,glow,True,yaw,prayer)
         if reach:
             costume(c,reach,shade)
         with place(c,0,nod,1,tilt):
-            _locks(c,t,wind,glow,turn=yaw)
+            _locks(c,t,wind,glow,turn=yaw,prayer=prayer)
             face(c,t,blink=blink,gaze=gaze,look=look,glow=glow,scars=scars,
                  smile=smile,fierce=fierce,mouth=mouth,wind=wind,yaw=yaw,pitch=pitch,
                  brow=brow,focus=focus,shade=shade)

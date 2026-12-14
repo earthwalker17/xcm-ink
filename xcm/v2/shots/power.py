@@ -388,22 +388,22 @@ def _reach(n):
         roll = key(n,(2180,-15),(2192,5),(2209,4),(2215,-8),(2219,14),(2245,18))
         return Reach((x,y),(ex,401-59*shrug),roll,ease((n-2211)/8),shrug)
     # The hands rise beside the temples, descend and meet beneath the chin.
-    inward = key(n,(2289,0),(2291,1))
+    inward = key(n,(2290,0),(2291,1))
     join = n >= 2304
-    return Reach(((-298+181*inward)*(1-join),89+96*inward+80*join),
-                 (-258+36*inward-42*join,339-57*join),(-19+24*inward)*(1-join),0,1,True,join)
+    return Reach(((-302+185*inward)*(1-join),99+86*inward+80*join),
+                 (-238+16*inward-42*join,339-57*join),(-28+46*inward)*(1-join),0,1,True,join)
 
 
 def _healing_pose(c,n,x,y,s,dim):
     blink = key(n,(2162,0),(2163,1),(2183,1),(2184,0),(2258,0),(2259,1))
     nod = key(n,(2162,0),(2163,25),(2183,25),(2185,3),(2210,3),(2211,18),
               (2218,18),(2219,9),(2242,9),(2245,-12),(2258,-12),(2259,24),
-              (2269,24),(2270,-13),(2289,-13),(2291,7),(2303,7),(2304,15))
-    wind = key(n,(2223,0),(2226,.18),(2232,0),(2268,0),(2273,.32),
-               (2292,.41),(2303,.57))
+              (2269,24),(2270,-13),(2290,-13),(2291,7),(2303,7),(2304,15))
+    wind = key(n,(2223,0),(2226,.18),(2232,0),(2268,0),(2273,.04),
+               (2290,.08),(2291,.41),(2303,.57))
     girl(c,x,y,s,t=n/30,scars=1-ease((n-2130)/19),blink=blink,nod=nod,
          pitch=nod/29,reach=_reach(n),wind=wind,shade=dim,
-         smile=key(n,(2217,0),(2219,.76),(2244,1),(2258,1),(2259,0)),
+         prayer=n>=2270,smile=key(n,(2217,0),(2219,.76),(2244,1),(2258,1),(2259,0)),
          mouth=key(n,(2162,1),(2163,0),(2183,0),(2184,.92),(2209,.9),(2217,.44),
                    (2219,0),(2269,0),(2270,.68),(2301,.54),(2304,0)),
          gaze=key(n,(2182,0),(2184,-.23),(2208,-.22),(2219,-.13)),
@@ -534,6 +534,31 @@ def _burst(c,n):
                     hair(c,(32,-318,108-bend,-424,128+bend,-451,83+bend,end-69),
                          0xFFE6A5,18,2,156*glow)
 
+    # The light turns inside out. Between the two held poses the last curls
+    # of shade roll downstage, leaving a cool centre and warm outer edges.
+    open_out=ease((n-2254)/8)
+    if open_out:
+        clear=ease((n-2275)/13)
+        field=wash(18,196,1233,249,0xFFF4AC,0xFFF0B7,0xD7D1D1,0xFFDFCA,0xFFD6B0)
+        mark(c,"-5 -5 L1285 -5 L1285 545 L-5 545Z",field,a=242*open_out*(1-clear))
+        for side in (-1,1):
+            with place(c,640,265,flip=side<0):
+                bloom(c,354,88,305,0xB1FBF3 if side<0 else ROSE,98*open_out*(1-clear))
+                for j in range(4):
+                    spin=(n-2262)*.079+j*1.57+side*.64
+                    y=303*sin(spin)
+                    x=496+62*cos(spin)+214*ease((n-2272)/10)
+                    with place(c,x,y):
+                        rise=84*sin(spin*1.8+side)
+                        ink=wash(-16,-91,61,111,0xA9A3AD,0x777079,0x90898E)
+                        opacity=211*open_out*(1-clear)
+                        for h in range(6):
+                            d=sin(h*2.3+spin)
+                            w=125 if not h else 32+21*d
+                            hair(c,(274,32*d,137,-5+82*d,39,54+28*d,
+                                    -34+43*d,rise+18*d),ink,w,2,opacity)
+                        hair(c,(238,-82,184,116,25,98,-58,rise-24),ink,6,1,opacity)
+
 
 def _cure(c,n):
     if n<2094:
@@ -550,7 +575,8 @@ def _cure(c,n):
     if n>=2304:
         prayer_turn(c,n)
     else:
-        _healing_pose(c,n,x,y,s,dim)
+        shadow=key(n,(2267,0),(2270,.98),(2279,.98),(2286,.44),(2290,.33),(2291,0))
+        _healing_pose(c,n,x,y,s,max(dim,shadow))
         if 2130<=n<2223:
             box(c,0,0,1280,540,0x514D51,dim*28)
     if n<2109:

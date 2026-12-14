@@ -124,20 +124,28 @@ def hands(c, reach, shade):
                 with place(c,x,y+4,flip=True):
                     _prayer(c,skin)
                 continue
-            inward = ease((x+298)/181) if reach.lift else 0
-            dx = 36-5*inward if reach.lift else 39
+            inward = ease((x+302)/185) if reach.lift else 0
+            dx = 23-inward if reach.lift else 39
+            bend = 16 if reach.lift else 49
             dy = 20*inward
             shape(c,f"{ex-40} {ey} Q{ex-37} {ey+49} {ex+42} {ey} "
-                  f"Q{ex+44} {y+83} {x+dx} {y+dy} L{x-dx} {y-dy} "
-                  f"Q{x-49} {y+72} {ex-40} {ey}Z",
+                  f"Q{ex+44+9*inward} {y+83} {x+dx} {y+dy} L{x-dx} {y-dy} "
+                  f"Q{x-bend} {y+72} {ex-40} {ey}Z",
                   wash(x-47,y,x+4,y+94,0x52494D,0x201C22,0x0D0B11),3)
             hair(c,(ex-28,ey,ex-22,ey-14,x-42,y+52,x-23,y+3),0x635D64,6,2,136)
             with place(c,x,y,1,reach.roll):
                 if reach.lift:
-                    _open(c,skin,inward)
-                    c.scale(dx/39,1)
-                else:
-                    _fingers(c,reach.grip,skin)
+                    with place(c,0,4,flip=inward>.5):
+                        _open(c,skin,inward)
+                    # A curved cuff projects beyond the heel of the palm.
+                    # Keep the inner edge sharp where it joins the forearm.
+                    lip=wash(-36,-15,5,55,0x8E8488,0x524953,0x18141A)
+                    shape(c,"-56 -31 Q9 -17 27 7 L19 35 L-22 60 "
+                          "Q-23 -5 -56 -31Z",lip,2.5)
+                    mark(c,"-19 11 Q8 3 27 9 L10 68 L-21 58Z",lip)
+                    hair(c,(-46,-25,-24,-9,-20,17,-17,57),0xB8ABAB,4,1,162)
+                    continue
+                _fingers(c,reach.grip,skin)
                 mark(c,"-42 9 Q-26 -17 37 0 L39 20 Q-12 17 -38 25Z",
                      wash(-36,2,33,7,0x4E484F,0x161319))
                 hair(c,(-42,10,-34,-10,0,-10,38,1),K,4.2,2)

@@ -8,7 +8,7 @@ import pytest
 from xcm.timeline import init_cpu
 from xcm.v2.characters import figure
 from xcm.v2.render import Stage
-from xcm.v2.shots import village
+from xcm.v2.shots import power, village
 
 
 def test_standing_proportions_and_recoil():
@@ -56,6 +56,17 @@ def test_grips_follow_the_tilted_basket_through_the_bow():
         for side, (u, v) in zip((-1, 1), pose.wrists):
             assert (u-x)*cos(a) + (v-y)*sin(a) == pytest.approx(53*side)
             assert (v-y)*cos(a) - (u-x)*sin(a) == pytest.approx(40)
+
+
+def test_open_palms_hold_until_the_change_to_the_inward_pose():
+    open_hand = power._reach(2270)
+    cheek = power._reach(2291)
+    assert open_hand.lift and not open_hand.palms
+    assert power._reach(2290) == open_hand
+    assert open_hand.roll < 0 < cheek.roll
+    assert open_hand.wrist[0] < cheek.wrist[0] < 0
+    assert open_hand.wrist[1] < cheek.wrist[1]
+    assert power._reach(2303) == cheek
 
 
 def test_reflection_and_reversals_are_seekable(tmp_path, monkeypatch):
