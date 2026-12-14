@@ -142,7 +142,7 @@ def _segment(c,a,b,upper,wrap=False,braced=False):
             hair(c,(-9,length-6,1,length-1,7,length-8,10,length-14),W,1.8,1,185)
 
 
-def _relaxed(c):
+def _ascent_hand(c):
     shape(c,"-7 -2 Q-16 14 -13 27 Q-9 30 -6 16 L-5 37 Q-4 47 0 39 "
           "Q4 49 6 36 Q10 41 11 26 Q14 17 7 -1Z",SKIN,1.35)
     hair(c,(0,42,-2,38,-1,24,-1,18),K,1.25)
@@ -150,23 +150,93 @@ def _relaxed(c):
     hair(c,(9,30,9,25,8,20,7,17),K,1)
 
 
+def _hanging(c,tuck):
+    """Let the small fingers curl first as the hand turns in towards the waist."""
+    k=tuck
+    skin=wash(-8,-2,5,39,0xE3CDC6,SKIN,W,0xEEE1DC)
+    shape(c,"-6 -2 Q-7 3 -10 8 C-14 15 -18 24 -15 25 "
+          f"Q-12 27 -10 21 L-8 18 Q-10 27 {-8+4*k} {36-9*k} "
+          f"C{-7+4*k} {43-9*k} {-4+6*k} {43-12*k} {-4+5*k} {37-12*k} "
+          f"Q{-3+5*k} {47-13*k} {5*k} {42-13*k} L{1+4*k} {38-12*k} "
+          f"Q{3+5*k} {44-13*k} {5+4*k} {37-12*k} L{6+2*k} {32-10*k} "
+          f"Q{9+2*k} {37-11*k} {10+2*k} {29-10*k} "
+          "Q13 21 10 13 Q9 8 6 -2",skin,1.24,INK)
+    hair(c,(-4+5*k,38-11*k,-4+4*k,33-9*k,-6,28-7*k,-3,21-6*k),INK,1.17,1)
+    hair(c,(1+4*k,39-12*k,1+5*k,30-10*k,0,25-7*k,2,20-5*k),INK,1.11,1)
+    hair(c,(6+2*k,32-10*k,7+2*k,29-10*k,5,25-8*k,6,18-3*k),INK,1.07,1)
+    hair(c,(-11,21,-6,16,-7,12,-5,11),INK,1.24)
+    hair(c,(8,4,8,13,13,15,11,24-4*k),K,1.63,1)
+    hair(c,(-6,3,-2,10,-4,14,1,17),0xBE9C96,1,0,132)
+
+
 def _candy(c,n):
+    """Only the skewer. The child and Nian wrap different hands around it."""
     with place(c,0,0,1,key(n,(1785,5),(1793,18),(1804,13))):
-        mark(c,"0 -98 L0 31",0x664A43,2.3)
+        mark(c,"0 -98 L0 12",0x664A43,2.3)
         for j in range(6):
             y=-22-13*j
             oval(c,0,y,6.1,7.2,wash(-6,y,6,y,0xB14950,0xED8E8A,0xC6545A))
             oval(c,-1.5,y-3,1.6,1.3,W,201)
-    shape(c,"-8 6 C-17 -16 -7 -19 -2 -11 Q15 -14 10 -7 Q16 -3 10 1 "
-          "Q12 5 8 6 Q10 14 -6 13Z",SKIN,1.5)
-    mark(c,"-1 -6 L10 -7 M0 0 L10 0 M-2 6 L8 6",INK,1.2)
 
 
-def _palm(c):
-    shape(c,"-9 2 Q-21 -39 -14 -37 L-9 -23 Q-10 -52 -4 -43 L-2 -24 "
-          "Q1 -55 4 -42 L4 -22 Q10 -46 11 -34 L9 -14 Q28 -30 15 -11 "
-          "L7 2Z",W,1.4)
-    hair(c,(-6,-20,-6,-18,1,-18,5,-12),K,1.3)
+def _take(c,n):
+    # The palm rolls over the stick before the forearm turns up to the chest.
+    _candy(c,n)
+    angle=key(n,(1785,-18),(1787,0),(1793,19),(1804,13))
+    with place(c,angle=angle):
+        shape(c,"-9 7 C-11 -1 -10 -10 -7 -12 Q-4 -14 1 -12 "
+              "Q3 -16 7 -14 Q10 -13 8 -9 Q15 -8 11 -4 Q15 -1 10 2 "
+              "Q13 6 8 8 Q9 13 2 13 Q-5 14 -9 9",
+              wash(-9,9,10,-9,0xDFBFB8,SKIN,W),1.38,INK)
+        hair(c,(2,-12,5,-12,8,-9,10,-9),K,1.59)
+        hair(c,(11,-4,7,-5,4,-7,-2,-6),INK,1.47,1)
+        hair(c,(10,2,5,0,1,-1,-3,0),K,1.29,1)
+        hair(c,(8,8,4,7,2,5,-3,6),INK,1.21,1)
+        hair(c,(-8,-10,-11,-7,-10,4,-7,9),K,1.9)
+        hair(c,(-7,-4,-6,0,-7,3,-4,5),CLOUD,.9,0,164)
+
+
+def _palm(c,spread):
+    """Open the thumb last. Vary the web depths and let the wrist overlap the cuff."""
+    k=spread
+    shape(c,f"-7 3 Q-8 0 -10 -8 Q-12 -15 {-11-5*k} {-29-4*k} "
+          f"C{-12-5*k} {-35-5*k} {-9-5*k} {-36-6*k} -8 -22 "
+          f"L{-8-2*k} {-35-5*k} Q{-7-2*k} {-44-7*k} {-4-2*k} {-36-6*k} L-3 -24 "
+          "L-2 -43 Q-2 -51 2 -47 Q4 -45 2 -24 "
+          f"L{4+4*k} -40 Q{7+6*k} -48 {8+4*k} -39 "
+          f"L{9+k} -25 Q9 -21 10 -15 Q{13+7*k} {-20-6*k} {15+8*k} {-17-4*k} "
+          f"Q{16+9*k} {-15-2*k} {13+7*k} -14 Q13 -7 11 -3 L7 3 Q0 5 -7 3",
+          wash(0,3,0,-45,0xE6CDC4,SKIN,W),1.24,INK)
+    hair(c,(-9,-6,-8,-1,-5,1,-2,1),K,1.45)
+    hair(c,(-6,-20,-3,-19,0,-21,5,-16),0x8E6D67,1.04,1,184)
+    hair(c,(10,-15,6,-12,4,-10,4,-5),INK,1.22,1)
+    hair(c,(-10,-13,-7,-15,-4,-10,0,-9),CLOUD,.92,1,128)
+
+
+def _gesture(c,n,elbow,wrist,left,stop):
+    # The wrist describes a very short arc in projection as the palm turns.
+    axis=-degrees(atan2(wrist[0]-elbow[0],wrist[1]-elbow[1]))
+    if stop and left and n<1836:
+        roll=ease((n-1833)/2)
+        with place(c,angle=8-30*roll,flip=True):
+            c.scale(1-.37*roll,1-.11*roll)
+            _hanging(c,.07+.23*roll)
+    elif stop and left:
+        lift=ease((n-1834)/6)
+        give=ease((n-1847)/5)
+        angle=key(n,(1836,132),(1838,54),(1840,16),(1847,13),(1852,81))
+        with place(c,angle=angle):
+            c.scale(.61+.39*ease((n-1836)/2),1-.43*sin(pi*lift)-.36*give)
+            _palm(c,lift*(1-.72*give))
+    elif left and 1780<=n<1785:
+        turn=ease((n-1780)/4)
+        with place(c,angle=axis*.77+65*turn,flip=True):
+            c.scale(1-.18*turn,1-.47*turn)
+            _hanging(c,turn)
+    else:
+        fold=key(n,(1765,0),(1774,.53),(1781,.54),(1793,0),(1833,0),(1839,.65))
+        with place(c,angle=axis*.77,flip=left):
+            _hanging(c,fold if not left else .07)
 
 
 def _hamper(c,n):
@@ -187,10 +257,16 @@ def _hamper(c,n):
 
 
 def _grip(c):
-    shape(c,"-7 0 Q3 -12 19 -14 Q23 -8 12 -5 C20 -3 28 -11 33 -7 "
-          "L19 0 Q36 -4 34 1 Q28 7 16 8 Q23 16 6 11 L-6 9Z",W,1.45)
-    hair(c,(15,1,19,1,28,-2,33,0),INK,1.1)
-    hair(c,(12,5,18,5,24,4,28,4),INK,1.1)
+    shape(c,"-7 -5 Q-1 -6 5 -11 Q11 -13 20 -15 C23 -15 24 -12 19 -10 "
+          "L12 -6 Q13 -4 18 -4 L33 -6 Q38 -6 35 -3 Q33 -1 24 0 "
+          "Q41 -2 37 2 Q35 4 28 5 Q36 6 30 9 L19 11 Q24 15 13 14 "
+          "Q4 15 1 10 L-7 8 Q-10 1 -7 -5",
+          wash(-7,8,20,-15,0xE5CBC2,SKIN,W),1.27,INK)
+    hair(c,(9,-5,12,-3,14,-5,20,-4),INK,1.3)
+    hair(c,(13,1,20,1,23,0,28,-1),INK,1.23,1)
+    hair(c,(14,6,19,6,25,5,31,5),INK,1.16,1)
+    hair(c,(21,11,19,11,15,11,12,10),INK,1.16,1)
+    hair(c,(-4,7,3,8,2,14,11,14),K,1.71,1)
 
 
 def _support(load,side):
@@ -237,19 +313,20 @@ def _actor(c,n,pose,*,tilt=0,yaw=0,blink=0,gaze=0,look=.35,smile=0,mouth=0,
             continue
         with place(c,*wrist):
             if i==0 and candy:
-                _candy(c,n)
-            elif i==0 and stop:
-                with place(c,0,0,1,12*ease((n-1833)/6)+37*ease((n-1847)/6)):
-                    _palm(c)
-            else:
+                _take(c,n)
+            elif glow:
                 a = -degrees(atan2(wrist[0]-elbow[0],wrist[1]-elbow[1]))
                 with place(c,0,0,1,a*.76,flip=i==0):
-                    _relaxed(c)
+                    _ascent_hand(c)
+            else:
+                _gesture(c,n,elbow,wrist,i==0,stop)
     if load:
         with place(c,*load[:2],1,load[2]):
             _hamper(c,n)
             for side in (-1,1):
                 with place(c,side*53,40,1,side*-12,flip=side>0):
+                    # Foreshorten the fingers wrapping around the receding wall.
+                    c.scale(1-.28*max(0,side*load[0]/42),1)
                     _grip(c)
 
 
@@ -381,7 +458,7 @@ def procession(c,n):
                          (1936,0),(1938,1),(1942,0)),
                smile=key(n,(1833,.69),(1839,0),(1887,0),(1900,.63),(1934,.44),(1946,.12)),
                mouth=key(n,(1833,0),(1841,.89),(1852,.71),(1857,.54),(1883,.37),(1894,.1)),
-               load=load,stop=lift>.38)
+               load=load,stop=n>=1834)
 
 
 def ascending(c,n,x,y,scale):

@@ -1,10 +1,10 @@
 """Thinking, finding the red paper, then raising the scrolls together."""
-from math import atan2, cos, degrees, hypot, sin
+from math import atan2, cos, degrees, hypot, radians, sin
 
 from xcm.engine import canvas
 from xcm.engine.brush import box, key, place, twig
 from .strokes import K, W, bloom, hair, mark, oval, shape, wash
-from .rumour import CHARCOAL, CREAM, INK, SILK, _beard, bun, skin, whisper
+from .rumour import CHARCOAL, CREAM, INK, ROSE, SILK, _beard, bun, skin, whisper
 
 ASH = 0xA49DA2
 PEACH = 0xE4BFB1
@@ -60,10 +60,15 @@ def _ponder(c,n):
               wash(-46,54,29,114,0xE4E1E1,ASH,SILK),3)
         shape(c,"-25 157 Q27 89 25 33 L43 36 Q33 101 3 156",W,2)
         _tailor(c,look=key(n,(2656,-5),(2661,2),(2674,1)))
-        shape(c,"42 36 C82 -2 148 167 56 134 Q9 99 -1 87 L-2 75 "
-              "Q-12 69 -9 60 Q-23 47 -12 39 L12 48 Q28 29 32 37 Q26 55 36 64 "
-              "L66 71 Q64 49 42 36Z",skin(77),2.8)
-        mark(c,"-13 49 L1 58 M-9 59 L0 65 M64 72 Q80 73 84 84",K,1.8)
+        shape(c,"42 36 C82 -2 148 167 56 134 Q25 109 8 98 Q-6 90 -5 82 "
+              "Q-11 79 -9 71 Q-16 67 -15 62 Q-15 58 -13 56 "
+              "C-26 42 -21 32 -14 36 Q-2 44 12 47 C17 39 22 32 29 34 Q34 35 29 42 "
+              "Q24 48 31 54 L33 63 Q42 68 66 71 Q64 49 42 36Z",skin(77),2.5)
+        hair(c,(-13,56,-9,60,-5,63,1,65),K,2.4,1)
+        hair(c,(-9,71,-6,72,-3,74,0,75),K,2.1,1)
+        hair(c,(6,45,11,48,15,49,21,50),K,1.8)
+        hair(c,(64,71,74,73,84,75,86,94),K,3)
+        hair(c,(81,135,45,139,32,105,13,100),K,5,2)
     with place(c,203,87,1, key(n,(2655,-2),(2664,0),(2678,3))):
         shape(c,"-89 170 C-164 164 -89 13 -33 30 Q-5 42 52 32 Q93 25 131 74 "
               "L119 106 L76 199 L-61 216Z",wash(0,120,20,192,W,W,ASH),3.3)
@@ -73,13 +78,18 @@ def _ponder(c,n):
         shape(c,"108 187 Q217 93 141 80 Q110 74 96 127 L65 180",skin(142),3.1)
         shape(c,"96 120 Q103 62 158 90 Q164 53 107 70 L94 83",W,2)
         hair(c,(104,84,121,73,158,63,158,86),K,4,2)
-        shape(c,"-81 162 Q-78 101 -13 84 L-2 76 Q-3 60 -15 42 Q-5 33 8 55 "
-              "Q49 17 56 32 L43 44 Q54 45 49 58 Q54 71 39 79 L25 88 "
-              "Q-19 205 -81 162Z",skin(127),3)
+        shape(c,"-81 162 Q-78 101 -13 84 Q-4 80 -2 74 Q-4 56 -12 48 "
+              "C-20 37 -3 34 8 53 Q25 36 45 27 C55 21 60 29 53 35 L42 45 "
+              "Q51 47 49 55 Q55 62 50 70 C46 81 33 80 25 90 "
+              "Q-23 203 -81 162Z",skin(127),2.6)
+        hair(c,(42,45,40,46,36,51,32,51),K,2.1,1)
+        hair(c,(49,55,47,54,42,58,39,59),K,1.9)
+        hair(c,(48,71,45,72,42,72,40,73),CHARCOAL,1.6)
+        hair(c,(8,53,10,56,12,60,12,66),PEACH,2.5,1)
+        hair(c,(6,55,11,49,26,36,35,32),K,2.3,1)
         hair(c,(-78,162,-115,122,-27,65,-27,87),K,5,2)
         hair(c,(-70,145,-72,112,-49,95,-24,88),K,2.5)
         hair(c,(-66,39,-25,37,-39,83,-31,88),K,4)
-        mark(c,"37 50 L44 45 M41 59 L49 57",K,1.2)
 
 
 def _maid(c):
@@ -95,6 +105,58 @@ def _maid(c):
         with place(c,x,5,.48):
             _gaze(c,0,0,-4,-2,True)
     mark(c,"2 9 L4 13 M-2 19 Q6 26 12 19",K,1.4)
+
+
+def _roll_sleeve(c,fold):
+    # The near hand hooks the other cuff. Its movement pulls the cuff up too.
+    rise=-6*fold
+    with place(c,0,rise):
+        shape(c,"-150 126 Q-108 67 -69 118 L-54 141 L-127 165Z",CHARCOAL,3)
+        shape(c,"-137 142 Q-113 114 -79 129 C-52 157 -58 169 -33 177 "
+              "Q-14 186 -14 209 L-66 222 Q-77 203 -95 192 C-118 178 -125 162 -137 142Z",
+              skin(168),3)
+        hair(c,(-138,143,-130,123,-97,114,-79,130),K,6,2)
+        hair(c,(-29,191,-25,198,-24,207,-26,212),K,2.4)
+        hair(c,(-41,194,-36,199,-36,210,-37,215),K,2.4)
+    shape(c,"-7 121 C32 92 87 124 89 148 Q95 178 53 185 Q58 140 -7 121Z",CHARCOAL,3)
+    with place(c,-3*fold,rise,1,-2*fold):
+        shape(c,"47 166 Q34 199 -16 177 Q-38 162 -52 134 Q-54 142 -64 142 "
+              "Q-71 149 -78 141 Q-83 141 -85 134 C-98 120 -83 99 -68 97 "
+              "C-46 87 50 117 47 166Z",skin(157),3)
+        hair(c,(-85,134,-88,127,-85,120,-79,115),K,3.1)
+        hair(c,(-78,141,-80,137,-80,132,-76,127),K,2.4)
+        hair(c,(-67,143,-64,140,-57,140,-53,134),K,2.9)
+        hair(c,(-53,132,-49,136,-42,152,-34,158),K,2.7)
+        hair(c,(14,119,27,125,39,135,38,149),K,4,2)
+
+
+def _paper(c,fold):
+    # The back of the roll catches the light and the far palm disappears inside.
+    shape(c,"80 95 Q104 67 133 79 Q159 88 144 114 Q119 80 80 95Z",W,2.5)
+    hair(c,(90,50,105,83,133,58,143,94),K,5,2)
+    shape(c,"-20 152 Q5 100 36 115 C65 117 83 73 125 92 Q155 109 134 128 "
+          "C110 158 57 144 15 158 Q-12 164 -20 152Z",skin(121),2.4)
+    hair(c,(10,159,61,148,122,165,139,118),K,5.6,2)
+    hair(c,(131,84,143,89,148,101,145,109),K,4.5,1)
+    with place(c,-4*fold,-3*fold,1,-3*fold):
+        mark(c,"-3 148 Q0 107 30 114 C20 124 13 139 8 158Z",INK)
+        shape(c,"-45 125 C-38 98 -25 100 1 100 Q29 99 33 117 "
+              "Q27 110 22 114 C-10 150 15 161 23 185 L27 228 L-44 225Z",
+              wash(-46,124,26,174,0xEE9D96,0xCB474C,0xEC847D),2.2)
+        hair(c,(25,112,8,124,3,147,12,163),K,3,2)
+        hair(c,(-33,108,-18,102,10,99,21,106),W,3,2,105)
+    # The thumb rides the lower edge, keeping the paper pinned as it feeds out.
+    shape(c,"-144 111 C-126 71 -76 78 -63 124 Q-96 99 -134 133Z",W,2.5)
+    hair(c,(-145,109,-141,89,-90,63,-66,111),K,5,2)
+    with place(c,-2*fold,-3*fold):
+        shape(c,"-133 128 C-121 104 -81 95 -67 126 Q-61 134 -56 153 "
+              "Q-51 170 -35 170 C-14 167 -10 179 6 177 Q13 177 11 182 "
+              "Q8 190 -7 188 C-1 196 5 199 4 209 L-48 230 "
+              "C-60 190 -123 203 -133 128Z",skin(165),2.6)
+        hair(c,(-133,129,-121,108,-92,99,-74,117),K,4.6,2)
+        hair(c,(-7,188,-11,188,-18,184,-21,182),K,1.8)
+        hair(c,(-2,198,-8,194,-13,194,-22,194),K,1.9)
+        hair(c,(-33,170,-40,171,-45,170,-49,166),PEACH,2.6,1)
 
 
 def _work(c,n):
@@ -131,30 +193,14 @@ def _work(c,n):
         shape(c,"-147 222 Q-176 37 -48 28 L34 39 Q152 25 141 216",W,4)
         with place(c,-280,-165):
             _beard(c,2600,False,working=True)
-        for j in (-1,1):
-            with place(c,0,0,1,flip=j<0):
-                shape(c,"-139 117 Q-141 76 -90 81 L-67 132 L-104 150Z",CHARCOAL,4)
-                shape(c,"-126 116 Q-61 97 0 172 Q12 227 -40 232 Q-97 204 -126 116",skin(151),3)
+        _roll_sleeve(c,fold)
     with place(c,285,97,.79):
         shape(c,"-140 228 Q-171 18 -57 15 Q-6 40 58 23 Q121 24 147 97 L105 205",
               wash(0,70,74,178,W,W,ASH),4)
-        shape(c,"-37 20 L6 65 L37 25 L56 32 L-12 147 L-44 114 L-9 92 L-54 39Z",CHARCOAL,2)
+        shape(c,"-37 20 L6 65 L37 25 L56 32 L-12 147 L-32 114 L-9 92 L-54 39Z",CHARCOAL,2)
         with place(c,angle=9-4*fold):
             _matron(c,True)
-        shape(c,"-12 161 Q67 70 135 99 Q161 185 -18 178",skin(127),3)
-        hair(c,(141,101,166,139,94,183,59,167),K,5,2)
-        hair(c,(122,119,97,120,82,157,67,153),ASH,2.2,1,90)
-        hair(c,(90,50,105,83,139,65,143,103),K,5,2)
-        with place(c,0,0,1,-5*fold):
-            shape(c,"-61 132 Q-34 102 17 119 Q-13 130 2 177 L-3 229 L-75 196Z",
-                  wash(-54,119,-12,180,0xEB9996,0xBE4248,0xEF9994),2)
-        shape(c,"-137 103 Q-83 81 -61 141 Q-49 170 -8 173 Q4 166 0 185 "
-              "Q20 214 -28 219 Q-132 206 -137 103Z",skin(155),3)
-        with place(c,0,0,1,-5*fold):
-            mark(c,"-6 161 L18 155 M-2 168 L15 166 M-1 173 L8 174",CHARCOAL,1.8)
-            hair(c,(-4,177,34,184,53,175,77,171),K,3)
-        hair(c,(-149,106,-128,68,-76,83,-62,120),K,6,2)
-        mark(c,"-11 180 L-23 193 M-5 185 L-14 199",K,2)
+        _paper(c,fold)
 
 
 def reunion(c,n):
@@ -253,15 +299,37 @@ def _sleeve(c,x,y,u,v,width,colour):
         hair(c,(84,11,75,20,52,15,41,19),CHARCOAL,2)
 
 
-def _grip(c,x,y,a,s):
+def _lifted(c):
+    """Elbows flare so the narrow roll can sit above the bearer's face."""
+    for side in (-1,1):
+        with place(c,163,139,1,flip=side<0):
+            shape(c,"19 16 Q29 4 27 -8 Q27 -35 15 -45 L22 -53 "
+                  "C44 -40 48 1 39 20 Q26 28 19 16Z",skin(-20),1.5)
+            shape(c,"22 1 Q29 5 43 -2 L44 6 Q41 13 22 11Z",ASH,1.4)
+            shape(c,"16 11 Q27 17 43 11 Q42 38 19 33",W,1.6)
+            hair(c,(23,6,30,10,40,4,41,2),K,1.2)
+
+
+def _grip(c,x,y,a,s,hook=False):
+    """The thumb stays behind the sheet. Fingers curl around its short edge."""
     with place(c,x,y,s,a):
-        shape(c,"-9 11 Q-26 -3 -10 -12 Q-1 -21 14 -10 Q21 -3 12 -3 "
-              "Q17 3 11 3 Q18 10 4 9 Q0 14 -9 11Z",skin(),1.8)
-        mark(c,"0 -7 L13 -3 M-1 -1 L11 3 M-4 4 L5 9",K,1.3)
+        if hook:
+            shape(c,"-12 7 C-16 0 -12 -13 0 -16 Q8 -17 12 -12 Q16 -6 10 -6 "
+                  "C17 -2 14 3 10 2 Q13 7 8 8 L5 7 C8 15 -7 16 -12 7Z",
+                  wash(-11,-4,8,11,ROSE,W,CREAM),1.65)
+            for x,y in ((10,-6),(10,2),(5,7)):
+                hair(c,(x,y,x-5,y-3,x-11,y-4,x-16,y+2),K,2,1)
+        else:
+            shape(c,"-14 6 C-20 -2 -8 -17 4 -14 Q16 -13 13 -8 L10 -6 "
+                  "C18 -4 15 1 11 1 Q16 6 8 8 L5 8 C5 13 -8 16 -14 6Z",
+                  wash(-11,14,8,-10,ROSE,CREAM,W),1.7)
+            hair(c,(10,-6,7,-7,0,-9,-5,-7),K,1.9)
+            hair(c,(11,1,7,0,3,-2,-6,0),K,2.1,1)
+            hair(c,(5,8,3,6,-3,4,-9,6),K,1.8)
 
 
-def _scroll(c,text,a,b,w,curve=0):
-    """Give each hand a point on the paper, then set the type along its bend."""
+def _scroll(c,text,a,b,w,curve=0,rolled=False):
+    """Only the exposed characters are visible between the rolled edges."""
     from ..lettering.couplets import glyph
     x,y=a
     u,v=b
@@ -272,22 +340,35 @@ def _scroll(c,text,a,b,w,curve=0):
         paper=wash(0,-h,0,h,0xC45155,0xEC9690,0xD65756)
         shape(c,f"0 {-h} Q{d/2} {2*curve-h} {d} {-h} L{d} {h} "
               f"Q{d/2} {2*curve+h} 0 {h}Z",paper,1.7)
+        if rolled:
+            for side in (0,d):
+                with place(c,side,0,w/36):
+                    shape(c,"-5 -21 Q1 -24 6 -21 L6 21 Q0 23 -5 21Z",
+                          wash(-5,0,6,0,0xBD3D40,0xF6ACA3,0xDD6D66),1.3)
+            first=(len(text)-1)//2
+            text=text[first:first+(2 if d>1.7*w else 1)]
         for j,ch in enumerate(text):
             t=(j+1)/(len(text)+1)
             tilt=degrees(atan2(4*curve*(1-2*t),d))
             with place(c,t*d,4*t*(1-t)*curve,1,tilt-(90 if angle>40 else 0)):
-                c.drawPath(glyph(ch,min(w*.85,d/(len(text)+1))),
+                c.drawPath(glyph(ch,min(w*.85,d/(len(text)+(.65 if rolled else 1)))),
                            canvas.Paint(Color=canvas.ColorBLACK))
-    _grip(c,x,y,angle,w/48)
-    _grip(c,u,v,angle+180,w/48)
+    _grip(c,x,y,angle+6,w/48,hook=True)
+    _grip(c,u,v,angle+169,w/48)
 
 
-def _square(c,x,y,s,angle,ch,side):
+def _square(c,x,y,s,angle,ch,shoulders,width):
+    """Both wrists follow the opposite corners, even when the sign is tilted."""
     from ..lettering.couplets import glyph
+    for (u,v),end in zip(shoulders,(-1,1)):
+        dx=34*s*end*sin(radians(angle))
+        dy=34*s*end*cos(radians(angle))
+        _sleeve(c,u,v,x-dx,y+dy,width,ASH if ch=="福" else W)
     with place(c,x,y,s,angle):
         shape(c,"-28 0 L0 -36 L29 0 L0 36Z",wash(-23,0,26,0,0xC24449,0xED9293,0xC84B52),1.8)
         c.drawPath(glyph(ch,34),canvas.Paint(Color=canvas.ColorBLACK))
-        _grip(c,side*25,0,90+90*side,.62)
+        _grip(c,0,-33,89,.55,hook=True)
+        _grip(c,0,32,-86,.56)
 
 
 def _lantern(c,x,y,angle):
@@ -302,8 +383,10 @@ def _lantern(c,x,y,angle):
 
 
 def _scrolls(c,n):
-    unfurl=key(n,(2697,0),(2699,.33),(2702,.82),(2705,1))
-    zoom=key(n,(2697,.74),(2704,.992),(2712,.98),(2737,.99),(2746,1.13))
+    # Hold the preparation across four exposures, then snap open together.
+    rolled=n<2701
+    unfurl=key(n,(2700,0),(2701,.87),(2703,1),(2706,.985),(2711,1))
+    zoom=key(n,(2697,.74),(2700,.75),(2704,1.05),(2706,.986),(2737,.99),(2746,1.13))
     lift=key(n,(2697,24),(2704,0),(2736,0),(2742,93),(2747,176))
     with place(c,315,140+lift,.956*zoom):
         c.translate(-300,-141)
@@ -315,46 +398,55 @@ def _scrolls(c,n):
         for j in range(14):
             bloom(c,66+33*j,247,31+17*sin(j*7),CHARCOAL,82)
         # Back row. The two short strips bend away from the long couplet.
-        _party(c,1,169,73,.47,-26)
-        _party(c,5,334,34,.41,16)
+        _party(c,5,339,44,.41,16)
         _party(c,7,421,98,.51,17)
+        # The lantern bearer leans over the far shoulder of the front row.
+        shape(c,"101 135 L91 163 Q114 174 138 165 L126 128",
+              wash(101,134,108,166,SILK,ASH,CHARCOAL),1.4)
+        _party(c,5,110,99,.36,-18)
         _party(c,6,108,176,.43,-19)
         e=1-unfurl
-        _sleeve(c,158,103,125+22*e,52+24*e,12,ASH)
-        _sleeve(c,184,98,204-17*e,38+32*e,11,SILK)
-        _scroll(c,"一家和睦",(125+22*e,52+24*e),(204-17*e,38+32*e),18,-4)
-        _sleeve(c,223,96,229,31+36*e,12,CHARCOAL)
+        left=(125+23*e,52-8*e)
+        right=(204-33*e,38+3*e)
+        _sleeve(c,158,103,*left,12,ASH)
+        _sleeve(c,184,98,*right,11,SILK)
+        _party(c,1,169,72,.47,-26)
+        _scroll(c,"一家和睦",left,right,18,-4*unfurl,rolled)
         _party(c,0,211,55,.49,-22)
-        _square(c,248,27+37*e,.72,-11,"福",side=-1)
-        for x,y,u,v,t in [(440,129,462,117,-15),(98,188,81,190,-25)]:
-            _sleeve(c,x,y,u,v,10,ASH)
-            _square(c,u,v,.59,t,"福",side=-1 if x<u else 1)
-        _sleeve(c,342,68,372,32,10,W)
+        _square(c,249,29+20*e,.68,32,"福",((232,83),(224,90)),10)
+        _square(c,468,116,.62,21,"福",((441,118),(435,147)),10)
+        _square(c,75,188,.58,-25,"福",((100,198),(105,206)),9)
         _lantern(c,378,32,-27)
+        shape(c,"346 66 Q349 45 355 25 L364 28 Q362 52 354 76",W,1.5)
+        _grip(c,360,24,31,.43,hook=True)
         sway=6*sin(.24*(n-2699))
-        _sleeve(c,151,141,88,124+sway,15,SILK)
+        # The rear bearer has a hand free for the lantern.
+        _sleeve(c,120,121,101,112+sway,11,SILK)
         _lantern(c,84,120+sway,17+sway)
+        _grip(c,102,112+sway,139,.52)
         _party(c,2,163,139,.64,-22)
         _party(c,4,358,90,.87,14)
         _party(c,3,241,105,.81,-13)
-        left=(119+29*e,143+15*e)
-        right=(209-2*e,82+36*e)
-        _sleeve(c,147,160,*left,13,W)
-        _sleeve(c,189,155,*right,11,SILK)
-        _scroll(c,"四季平安",left,right,22,-12)
+        left=(119+25*e,143-53*e)
+        right=(209-27*e,82+8*e)
+        if rolled:
+            _lifted(c)
+        else:
+            _sleeve(c,147,160,*left,13,W)
+            _sleeve(c,189,155,*right,11,SILK)
+        _scroll(c,"四季平安",left,right,22,-12*unfurl,rolled)
         high=(290+40*e,14+97*e)
         low=(383-7*e,181-25*e)
         _sleeve(c,332,112,*high,18,CREAM)
         _sleeve(c,397,115,*low,19,CREAM)
-        _scroll(c,"八方福瑞进门庭",high,low,37,4)
-        near=(193+33*e,170-27*e)
-        far=(326-53*e,61+90*e)
+        _scroll(c,"八方福瑞进门庭",high,low,37,4,rolled)
+        near=(193+29*e,170-3*e)
+        far=(326-63*e,61+99*e)
         _sleeve(c,213,161,*near,16,W)
         _sleeve(c,290,145,*far,16,W)
-        _scroll(c,"五路财神相照应",near,far,35,14)
+        _scroll(c,"五路财神相照应",far,near,35,-14+10*e,rolled)
         _party(c,8,430,179,.36,14)
-        _sleeve(c,431,198,455,191,8,W)
-        _square(c,468,195,.58,21,"喜",side=-1)
+        _square(c,479,197,.58,23,"喜",((440,196),(432,205)),8)
         # A rose wash rises through the crowd before the first yellow streams.
         glow=key(n,(2710,0),(2718,.49),(2722,1),(2728,.55),(2734,0))
         if glow:

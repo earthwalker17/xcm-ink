@@ -78,23 +78,36 @@ def _deliver(c, n):
     a = radians(angle)
     u = cx+scale*(-28*cos(a)-50*sin(a))-x
     v = cy+scale*(-28*sin(a)+50*cos(a))-y
+    # Project the two ends of the hand outline onto the arm. The wrist
+    # narrows and rotates with the basket, including the last frame of the offer.
+    turn = radians(angle+15)
+    dx,dy = scale*cos(turn),scale*sin(turn)
+    p,q = u+39*dx+20*dy, v+39*dy-20*dx
+    r,s = u+45*dx-23*dy, v+45*dy+23*dx
     skin = wash(0, 58, -90, 209, 0xF1DDD4, 0xFCF2EB, W)
     with place(c, cx, cy, scale, angle):
         _hamper(c, n)
     with place(c, x, y):
-        shape(c, f"-16 48 C-81 48 -66 151 {u+27} {v-12} "
-              f"L{u+15} {v-13} Q{u} {v+20} {u+36} {v+29} "
-              f"C{u+95} {v+12} 17 143 -16 48", skin, 2.4)
-        hair(c, (-15, 48, -80, 47, -66, 149, u+27, v-12), K, 5, 2)
-        hair(c, (u+29, v+30, u+102, v+5, 20, 149, -15, 47), K, 5.5, 2)
-        hair(c, (-21, 103, -10, 135, -62, 222, u+44, v+19), W, 8, 2, 128)
+        shape(c, f"{p} {q} C-66 151 -81 48 -16 48 C17 143 {r+48} {s-18} {r} {s}",
+              skin, 2.4)
+        hair(c, (-16, 48, -81, 48, -66, 151, p, q), K, 5, 2)
+        hair(c, (-16, 48, 17, 143, r+48, s-18, r, s), K, 5.5, 2)
+        hair(c, (-29, 94, -31, 138, r+42, s-36, r, s-7), W, 6, 2, 128)
         with place(c, u, v, scale, angle+15):
-            shape(c, "41 -19 Q30 -22 13 -26 Q2 -30 -11 -16 Q-18 -8 -24 -14 "
-                  "Q-28 -5 -9 0 L-2 0 Q-5 11 -31 8 Q-40 12 -33 18 "
-                  "Q-37 26 -27 28 Q-30 34 -19 34 C-16 42 18 36 48 26", W, 2.4)
-            hair(c, (-25, -13, -25, -2, -4, -4, 1, -1), K, 3, 2)
-            hair(c, (-2, -25, 7, -36, 23, -23, 35, -21), K, 3.8, 2)
-            mark(c, "-33 18 Q-18 21 -6 17 M-27 28 Q-21 29 -11 26 M-19 34 L-12 33", K, 1.4)
+            # The thumb braces the wall while the curled fingers take the weight below.
+            mark(c,"36 -18 L41 -18 L48 19 L41 19Z",W)
+            shape(c, "39 -20 C23 -21 17 -29 5 -26 Q-4 -25 -12 -17 Q-17 -12 -23 -13 "
+                  "C-29 -15 -29 -4 -17 -2 L-6 0 Q-1 3 -9 4 Q-15 5 -28 4 "
+                  "C-36 3 -40 11 -34 15 Q-38 24 -28 26 Q-29 34 -19 34 "
+                  "C-12 43 13 36 21 34 Q38 29 45 23",
+                  wash(0,-26,28,6,0xF3DFD5,W,W),2.17)
+            hair(c, (-27, -11, -26, -2, -14, -3, -4, 0), K, 3.2, 2)
+            hair(c, (-4, -23, 7, -32, 21, -22, 34, -21), K, 3.4, 2)
+            hair(c, (-34,15,-28,16,-20,18,-5,12),K,1.81,1)
+            hair(c, (-28,26,-22,28,-14,26,-7,23),K,1.67)
+            hair(c, (-20,34,-14,35,-9,34,-6,33),K,1.58)
+            hair(c, (-5,2,4,-2,13,-8,23,-5),0x9C7871,1.51,1,153)
+            hair(c, (26,29,32,25,38,24,43,13),0x9C7871,1.31,1,148)
 
 
 def _enter(c, n):
