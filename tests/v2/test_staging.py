@@ -125,6 +125,16 @@ def test_open_palms_hold_until_the_change_to_the_inward_pose():
     assert power._reach(2303) == cheek
 
 
+def test_radiant_close_up_holds_the_head_until_the_dive():
+    # Preview time 1:44 corresponds to source frame 3220.
+    poses = [power._radiant_pose(n) for n in range(3214, 3230)]
+    roll = [angle for _, _, _, angle in poses]
+    assert max(roll[:10]) <= 8
+    assert roll[6] < roll[-1] <= 12
+    assert max(abs(np.diff(roll))) < 1.5
+    assert poses[6][2] > poses[-1][2]
+
+
 def test_reflection_and_reversals_are_seekable(tmp_path, monkeypatch):
     init_cpu()
     monkeypatch.chdir(tmp_path)

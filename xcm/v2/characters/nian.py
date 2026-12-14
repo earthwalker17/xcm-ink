@@ -275,13 +275,15 @@ def beast(c,x,y,s=1,*,t=0,tilt=0,side=0,openjaw=0,full=True,stride=0,rear=0):
 
 def girl(c,x,y,s=1,*,t=0,blink=0,gaze=0,tilt=0,glow=0,
          smile=0,look=0,wind=0,fierce=0,mouth=0,scars=False,yaw=0,
-         pitch=0,brow=0,focus=0,shade=0,reach=None,nod=0,prayer=False):
+         pitch=0,brow=0,focus=0,shade=0,reach=None,nod=0,prayer=False,launch=0):
     """Translate the torso once. Pivot the head and hair together above the neck."""
     with place(c,x,y,s):
         with place(c,0,nod,1,tilt):
             _locks(c,t,wind,glow,True,yaw,prayer)
         if reach:
-            costume(c,reach,shade)
+            # The shoulder advances into the dive before the face follows it.
+            with place(c,-21*launch,-93*launch,1,16*launch):
+                costume(c,reach,shade)
         with place(c,0,nod,1,tilt):
             _locks(c,t,wind,glow,turn=yaw,prayer=prayer)
             face(c,t,blink=blink,gaze=gaze,look=look,glow=glow,scars=scars,

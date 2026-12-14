@@ -131,7 +131,7 @@ def dive(c,n):
         _leading_arm(c,twist)
         _plate(c,t,twist)
         _forearm(c,twist)
-        with place(c,0,0,1,19+3*twist):
+        with place(c,0,0,1,key(n,(3230,12),(3236,16),(3240,19))+3*twist):
             face(c,t,glow=1,fierce=1,wind=.86,yaw=-.1,look=-.25)
         for j in range(8):
             shift=12*sin(j*2+n*.31)

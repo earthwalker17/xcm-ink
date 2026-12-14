@@ -886,15 +886,23 @@ def _orbit(c,n):
                         23+17*cos(i),SUN if i%3 else ROSE,power*174)
 
 
+def _radiant_pose(n):
+    # Let the collar lead the dive. Keep the bridge over the neck as we push in.
+    x=key(n,(3185,704),(3202,704),(3214,758),(3223,758),(3226,789),(3229,716))
+    y=key(n,(3185,237),(3202,247),(3214,228),(3223,229),(3226,283),(3229,217))
+    size=key(n,(3185,1.55),(3204,1.72),(3213,2.17),(3223,2.18),(3227,2.07),(3229,1.91))
+    roll=key(n,(3185,2),(3204,3),(3214,7),(3223,7),(3227,10),(3229,11))
+    return x,y,size,roll
+
+
 def _radiance(c,n):
     t=n/30
-    x=key(n,(3185,704),(3202,704),(3214,758),(3228,761))
-    y=key(n,(3185,227),(3202,227),(3214,224),(3227,298))
-    size=key(n,(3185,1.51),(3204,1.68),(3213,2.15),(3222,1.94),(3227,1.71))
+    x,y,size,roll=_radiant_pose(n)
     box(c,0,0,1280,540,wash(0,0,165,580,0x80777A,W,0x79717C))
-    girl(c,x,y,size,t=t,tilt=key(n,(3185,4),(3210,6),(3228,22)),glow=1,
-         reach=_reach(2150),wind=.56,blink=1-ease((n-3204)/3),fierce=1,look=-.28,
-         yaw=key(n,(3185,.07),(3214,0),(3227,.11)))
+    girl(c,x,y,size,t=t,tilt=roll,glow=1,
+         reach=_reach(2150),wind=.56,blink=1-ease((n-3204)/3),fierce=1,look=-.16,
+         yaw=key(n,(3185,-.04),(3214,-.008),(3224,-.016),(3229,-.055)),
+         launch=key(n,(3202,0),(3214,.25),(3222,.29),(3226,1),(3229,1.02)))
     for k in range(4):
         u=ease((n-3181-k*5)/6)
         if 0<u<1:
