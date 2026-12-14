@@ -1,36 +1,86 @@
-# Production handoff · 2026-12-13
+# Production handoff · 2026-12-14
 
 ## Start here next time
 
-**Next session — B, supporting cast, physical exchanges and the full pen.**
+**Next session — B, supporting cast and crowds first, then the full pen.**
 The maintainer accepts the source-free reconstruction. The current film is
 a private working cut. Movie publication still requires approval. Preserve
 `film-v1.0` and `film-v2.0`. The latter points to `e1211c0` and stays the
-comparison baseline. Pass A changed the program and local previews only.
+comparison baseline. A and A+ changed the program and local previews only.
 
 Read the [refinement brief](docs/plans/v2-refinement.md) and follow B directly.
-Review [pass A](docs/v2/pass-a.md), then open the frozen comparison in
-`.local/v2/film-v2.0/report/index.html`. Use source frames throughout and
-subtract 100 for the output clock. The maintainer allows parallel work on
-different actors and lettering. Keep one owner per file and serialize heavy
-jobs. Work in English and report to the maintainer in Chinese.
+Review [A+ across the film](docs/v2/pass-a-plus.md) and the
+[A lettering pilot](docs/v2/pass-a.md). Start with the A+ movie below.
+The frozen comparison is in `.local/v2/film-v2.0/report/index.html`.
+Use source frames throughout and subtract 100 for the output clock.
+The maintainer allows parallel work on different actors and lettering.
+Keep one owner per file and serialize heavy jobs. Work in English and report to the maintainer in Chinese.
 
-1. Prove the most difficult exchange first. Match the child and sweet at
-   1736–1803, the basket at 1845–1904 and the reach at 1555. Stage both
-   hands and the prop in a common coordinate system. Carry the shoulders
-   and bandaged torso through Nian's new profile at 1644–1659.
-2. Check the two fighters and the kneel at 582, 622, 656 and 720. Vary the
-   neighbours at 2629, the helper and elder at 2024 and the retreat at 2555.
-   Keep the A portrait, wrist and camera controls intact in shared scenes.
-3. Add the 148 remaining distinct characters to `script.py`, including
-   their optical settings. The four A lines are the pilot. A line changes
+The maintainer wants each session to use its available workload for the
+whole subject. Begin with the hardest short proof, then carry the design
+through every appearance. Review the full cut and the weak transitions
+before closing a pass. Target 0.60–0.80 SSIM where possible. Keep the
+same crop, timing and windows. Report both increases and regressions.
+
+1. Start with U03. Compare the two fighters and the kneel at 582, 622,
+   656 and 720. At 620–625 the heads, body angles, overlaps and rear row
+   need restaging. See `.local/v2/plus/unresolved.jpg`.
+2. Take the farmer's reach at 1555 through U06. Refine the child and
+   sweet at 1736–1803 and donor and basket at 1845–1904 in U07. Preserve
+   the existing shared contacts at 1785 and 1853, the bow and bandaged
+   torso. Recheck the helper and elder at 2024 in U08, the retreat at
+   2555 in U09, the listeners around both disguises in U10 and the other
+   village groups. Vary gaze, feet, weight, silhouette and timing.
+3. The maintainer accepted the four A lines as the model for the whole
+   film. Add the 148 remaining distinct characters to `script.py`,
+   including their optical settings. A line changes
    hand automatically once it has full coverage. Proof all 36 lines, the
    long cue 24, fades, English clearance and the title. Compare the ten
    identical V1 lines again with `uv run xcm v2 progress --lettering`.
-4. Keep before and after motion proofs, commit the work and update this
-   handoff for C. No new brief is needed.
+4. Keep before and after motion proofs, update the twelve-unit comparison
+   and review the full preview with sound. Commit the work and update
+   this handoff for C. No new brief is needed.
 
-### Completed A · local review
+### Completed A+ · full local preview
+
+- `.local/v2/plus/Nian-Plus.mp4` is the current 111.4 s review. It has
+  3342 frames at 1280 × 540, 30 fps and stereo AAC from the existing
+  48 kHz score. `A.mp4` is the matched preview at `f2ac394`. The last
+  drawing change is `3d6f738`. No delivery files were replaced.
+- In that folder, `Nian-Review.mp4` stacks reference, A and A+ with
+  synchronized music for 1081–1217, 1598–2652, 2794–2862 and 3122–3312
+  inclusive. `Nian-Turn.mp4` shows the centre of the same three pictures
+  left to right at one sixth speed over 2288–2331. `match-*.jpg` retains
+  full-width comparisons. `full/` holds 16 final-size stills.
+- Changes cover U04, U05 and U07–U12. Start the standing review at
+  1746 and the head turn at 2311. The belt and wrists now fall 174
+  and 273 field units below the bridge. The first turn delays the hair,
+  then the far eye disappears behind the bridge. The beast and flight work
+  planned for C has had its first full pass. See the
+  [review by unit and beat](docs/v2/pass-a-plus.md).
+- For recovery, `a-src/` and `a-reels/` hold the earlier program and
+  previews. `new/` holds the eight replacement units. The working cut
+  reuses unchanged U01–U03, U06 and U13. `run.py` directs preview writes
+  into that local tree. `join.py` checks each checksum and assembles the
+  preview. `projection.py` makes the matched reel and `slow.py` the turn.
+  Keep the reference and local scripts out of Git. No fresh clone needs
+  them to render the program. Use the normal production rebuild in C.
+- Compare with `uv run xcm v2 progress --report .local/v2/plus/base`
+  and `uv run xcm v2 progress --report .local/v2/plus/assembled`.
+  Story SSIM rose from 0.47606 to 0.48286, Nian from 0.46600 to 0.48317,
+  ensemble from 0.41794 to 0.42556 and acting from 0.43989 to 0.45187.
+  The healing close-up at 2130–2222 reached 0.68874. The turn at
+  2311–2321 reached 0.40205 and 3.8963 px. The clasp at 2304–2310 lost
+  SSIM, as did U04, U11 and U12 by small amounts. The locks remain
+  heavier than the study. Treat the table below as final-size targets.
+- All six forehead checks passed, including 1129. The assembled decode
+  matched the unit scores. Timed decode and three audio windows per
+  scored preview found no frame or sample offset. The six frozen file
+  hashes match. Frozen sync, doctor, 74 tests, D preview, resume and
+  progress passed. These are preview checks. Do a full listening pass,
+  export and independent rebuild for the release candidate.
+
+### Earlier A · portrait and lettering pilot
 
 - The [new human model](docs/v2/animation.md) projects the eye through the
   pullback. It stages the glance, open hand, curl, grip, recoil and prayer.
@@ -51,18 +101,17 @@ jobs. Work in English and report to the maintainer in Chinese.
   `.local/v2/lettering-review/pairs.png` for the pen and title.
 - Matching 540-line U08 previews improved from 0.46281 to 0.50449 SSIM
   and 6.2343 to 5.6425 px. The A score for 2090–2261 was 0.59428. Five
-  of six mark samples passed. The beast at 1129 is still high. The four
+  of six mark samples passed. The beast at 1129 was high in A. The four
   lines' aspect and ink errors fell to 2.51% and 3.74%. On all ten lines
-  the errors are 5.95% and 11.84%. No new full-cut scores are available.
-- Carry the broad first ink strike at 2225, clean edge on the iris at
-  2094–2098, thin wrists near 2300 and grouped locks at the turn into
-  final triage. The closure and blink timing are deliberate. Review the
-  lifted hair and the turn through 2322 together with the beast in C.
+  the errors are 5.95% and 11.84%. A+ keeps the four pilot lines.
+- A+ revisited the iris, ink strikes, wrist, hair, turn and beast.
+  Retain the A timing for the blink and fist closure. Review these
+  transitions again with the surrounding scenes during integration.
 - `uv sync --frozen`, `uv run xcm doctor`, 69 tests, D and U08 previews,
   resume, progress and the lettering proof passed. The six frozen V2
   delivery hashes still match. No V1 paths, final reels or exports were
   replaced. The original 13 final signatures describe the frozen code.
-  Do not export against them as if they contained A. Use the build and
+  Do not export against them as if they contained the refinements. Use the build and
   archiving steps below only when assembling the candidate in C.
 
 ### Remaining production budget
@@ -74,8 +123,8 @@ such builds for final delivery and independent verification.
 
 | Session | Effort | Main work and exit evidence |
 | --- | ---: | --- |
-| B · next | 30% | U03, U06, U07, U10 and village extras. Fix proportions, profiles, contacts and crowd acting. Finish and proof all 174 Chinese characters across 36 cues. |
-| C | 25% | U05, U09, U11, U12. Refine animal anatomy, turns, landings, flight and remaining close-ups. Check all twelve story units for continuity. Produce a complete candidate. |
+| B · next | 30% | U03, U06–U10 and village extras. Fix supporting actors, contacts and crowd acting. Finish and proof all 174 Chinese characters across 36 cues. |
+| C | 25% | Finish the opening, skeletons, Sha, environments and effects including the firework at 2966. Recheck animal motion, turns, landings and flight in context. Integrate all twelve story units and produce a complete candidate. |
 | D · last | 15% | One bounded correction pass on the largest remaining defects, final encode, matched comparisons, listening, tests and independent rebuild. Give the maintainer the best cut and any misses for review. |
 
 ### Acceptance targets

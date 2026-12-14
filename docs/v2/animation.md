@@ -51,6 +51,34 @@ The grip closes over 2211–2219, and two ink accents strike at 2225–2226.
 Compare 2208, 2219 and 2254 with subtitles off to see the changing silhouette.
 See the [A review](pass-a.md) for timing and framing observations.
 
+### Carrying the same face through a wide shot
+
+In [the standing figure](../../xcm/v2/characters/figure.py), measure from the
+bridge to the waist and wrist before scaling the whole actor. At 1746 the
+head is drawn at 0.356 scale. The belt sits 174 field units below the bridge
+and the wrists hang another 99 units down. Moving the hips sideways while
+the shoulders tip gives a curve to the waist. At 1776 the near hand is
+already moving away from the proffered sweet.
+
+For a handoff, choose which object leads. At 1785 the child and Nian share
+one contact in field coordinates. At 1853 the tilted basket becomes the
+leader. Rotate two points under the rim by the basket angle, then add its
+translation. Those points locate the wrists even when Nian bows. The elbows
+can still move. The [staging tests](../../tests/v2/test_staging.py) invert
+that transform for each exposure to check for drift.
+
+Step from 2310 to 2311, 2315 and 2319. [The turn](../../xcm/v2/characters/turn.py)
+holds the head while the ends of the hair keep moving. In the portrait the
+near ear covers the jaw, the far eyelid shortens and the tip of the nose
+eventually breaks the outline. The hands follow a shorter arc. The turn
+crosses a unit boundary, so both units call the same drawing function.
+
+For larger changes of view, [the beast](../../xcm/v2/characters/prowl.py)
+and [the dive](../../xcm/v2/characters/flight.py) have separate drawings.
+Watch the muzzle against the forelegs on landing and the hands against
+the trailing cloth in flight. The [A+ review](pass-a-plus.md) records the
+measurements, motion checks and remaining discrepancies.
+
 ## Building up the picture
 
 - [Brush primitives](../../xcm/engine/brush.py) taper between knots. Random

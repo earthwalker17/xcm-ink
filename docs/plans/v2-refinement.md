@@ -8,6 +8,25 @@ publishing the movie. Spend the next three passes there. Reserve a fourth
 session for integration and a final review if needed. Keep the approved V1
 production, current cut and their tags intact.
 
+## Scope update · 2026-12-14
+
+The maintainer extended A to cover Nian throughout the film. [A+](../v2/pass-a-plus.md)
+includes the beast, disguises, ascent and flight originally scheduled for C.
+The pilot hand is accepted as the model for every Chinese cue. B starts with
+the supporting cast and crowds across the cut, then finishes the lettering.
+Keep the A+ contacts when redrawing the donors. Use C for the remaining
+figures, scenery and effects, continuity across all twelve story units and
+the complete candidate. Revisit the animal and flight checklist below during
+integration. The frozen cut and the approval process stay in place.
+
+Use each session for substantial work across all appearances of its subjects.
+Start with a short test, carry successful changes through the film and leave
+time to inspect the assembled result. Review both the weakest frames and
+the joins between scenes. Aim for 0.60–0.80 SSIM where achievable with the
+same exposure timing and crop. Report the fixed windows and entire story
+alongside any selected detail. Keep the final acceptance targets in the
+[handoff](../../HANDOFF.md) separate from this aspiration.
+
 ## A · Start with the human face and the pen
 
 ### Performance
@@ -173,14 +192,15 @@ at normal speed, then step through contact frames. Record each issue as
 resolved or open. Look for sliding feet, detached joints, discontinuous
 scale, slipping props, jumping pupils, rigid locks, duplicated reactions
 and text collisions. Retain a better-looking take even when a metric falls,
-and report the trade-off. Limit each session to two focused proof cycles
-per priority beat. Use previews until the candidate is assembled.
+and report the trade-off. Iterate while a visible issue can be improved
+within the session, allowing time for full-cut review. Use previews and
+selected full-size stills until the candidate is assembled.
 
 The current V2 commands write to `.local/v2/` and `output/v2/`. Archive the
 baseline master before a new export. Keep V1 commands and assets untouched.
 The lettering module contributes to every final reel signature, so changing
 one character can invalidate every reel. Finish the pen before the full run.
 Recheck free space before exporting or creating a fresh build. The production
-machine had about 16 GiB free at handoff and the clean-build guide recommends
+machine had about 14 GiB free after A+ and the clean-build guide recommends
 20 GiB. Preserve the signed production reels and both editions' masters.
 Keep reports and the working films local. Update the handoff after each pass.
