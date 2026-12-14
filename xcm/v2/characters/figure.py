@@ -4,10 +4,11 @@ from dataclasses import dataclass
 from math import atan2, cos, degrees, hypot, pi, radians, sin
 
 from xcm.engine.brush import place, key, ease
+from .parcels import stack
 from .nian import _locks
 from .portrait import face
 from .village_head import View, mane, portrait
-from .strokes import K, W, RED, hair, mark, shape, oval, wash
+from .strokes import K, W, hair, mark, shape, oval, wash
 
 INK = 0x28252E
 SKIN = 0xFFFAF6
@@ -182,28 +183,7 @@ def _hamper(c,n):
             hair(c,(1,0,-2,11,3,21,0,27),K,1.3,1)
             for i in range(3):
                 mark(c,f"-6 {4+i*6} L5 {3+i*6}",INK,1,130)
-    if n>=1908:
-        shape(c,"-55 -13 Q-31 -40 26 -31 L61 -16 Q40 -3 0 -7Z",0xC5BCB8,1.5)
-        hair(c,(-42,-18,-26,-8,5,-28,51,-21),INK,1.6,2)
-    for j,arrival in enumerate((1937,1967,1979,1986)):
-        if n<arrival:
-            break
-        with place(c,6*sin(7*j+n*.18),-23-j*29,1,-11*sin(j*4+n*.14)):
-            shape(c,"-74 -14 Q-8 -23 69 -9 L68 15 Q21 9 -72 14Z",
-                  wash(-66,-8,56,14,0x5F585C,0xB1A8A6,0x6D6164),2)
-            mark(c,"-62 0 Q42 -5 61 5 M-26 -15 Q-29 4 -22 11 M-20 -13 L-18 13",INK,1.5)
-    if n>=1986:
-        for i in range(4):
-            hair(c,(-46,-81,-121,-114,-128,-191+32*i,-184,-148+25*i),INK,4,2)
-            for j in range(4):
-                oval(c,-170+11*j,-150+23*i+8*sin(j),5,4,RED,180)
-        with place(c,-14,-133,1,-7):
-            shape(c,"-21 0 Q-31 -24 -13 -31 Q-2 -34 6 -19 L39 -11 L59 -19 "
-                  "Q60 10 23 9 Q-10 8 -21 0Z",W,1.9)
-            mark(c,"-27 -24 L-39 -22 L-26 -19Z M32 0 Q22 -18 57 -6 Q41 -2 32 0")
-            for j in range(3):
-                oval(c,-21+j*5,-30,4,5,RED)
-            oval(c,-19,-24,2,2,K)
+    stack(c, n)
 
 
 def _grip(c):
@@ -404,80 +384,9 @@ def procession(c,n):
                load=load,stop=lift>.38)
 
 
-def offered_basket(c,n,x,y,s):
-    """Hand off one rim. Both sets of fingers reach the same drawing at frame 1853."""
-    a,b,z,_,_,_,_,load = basket_pose(1853)
-    u,v,angle = load
-    t = ease((n-1836)/17)
-    radius = s+(z-s)*t
-    cx = (x-138*s)*(1-t)+(a+u*z)*t
-    cy = (y+74*s)*(1-t)+(b+v*z)*t
-    with place(c,cx,cy,radius,-18+(angle+18)*t):
-        _hamper(c,n)
-        with place(c,-63,32,.92,-27):
-            _grip(c)
-    # The foreground bearer releases with the near hand still under the lip.
-    x0,y0 = x+91*s,y+64*s
-    dx,dy = cx+53*radius-x0,cy+33*radius-y0
-    with place(c,x0,y0,s):
-        u,v = dx/s,dy/s
-        shape(c,f"-43 -17 Q38 -32 43 31 Q4 {v+115} {u+15} {v+22} "
-              f"L{u+14} {v-27} Q-79 {v+16} -43 -17",wash(0,0,0,83,W,0xD8D2D2),3)
-        with place(c,u+20,v,1.46,11,True):
-            _grip(c)
-
-
 def ascending(c,n,x,y,scale):
     lift = ease((n-3161)/22)
     pose = Stance((0,60),(4,172),-4*lift,((-94,159),(96,157)),
                   ((-129-23*lift,248),(132+18*lift,243)),72*sin(n*.19))
     with place(c,x,y,scale):
         _actor(c,n,pose,glow=1,blink=1,wind=1)
-
-
-def whisper(c,x,y,n,bow):
-    """Both disguises keep the ear, bead and red lid in a broad comic profile."""
-    with place(c,x,y,1,2*sin(n*.55),flip=bow):
-        cloth = wash(-172,132,-34,319,0xBBC8C7,0x78898B,0x49575B)
-        sash = 0xF2CCCA if bow else 0xCBCACD
-        for i in range(6):
-            h=27*i
-            hair(c,(-36,-41,-193,-58+h,-84,202+h,-347,83+h),K,140,2)
-            hair(c,(-24,-61,-173,-58+h,-127,264+h,-360,109+h),0x726A74,54,1,108)
-        shape(c,"-69 49 Q-83 106 -157 98 Q-227 79 -358 367 L78 362 "
-              "Q112 136 29 126 Q-6 141 14 49Z",cloth,6)
-        shape(c,"-53 19 Q-94 95 -130 101 Q-75 115 -34 214 Q-19 136 43 143 "
-              "L6 72Z",W,4)
-        shape(c,"-135 95 Q-89 99 -37 194 L13 120 L48 130 L-56 328 Q-52 145 -135 95",
-              0xD2D1D0,4)
-        oval(c,-23,-74,188,134,K)
-        for i in range(4):
-            with place(c,flip=i%2==0):
-                dy=i*28
-                hair(c,(-34,-172,93,-256+dy,136,-57,211,-134+dy),K,80,2)
-                hair(c,(-14,-179,66,-232+dy,146,-95,203,-128+dy),CLOUD,16,2,134)
-        if bow:
-            oval(c,-59,-189,82,72,K)
-            hair(c,(-66,-190,-177,-251,-44,-351,-27,-221),K,59,2)
-        shape(c,"-22 -127 Q49 -147 99 -107 Q108 10 154 34 L114 39 Q65 35 68 67 "
-              "Q90 90 128 79 Q108 140 67 113 Q19 94 -24 140",SKIN,4)
-        mark(c,"108 34 Q41 18 62 68 Q78 107 124 77 Q92 93 74 59 Q69 43 108 37",K)
-        shape(c,"-41 48 Q-87 51 -122 -49 Q-78 -20 -48 -13",SKIN,2)
-        hair(c,(-114,-39,-93,-18,-86,14,-57,17),K,5,2)
-        oval(c,-69,54,13,14,RED)
-        mark(c,"13 -31 Q51 3 89 -1 Q78 -24 13 -31",RED)
-        mark(c,"13 -31 Q51 12 89 -1 Q48 18 13 -31 M48 30 Q93 54 104 33Z")
-        hair(c,(16,-51,59,-67,84,-19,94,-35),K,11,2)
-        hair(c,(-33,-98,-28,-4,-22,31,16,50),K,38,2)
-        shape(c,"-193 -54 Q-115 -159 131 -109 L118 -48 Q-68 -105 -168 -9Z",sash,5)
-        hair(c,(-183,-38,-124,-92,-35,-112,126,-80),INK,4,2,171)
-        if bow:
-            shape(c,"-25 -100 Q-102 -208 -148 -161 L-55 -92 Q-162 -118 -158 -13 "
-                  "L-12 -85 Q17 -117 -25 -100Z",sash,5)
-        with place(c,152,124+6*sin(n*.72),1,24):
-            shape(c,"-23 13 Q-42 -12 -70 -17 Q-87 -36 -56 -33 L-32 -26 "
-                  "L-52 -93 Q-51 -119 -36 -95 L-16 -40 L-15 -120 Q-4 -142 2 -119 "
-                  "L1 -46 L27 -119 Q44 -126 44 -104 L21 -38 L59 -80 Q84 -89 74 -62 "
-                  "L39 -17 L19 37 L18 128 L-35 128Z",SKIN,3)
-            hair(c,(-22,-22,9,-20,24,-3,18,31),INK,2.6,1)
-        shape(c,"-37 369 Q34 251 66 181 Q134 175 186 237 L165 438Z",cloth,5)
