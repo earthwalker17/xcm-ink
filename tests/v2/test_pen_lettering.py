@@ -52,8 +52,9 @@ def test_fades_and_card(tmp_path, monkeypatch):
 def test_running_hand_coverage_and_spacing():
     from xcm.v2.lettering.running import SCRIPT, SPACING, letter
 
-    pilots = [CUES[i-1][2] for i in (1,2,3,10)]
-    assert set("".join(pilots)) <= SCRIPT.keys() == SPACING.keys()
+    alphabet = set("".join(zh for _, _, zh, _ in CUES)) - {" "}
+    assert len(alphabet) == 174
+    assert alphabet == SCRIPT.keys() == SPACING.keys()
     for ch in SCRIPT:
         surface = sk.Surface(256,256)
         c = surface.getCanvas()
@@ -64,23 +65,51 @@ def test_running_hand_coverage_and_spacing():
         y,x = np.nonzero(surface.pixels()[:,:,1] > 128)
         assert 0 < y.min() < y.max() < 255, ch
         assert 0 < x.min() < x.max() < 255, ch
-        assert .15 < len(y)/40000 < .63, ch
+        # The single sweep of "one" should never fill a square like a compound.
+        if ch == "一":
+            assert .07 < len(y)/40000 < .15
+            assert x.max() - x.min() > 3 * (y.max() - y.min())
+        else:
+            assert .15 < len(y)/40000 < .63, ch
 
 
-def test_pilot_lines_keep_english_clear_and_the_seal_independent(monkeypatch):
-    from xcm.v2.lettering import running, brush
+def test_scrolls_fit_their_squares():
+    from xcm.v2.lettering.couplets import glyph
 
-    surface = sk.Surface(2560,1080)
+    surface = sk.Surface(120, 120)
     c = surface.getCanvas()
-    c.scale(2,2)
-    for i in (1,2,3,10):
-        start,end = CUES[i-1][:2]
+    c.translate(60, 60)
+    for ch in set("一家和睦四季平安福喜五路财神相照应八方福瑞进门庭"):
         c.clear(sk.ColorBLACK)
-        caption(c,(start+end)//2)
-        ink = surface.pixels()[:,:,1] > 128
-        assert ink[860:968].any() and ink[980:1050].any()
-        assert not ink[968:980].any()
-        assert not ink[:840].any() and not ink[1060:].any()
+        c.drawPath(glyph(ch, 120), sk.Paint(Color=sk.ColorWHITE, AntiAlias=True))
+        y, x = np.nonzero(surface.pixels()[:, :, 1] > 128)
+        assert 0 < y.min() < y.max() < 119, ch
+        assert 0 < x.min() < x.max() < 119, ch
+
+
+def test_every_caption_clears_english_and_fades():
+    # Crop only the vertical band, preserving the final field width and sampling.
+    surface = sk.Surface(2560, 256)
+    c = surface.getCanvas()
+    c.scale(2, 2)
+    c.translate(0, -412)
+    for start, end, zh, _ in CUES:
+        for frame, opacity in ((start, 1/3), (start+1, 2/3), (start+2, 1), (end-1, .5)):
+            c.clear(sk.ColorBLACK)
+            caption(c, frame)
+            light = surface.pixels()[:, :, 1]
+            assert abs(light.max().item() - 255*opacity) < 2, zh
+            # The last eight frames of the reflection move both lines down.
+            top = 36 if 2109 <= frame < 2117 else 16
+            ink = light > 128*opacity
+            assert ink[top+20:top+128].any() and ink[top+140:top+210].any(), zh
+            assert not ink[top+128:top+140].any(), zh
+            assert not ink[:top].any() and not ink[top+220:].any(), zh
+            assert not ink[:, :352].any() and not ink[:, -352:].any(), zh
+
+
+def test_seal_and_title_use_independent_hand(monkeypatch):
+    from xcm.v2.lettering import running, brush
 
     # Both the large title and the small seal use the original display pen.
     def fail(*args, **kwargs):
