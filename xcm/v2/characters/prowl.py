@@ -83,6 +83,28 @@ def flank(c,t,stride,rear):
         _fire(c,x,y,t+x*.09)
 
 
+def rear_up(c,t,height):
+    """An upright chest leaves space below the raised muzzle."""
+    pulse=sin(t*7)
+    with place(c,0,0,1,19):
+        fur=wash(-61,138,-178,575,0x313237,SLATE,0x969192)
+        shadow=wash(0,203,0,626,0x363039,0x726D73)
+        hair(c,(-216,430,-511,286,-462,651,-637,387+49*pulse),K,26,2)
+        _fire(c,-637,387+49*pulse,t)
+        _leg(c,-117,425,9+8*pulse,shadow,.3,True)
+        _leg(c,-17,245,-55+14*pulse,shadow,.09)
+        shape(c,"-63 88 Q-17 196 -189 272 C-411 362 -310 532 -208 526 "
+              "Q-105 510 2 385 C196 341 228 99 105 40Z",fur,7)
+        hair(c,(-174,279,-221,332,-142,446,-219,492),W,37,2,77)
+        _leg(c,-235,415,32+16*pulse,fur,.39,True)
+        _leg(c,23,287,-49-18*height+8*pulse,fur,.52)
+        _fire(c,-269,311,t)
+        _fire(c,116,339,t+1)
+        for j in range(3):
+            with place(c,85-j*35,152+j*32,.8,42+j*16):
+                _curl(c,t,.92,j)
+
+
 def mane(c,t,side):
     """Follow the skull in the round, with the long locks swept towards the tail."""
     for i in (-1,1):

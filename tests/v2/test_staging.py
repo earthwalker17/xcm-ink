@@ -1,0 +1,71 @@
+"""Pose and registration checks that need no reference footage."""
+
+from math import cos, hypot, radians, sin
+
+import numpy as np
+import pytest
+
+from xcm.timeline import init_cpu
+from xcm.v2.characters import figure
+from xcm.v2.render import Stage
+from xcm.v2.shots import village
+
+
+def test_standing_proportions_and_recoil():
+    _, _, size, rest, *_ = figure.sweet_pose(1746)
+    _, _, _, recoil, *_ = figure.sweet_pose(1776)
+    assert 168 < rest.hips[1] * size < 182
+    assert min(y for _, y in rest.wrists) > rest.hips[1] + 90
+    assert recoil.hips[0] < rest.hips[0]
+    assert recoil.elbows[1][0] > rest.elbows[1][0]
+    assert recoil.wrists[1][1] < rest.wrists[1][1] - 50
+    assert recoil.socket(1)[1] < recoil.socket(-1)[1]
+
+
+def test_the_child_releases_at_the_receiving_hand(monkeypatch):
+    init_cpu()
+    contacts = []
+    real = village._child
+
+    def child(c, x, y, scale, n, pose, bun=False):
+        if n == 1785:
+            # Project the cuff into the field from the child side of the exchange.
+            forearm = complex(84, -14) * np.exp(-43j * np.pi / 180)
+            rotation = np.exp(1j * radians(-4 + 5 * sin(n * .27)))
+            point = complex(x, y) + scale * (complex(42, 72) + forearm) * rotation
+            contacts.append((pose, point))
+        real(c, x, y, scale, n, pose, bun)
+
+    monkeypatch.setattr(village, "_child", child)
+    Stage(False).frame(1785, subtitles=False)
+    assert len(contacts) == 1
+    pose, received = contacts[0]
+    assert pose == "empty"
+    assert abs(received - complex(*figure.sweet_contact(1785))) < .01
+
+
+def test_grips_follow_the_tilted_basket_through_the_bow():
+    assert figure.basket_pose(1852)[-1] is None
+    for n in range(1853, 2010):
+        _, _, _, pose, _, _, _, load = figure.basket_pose(n)
+        x, y, angle = load
+        a = radians(angle)
+        (lx, ly), (rx, ry) = pose.wrists
+        assert hypot(rx - lx, ry - ly) == pytest.approx(106)
+        # Projecting back into the basket should keep the wrists under its rim.
+        for side, (u, v) in zip((-1, 1), pose.wrists):
+            assert (u-x)*cos(a) + (v-y)*sin(a) == pytest.approx(53*side)
+            assert (v-y)*cos(a) - (u-x)*sin(a) == pytest.approx(40)
+
+
+def test_reflection_and_reversals_are_seekable(tmp_path, monkeypatch):
+    init_cpu()
+    monkeypatch.chdir(tmp_path)
+    stage = Stage(False)
+    order = (2086, 2311, 2315, 2319, 2388, 2610, 3245, 3259)
+    stills = {n: stage.frame(n, subtitles=False)[::5, ::5].copy() for n in order}
+    for n in reversed(order):
+        np.testing.assert_array_equal(stills[n], stage.frame(n, subtitles=False)[::5, ::5])
+    for a, b in zip(order, order[1:]):
+        assert np.mean(stills[a] != stills[b]) > .1
+    assert not list(tmp_path.iterdir())

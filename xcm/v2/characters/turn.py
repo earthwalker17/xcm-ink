@@ -1,6 +1,6 @@
 """The held exposures between the last breath and the reverse of the head."""
 
-from math import sin
+from math import pi, sin
 
 from xcm.engine.brush import place, key
 from .gesture import _prayer
@@ -17,21 +17,32 @@ def _wave(c, start, middle, tip, width, light, phase):
     u,v,m,n = tip
     for j in range(10):
         p = (0,-.1,.16,-.21,.36,-.37,.44,-.47,.24,-.32)[j]
-        w = width*(1.1,.62,.36,.18,.06,.04,.014,.02,.025,.011)[j]
+        w = width*(1,.65,.29,.18,.06,.04,.014,.02,.025,.011)[j]
         color = (BLACK,light,BLACK,0x9B939C,BLACK,BLACK,K,K,W,W)[j]
-        alpha = (251,178,213,78,222,239,209,193,69,110)[j]
+        alpha = (249,158,193,66,201,230,180,175,63,101)[j]
         d = width*p
         f = sin(phase+j*.63)
         q = 9*f if j else 0
         # Outline a ribbon with a blunt joint, then taper each tip separately.
         low,high = d-w*.39,d+w*.39
-        spread = 1+.32*sin(phase+j*.2)
-        dx = (v-n)*.008
-        dy = (m-u)*.008
+        spread = .94+.34*sin(phase+j*.2)
+        dx = (v-n)*.004
+        dy = (m-u)*.004
         mark(c,f"{x} {y+low} C{x+51} {y+low-43} {a-r} {b-h+low*spread} {a} {b+low} "
              f"C{a+r} {b+h+low} {u+q+low*dx} {v+low*dy} {m+q} {n+q} "
              f"C{u+q+high*dx} {v+high*dy} {a+r} {b+h+high} {a} {b+high} "
              f"C{a-r} {b-h+high*spread} {x+51} {y+high-43} {x} {y+high}Z",color,a=alpha)
+
+
+    # Fine dry tails leave the main lock on slightly different tangents.
+    for j in range(12):
+        d = width * (.46-j*.078)
+        wave = sin(phase+j*4)
+        ink = K if j%4 else W
+        hair(c,(a,b+d,a+r,b+h+d,u+11*wave,v+d*.56,m+18*wave,n+11*wave),
+             ink,1.2+1.6*abs(wave),1,112 if j%4 else 62)
+        hair(c,(x+7,y+d,x+55,y+d-34,a-r,b-h+d*1.47,a+4,b+d),
+             ink,1.5+abs(wave),1,109 if j%4 else 60)
 
 
 def _fan(c,n,turn):
@@ -39,10 +50,12 @@ def _fan(c,n,turn):
         drag = max(0,-turn*side)
         fold = max(0,turn*side)
         with place(c,flip=side<0):
-            c.scale(1+drag*.66-.55*fold,1)
+            c.scale(1+drag*.78-.55*fold,1)
             silk = wash(0,-20,53,281,BLACK,0x68616A,0xB7B1BA)
             mark(c,"-6 -150 C154 -279 183 -71 257 34 Q300 128 290 315 L-8 359Z",silk)
-            hair(c,(12,-8,217,-39,322,160,366,188),silk,242,2)
+            hair(c,(12,-8,217,-39,322,160,366,188),silk,193,2)
+            hair(c,(52,-65,208,-1,345,-196,356,5),silk,168,2)
+            hair(c,(31,17,281,35,284,112,318,275),silk,143,2)
             hair(c,(68,-83,194,64,271,-81,389,41),BLACK,119,2)
             for i,(x,y,a,b,r,h,u,v,m,k,w) in enumerate((
                     (31,73,249,192,58,-13,375,143,362,256,79),
@@ -56,13 +69,35 @@ def _fan(c,n,turn):
                 phase = n*.21+i*3.7+side
                 flutter = 12*sin(phase)
                 lift = drag*(103-19*i)+fold*(71-8*i)
-                if i in (1,4) and side<0:
-                    u,v,m,k = (414,148,382,63) if i==1 else (458,-112,364,32)
-                if i==2 and side<0:
-                    u,v,m,k = 409,59,355,173
+                if side<0:
+                    if i==1:
+                        u,v,m,k = 345,95,417,128
+                    if i==2:
+                        u,v,m,k = 357,77,384,24
+                    if i==4:
+                        u,v,m,k = 413,-92,369,44
+                    if i<6:
+                        m += (129+62*sin(i))*drag*drag
+                        u += 96*drag*drag
+                        v += 62*drag*sin(i*1.59)
+                        k += 111*drag*sin(i*1.36)
+                    else:
+                        m -= drag*(61 if i==6 else 96)
+                        u -= 34*drag
+                        k += (52 if i==6 else 13)*drag
+                        v += 52*drag
+                if side>0 and i==1:
+                    u,v,m,k = 364,234,406,99
+                if side>0 and i==2:
+                    u,v,m,k = 319,1,356,182
                 _wave(c,(x,y),(a,b+flutter+lift*.58,r,h-24*drag),
                       (u,v+lift+18*sin(phase+1),m+flutter,k+lift+22*side*sin(phase)),
-                      w,0x64606A if i%3 else 0x49464F,phase)
+                      w,0x938E95 if i%3 else 0x5C5860,phase)
+            # Curl a few locks away from the common wind direction.
+            hair(c,(99,-113,178,-47,308,-64,301,-171),K,46,2)
+            hair(c,(131,-116,207,-52,289,-97,285,-139),0x726B72,19,2,182)
+            hair(c,(125,-46,281,3,407,-110,437,21),K,21,2)
+            hair(c,(128,32,243,123,268,249,362,116),K,24,2)
             for j in range(3):
                 y=-93+j*37
                 hair(c,(34,y,150,y-191,249,y+128,333,y-62+flutter),BLACK,24-j*5,2)
@@ -71,14 +106,17 @@ def _fan(c,n,turn):
             hair(c,(58,-174,106,-216,106,-188,177,-187),0x716C78,9,2,129)
             hair(c,(90,-78,214,74,410,-206,412,31),K,11,2)
             hair(c,(67,17,188,215,360,4,389,216),BLACK,21,2)
+            if side<0:
+                hair(c,(61,-146,181,-227,209,24,278,-163),K,38,2)
+                hair(c,(39,-135,157,-201,209,-39,286,-157),0x7B757D,12,2,95)
 
 
 def _shoulders(c,turn):
     plate = wash(0,107,19,268,W,0xCFD2D6,0xA5A7A9)
     skin = wash(52,73,41,238,0xF0DDDC,W,0xF5E6E2)
     with place(c,-28*turn,-12,1,turn*11):
-        shape(c,f"-39 178 Q-38 141 {-41+72*turn} 43 L{42+83*turn} 47 "
-              "Q36 148 57 169 L172 195 L138 371 L-152 386 L-159 169 Q-65 178 -39 178Z",plate,2)
+        shape(c,f"-46 159 Q-43 141 {-41+72*turn} 43 L{42+83*turn} 47 "
+              "Q36 148 46 159 L172 195 L138 371 L-152 386 L-159 169 Q-65 178 -46 159Z",plate,2)
         for side in (1,-1):
             with place(c,flip=side<0):
                 c.scale(1-turn*(.62 if side>0 else .17),1)
@@ -105,15 +143,24 @@ def prayer_turn(c,n):
     with place(c,x,y):
         _fan(c,n,yaw)
         _shoulders(c,yaw)
-        with place(c,0,0,1,20*yaw):
-            face(c,n/30,yaw=yaw,blink=1,wind=.38,pitch=.75)
+        with place(c,0,0,1,16*yaw):
+            c.scale(1+.07*sin(yaw*pi),1-.022*yaw)
+            face(c,n/30,yaw=yaw,blink=1,wind=.38,pitch=.75,brow=.49*sin(yaw*pi))
+            for i in range(8):
+                v=sin(i*2.5)
+                hair(c,(57*yaw-7,-151+i,-3,-220+41*v,-133,-113+29*v,-149,-74+9*i),
+                     0x88848C if i%2 else K,6+i*2,2,84)
+            if yaw:
+                hair(c,(57*yaw,-146,121,-163,181,-46,141,15),K,11,2)
+                hair(c,(57*yaw,-144,96,-153,172,-33,125,27),0x7A7781,9,2,134)
+                hair(c,(-48+45*yaw,-112,-14,-172,82,-107,51,-182),K,8,2)
         if yaw>.5:
             # The near tresses now sweep in front of the lifted shoulder.
             for i in range(3):
                 with place(c,flip=True):
-                    _wave(c,(71,32+i*17),(209,125+i*43,72,20),
-                          (356,99+i*34,419,258+i*32),44,0x837980,n*.19+i)
-        with place(c,85*yaw**1.6,260+47*yaw,1,16*yaw):
+                    _wave(c,(69,14+i*8),(210,100+i*26,47,-9),
+                          (324,37+i*66,382,183+i*79),54,0x837980,n*.19+i)
+        with place(c,78*yaw**1.8,260+49*yaw,1,12*yaw):
             for side in (-1,1):
                 with place(c,flip=side<0):
                     c.scale(1+.5*side*yaw,1)

@@ -6,7 +6,8 @@ from random import Random
 from xcm.engine import canvas
 from xcm.engine.brush import (INK, MILK, bloom, box, dot, draw as pen, glow, key,
                               line, place, twig, wash, ease)
-from xcm.v2.characters.figure import waking, courtyard, procession, whisper
+from xcm.v2.characters.figure import (waking, courtyard, procession, whisper,
+                                      sweet_contact, offered_basket)
 
 PINK, RED = 0xE5677A, 0xC82D2B
 SKIN, STONE, CHAR = 0xFEEFE9, 0xAEA7A8, 0x423E44
@@ -76,15 +77,17 @@ def _room(c,r):
 def _courtyard(c,r):
     box(c,0,0,1440,640,0xFCF8F9)
     _wall(c,r)
-    for x in (207,771):
+    for x in (207,853):
         box(c,x,112,166,367,0x898080,46 if x>700 else 218)
         for j in range(10):
             line(c,x,132+j*16,x+167,126+j*16,6,MILK,96)
         for dx in (4,57,122,166):
-            line(c,x+dx,129,x+dx,460,12,0x695F60,79)
-    for j in range(310):
-        x=r.uniform(-70,1021)
-        twig(c,[(x,0),(x+13,88),(x+24,123+r.uniform(0,94))],r.uniform(3,18),0x706769,j,50,2)
+            line(c,x+dx,129,x+dx,460,12,0x695F60,71 if x<700 else 28)
+        if x>700:
+            box(c,x,283,177,246,MILK,181)
+    for j in range(227):
+        x=r.uniform(-70,682)
+        twig(c,[(x,0),(x+13,88),(x+24,123+r.uniform(0,94))],r.uniform(3,18),0x706769,j,43,2)
     for j in range(14):
         for side in (1,-1):
             twig(c,[(517,177+j*14),(517+side*20,203+j*14)],11,RED,j,97,2)
@@ -173,7 +176,7 @@ def _sweets(c,x,y,s,angle):
 def _child(c,x,y,s,n,pose,bun=False):
     run=pose=='run'
     with place(c,x,y,s,(-13 if run else -4)+5*sin(n*.27),run):
-        back=pose=="give"
+        back=pose in ('give','empty')
         for side in (-1,1):
             with place(c,12*side,144,1,side*sin(n*.5)*39 if run else side*14):
                 pen(c,"-32 0/22 0/30 66/-24 71/-32 0",CHAR,3)
@@ -334,6 +337,8 @@ def _neighbour(c,x,y,s,kind,feeling='joy',gesture='idle',tilt=0,flip=False,turn=
                 dot(c,4,142,33*j+46,69,0x96252C,129,2)
             box(c,-25,62,56,12,CHAR)
         for side in (-1,1):
+            if gesture=='offer' and side<0:
+                continue
             with place(c,side*89,82,1,0,side<0):
                 if side==1 and gesture in ('wave','whisper','think'):
                     hand={'wave':(28,-114),'whisper':(-9,-25),'think':(-63,1)}[gesture]
@@ -364,22 +369,33 @@ def _gifts(c,n):
             u=ease((n-1664)/54)
             with place(c,640,281,2.42-u*1.67):
                 for j in range(-6,7):
-                    twig(c,[(153*j,-427),(154*j,-11),(153*j,430)],24,CHAR,j,201,4)
+                    twig(c,[(153*j,-427),(154*j,-11),(153*j,430)],28,CHAR,j,207*ease((n-1664)/18),4)
                 for j in (-1,1):
-                    twig(c,[(-940,j*192),(-135,j*195),(1083,j*184)],37,CHAR,j,218)
+                    twig(c,[(-940,j*192),(-135,j*195),(1083,j*184)],37,CHAR,j,218*ease((n-1673)/12))
         if n>=1710:
             box(c,0,0,1280,540,MILK,231*ease((n-1710)/9))
         return
     s=key(n,(1719,1.04),(1822,.93),(1886,.98),(2009,.905))
     if n<1822:
-        _scene(c,1,-56+39*cos(t*1.1),-8,s)
+        _scene(c,1,-8*ease((n-1719)/101),-8,s)
         courtyard(c,n)
         if n<1749:
             _child(c,1160-49*(n-1719),448+12*sin(n*.42),.86,n,"run",True)
         if n>=1731:
             xx=key(n,(1731,1223),(1750,321),(1760,340),(1773,468),(1785,472),(1804,196),(1818,-186))
             pose='run' if n>1788 else 'empty' if n>=1785 else 'give' if n>1768 else 'carry'
-            _child(c,xx,352+32*ease((n-1763)/9)+6*sin(n*.52),.939,n,pose)
+            yy=352+32*ease((n-1763)/9)+6*sin(n*.52)
+            if pose in ('give','empty'):
+                # Invert the child's forearm rotation to meet the receiving hand.
+                shoulder = radians(-4+5*sin(n*.27))
+                elbow = radians(-43)
+                a=42+84*cos(elbow)+14*sin(elbow)
+                b=72+84*sin(elbow)-14*cos(elbow)
+                hx,hy=sweet_contact(1785)
+                contact=key(n,(1779,0),(1785,1),(1788,0))
+                xx += (hx-.939*(a*cos(shoulder)-b*sin(shoulder))-xx)*contact
+                yy += (hy-.939*(a*sin(shoulder)+b*cos(shoulder))-yy)*contact
+            _child(c,xx,yy,.939,n,pose)
         if n<1726:
             box(c,0,0,1280,540,MILK,196*ease((1726-n)/7))
         for i in range(22):
@@ -392,8 +408,13 @@ def _gifts(c,n):
         procession(c,n)
         if n<1889:
             f=key(n,(1822,2.42),(1848,1.01),(1854,1.14),(1878,1.76))
-            xx=key(n,(1822,1339),(1844,839),(1853,822),(1868,1143),(1889,1354))
-            _neighbour(c,xx,185+118*sin((n-1822)*.092),f,1,'joy','give' if n<1853 else 'wave',-6,True)
+            xx=key(n,(1822,1339),(1844,872),(1852,872),(1853,1032),(1868,1143),(1889,1354))
+            yy=key(n,(1822,69),(1844,245),(1852,242),(1853,108),(1861,98),(1889,43))
+            if n<1853:
+                _neighbour(c,xx,yy,f,1,'joy','offer',-6,True)
+                offered_basket(c,n,xx,yy,f)
+            else:
+                _neighbour(c,xx,yy,f,1,'joy','wave',-6,True)
         else:
             if n<1953:
                 u=key(n,(1889,0),(1906,1),(1912,1),(1948,0))

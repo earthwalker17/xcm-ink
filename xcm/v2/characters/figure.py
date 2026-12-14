@@ -1,7 +1,7 @@
 """Nian from the sickbed to the valley. Distances are in the standing drawing."""
 
 from dataclasses import dataclass
-from math import atan2, cos, degrees, hypot, radians, sin
+from math import atan2, cos, degrees, hypot, pi, radians, sin
 
 from xcm.engine.brush import place, key, ease
 from .nian import _locks
@@ -170,7 +170,7 @@ def _hamper(c,n):
             hair(c,(1,0,-2,11,3,21,0,27),K,1.3,1)
             for i in range(3):
                 mark(c,f"-6 {4+i*6} L5 {3+i*6}",INK,1,130)
-    if 1908<=n<2090:
+    if n>=1908:
         shape(c,"-55 -13 Q-31 -40 26 -31 L61 -16 Q40 -3 0 -7Z",0xC5BCB8,1.5)
         hair(c,(-42,-18,-26,-8,5,-28,51,-21),INK,1.6,2)
     for j,arrival in enumerate((1937,1967,1979,1986)):
@@ -280,7 +280,7 @@ def waking(c,n):
                mouth=key(n,(1617,0),(1626,1),(1638,.7),(1645,0),(1676,.39)))
 
 
-def courtyard(c,n):
+def sweet_pose(n):
     recoil = key(n,(1765,0),(1773,1),(1783,1),(1791,0))
     take = key(n,(1782,0),(1785,.44),(1789,1))
     interest = key(n,(1734,0),(1747,1),(1765,1),(1772,.07),(1787,0))
@@ -290,17 +290,29 @@ def courtyard(c,n):
     hx,hy = 15*interest-7*recoil,174-4*recoil
     left = (-71+sx+11*take,170+14*take)
     right = (74+31*recoil,170-33*recoil)
+    arc = sin(take*pi)
     pose = Stance((sx,sy),(hx,hy),-4*interest-5*recoil,(left,right),
-                  ((-102+sx+92*take-41*sin(take*3.14159),273-140*take-36*sin(take*3.14159)),(99-57*recoil,273-68*recoil)),
+                  ((-102+sx+92*take-41*arc,273-140*take-20*arc),(99-57*recoil,273-68*recoil)),
                   18*sin(n*.12)-41*recoil)
-    with place(c,645-4*interest+27*recoil,193+breath+9*recoil,s):
+    return 645-4*interest+27*recoil,193+breath+9*recoil,s,pose,interest,recoil,take
+
+
+def sweet_contact(n):
+    x,y,s,pose,*_ = sweet_pose(n)
+    u,v = pose.wrists[0]
+    return x+s*u,y+s*v
+
+
+def courtyard(c,n):
+    x,y,s,pose,interest,recoil,take = sweet_pose(n)
+    with place(c,x,y,s):
         _actor(c,n,pose,tilt=-4*interest+3*recoil+take,yaw=-.2*interest-.13*recoil,
                gaze=-.9*interest-.54*recoil-.22*take,look=.63+.26*take,
                blink=key(n,(1764,0),(1766,1),(1769,0),(1785,0),(1786,1),(1789,0)),
                candy=n>=1785,smile=ease((n-1787)/10),mouth=1-take)
 
 
-def procession(c,n):
+def basket_pose(n):
     lean = key(n,(1822,0),(1839,0),(1844,-1),(1853,-1),(1858,-.53),(1889,0),
                (1904,.15),(1910,1),(1916,1),(1926,.12),(1938,-.46),(1948,-1),
                (1964,-.48),(1986,.23),(2009,-.2))
@@ -320,16 +332,46 @@ def procession(c,n):
         load = xoff,height+3*sin(n*.34),11*lean+3*cos(n*.24)
         wrists = tuple(_support(load,i) for i in (-1,1))
     else:
-        wrists = ((-95+54*lift,275-139*lift),(95-16*lift,275-105*lift))
+        catch = ease((n-1849)/4)
+        wrists = ((-95+54*lift+48*catch,275-139*lift+24*catch),
+                  (95+17*lift,275-105*lift-33*catch))
     up = 1 if load else lift
     pose = Stance((sx,sy),(hx,hy),6*lean,
                   ((sx-72,171-26*up),(sx+78+17*up,170-26*up)),
                   wrists,48*lean+11*sin(n*.13))
-    with place(c,x,y+bow*39+2*sin(n*.18),size):
+    return x,y+bow*39+2*sin(n*.18),size,pose,lean,bow,lift,load
+
+
+def procession(c,n):
+    x,y,size,pose,lean,bow,lift,load = basket_pose(n)
+    with place(c,x,y,size):
         _actor(c,n,pose,tilt=lean*14+bow*5,yaw=-.27*lean,gaze=-lean,
                look=.24+.65*bow,blink=key(n,(1852,0),(1854,1),(1857,0),(1903,0),
                (1905,1),(1908,0),(1936,0),(1938,1),(1942,0)),
                smile=.18+.52*bow,mouth=.9*abs(lean),load=load,stop=lift>.38)
+
+
+def offered_basket(c,n,x,y,s):
+    """Hand off one rim. Both sets of fingers reach the same drawing at frame 1853."""
+    a,b,z,_,_,_,_,load = basket_pose(1853)
+    u,v,angle = load
+    t = ease((n-1836)/17)
+    radius = s+(z-s)*t
+    cx = (x-138*s)*(1-t)+(a+u*z)*t
+    cy = (y+74*s)*(1-t)+(b+v*z)*t
+    with place(c,cx,cy,radius,-18+(angle+18)*t):
+        _hamper(c,n)
+        with place(c,-63,32,.92,-27):
+            _grip(c)
+    # The foreground bearer releases with the near hand still under the lip.
+    x0,y0 = x+91*s,y+64*s
+    dx,dy = cx+53*radius-x0,cy+33*radius-y0
+    with place(c,x0,y0,s):
+        u,v = dx/s,dy/s
+        shape(c,f"-43 -17 Q38 -32 43 31 Q4 {v+115} {u+15} {v+22} "
+              f"L{u+14} {v-27} Q-79 {v+16} -43 -17",wash(0,0,0,83,W,0xD8D2D2),3)
+        with place(c,u+20,v,1.46,11,True):
+            _grip(c)
 
 
 def ascending(c,n,x,y,scale):

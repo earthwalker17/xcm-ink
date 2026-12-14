@@ -228,9 +228,15 @@ def beast(c,x,y,s=1,*,t=0,tilt=0,side=0,openjaw=0,full=True,stride=0,rear=0):
     c.scale(s,s)
     if abs(side) >= .86:
         with place(c,flip=side<0):
-            if full:
-                prowl.flank(c,t,stride,rear)
-            prowl.profile(c,t,openjaw)
+            if rear>.58:
+                if full:
+                    prowl.rear_up(c,t,rear)
+                with place(c,0,0,1,7,flip=True):
+                    prowl.profile(c,t,openjaw)
+            else:
+                if full:
+                    prowl.flank(c,t,stride,rear)
+                prowl.profile(c,t,openjaw)
     else:
         if full:
             _beast_body(c,t,side)
