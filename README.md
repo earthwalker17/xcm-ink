@@ -20,12 +20,13 @@ as Python instructions, the animation, 36 bilingual cues, the lettering
 and a complete instrumental score. The build requires no reference movie,
 production cache, installed typefaces, music samples or web service.
 
-The current cut is a reproducible work in progress. The
-[first refinement pass](docs/v2/pass-a.md) follows Nian from a reflected
-village to a closed fist and redraws four lines of Chinese calligraphy.
-The [remaining passes](docs/plans/v2-refinement.md) cover the supporting
-cast, other lettering, animal motion and final review. The maintainer has
-not yet approved the V2 movie for publication.
+The current cut is a reproducible work in progress. Follow Nian from
+[the pupil to the closed fist](docs/v2/pass-a.md), through
+[her other appearances](docs/v2/pass-a-plus.md) and into
+[the village](docs/v2/pass-b.md). The same running hand now covers every
+Chinese caption. The [remaining passes](docs/plans/v2-refinement.md)
+cover scenery, effects, continuity and the final review. The maintainer
+has not yet approved the V2 movie for publication.
 
 Install [uv](https://docs.astral.sh/uv/) and put FFmpeg and ffprobe on PATH.
 Use an FFmpeg build with FFV1, libx264 and AAC. The locked environment uses

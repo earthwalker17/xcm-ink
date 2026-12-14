@@ -2,47 +2,84 @@
 
 ## Start here next time
 
-**Next session — B, supporting cast and crowds first, then the full pen.**
-The maintainer accepts the source-free reconstruction. The current film is
-a private working cut. Movie publication still requires approval. Preserve
-`film-v1.0` and `film-v2.0`. The latter points to `e1211c0` and stays the
-comparison baseline. A, A+ and the Nian retake changed the program and local
-previews only.
+**Next session — C, integrate the film and prepare the full-size candidate.**
+The maintainer accepts the source-free reconstruction. Movie publication
+still requires approval. Preserve `film-v1.0` and `film-v2.0`. The latter
+points to `e1211c0` and stays the comparison baseline. A, A+, the Nian
+retake and B changed the program and local previews only.
 
-Read the [refinement brief](docs/plans/v2-refinement.md) and follow B directly.
-Review [A+ across the film](docs/v2/pass-a-plus.md) and the
-[A lettering pilot](docs/v2/pass-a.md). Start with the retake below.
-The frozen comparison is in `.local/v2/film-v2.0/report/index.html`.
-Use source frames throughout and subtract 100 for the output clock.
-The maintainer allows parallel work on different actors and lettering.
-Keep one owner per file and serialize heavy jobs. Work in English and report to the maintainer in Chinese.
+Read the [refinement brief](docs/plans/v2-refinement.md) and the
+[B review](docs/v2/pass-b.md). The frozen report is in
+`.local/v2/film-v2.0/report/index.html`. Use source frames throughout.
+Subtract 100 for the output clock. The maintainer wants substantial work
+across all appearances, with independent tasks in parallel and visual
+acceptance by the lead. Keep one owner per file and serialize heavy jobs.
+Work in English and report to the maintainer in Chinese.
 
-The maintainer wants each session to use its available workload for the
-whole subject. Begin with the hardest short proof, then carry the design
-through every appearance. Review the full cut and the weak transitions
-before closing a pass. Target 0.60–0.80 SSIM where possible. Keep the
-same crop, timing and windows. Report both increases and regressions.
+1. Compare the opening around 185, the skeletons, Sha at 923, the impact
+   at 2226 and the fireworks around 2966. Start with a short proof of the
+   hardest action. Inspect the whole cut after revising its surroundings.
+   The moving ink, villages, dry edges and atmosphere need particular care.
+2. Recheck the beast, landing, turn, flight and energy transition in their
+   surrounding shots. Inspect the chase at 2446 and recoil at 2552–2570.
+   Keep both family contacts, the seven reactions and the two U07 handoffs.
+   Compare the close overlap at 607–625, the kneel, the courtyard entry at
+   1719 and the bow at 1930. Keep 2696 on the paper workers. Review every
+   transition and recheck the [A+ work](docs/v2/pass-a-plus.md) in context.
+3. Retain the crop, clock and windows below. Report losses alongside gains.
+   Aim at 0.60–0.80 SSIM where achievable. Preserve better staging when
+   the whole-frame score disagrees. Check the 36 bilingual cues in situ.
+4. Check storage before building. About 12.5 GiB remained during B. The
+   [build guide](docs/v2/reproduction.md) recommends 20 GiB. Preserve
+   the frozen master and reels. Arrange a separate build location with
+   enough space or archive the approved materials before any replacement.
+   Prepare the full candidate and leave final listening, independent
+   rebuild and remaining corrections for D if necessary.
 
-1. Start with U03. Compare the two fighters and the kneel at 582, 622,
-   656 and 720. At 620–625 the heads, body angles, overlaps and rear row
-   need restaging. See `.local/v2/plus/unresolved.jpg`.
-2. Take the farmer's reach at 1555 through U06. Refine the child and
-   sweet at 1736–1803 and donor and basket at 1845–1904 in U07. Preserve
-   the existing shared contacts at 1785 and 1853, the bow and bandaged
-   torso. Recheck the helper and elder at 2024 in U08, the retreat at
-   2555 in U09, the listeners around both disguises in U10 and the other
-   village groups. Vary gaze, feet, weight, silhouette and timing.
-3. The maintainer accepted the four A lines as the model for the whole
-   film. Add the 148 remaining distinct characters to `script.py`,
-   including their optical settings. A line changes
-   hand automatically once it has full coverage. Proof all 36 lines, the
-   long cue 24, fades, English clearance and the title. Compare the ten
-   identical V1 lines again with `uv run xcm v2 progress --lettering`.
-4. Keep before and after motion proofs, update the twelve-unit comparison
-   and review the full preview with sound. Commit the work and update
-   this handoff for C. No new brief is needed.
+### Pass B · current local preview
 
-### Nian retake · current local preview
+- Open `.local/v2/b/Nian-B.mp4`. The review is 111.4 s at 1280 × 540,
+  30 fps with the existing synthesized stereo score. In the same folder,
+  `Cast-Review.mp4` stacks reference, Nian retake and B with music over
+  five ranges. `Cast-Detail.mp4` has the same order left to right across
+  13 actions at quarter speed without audio. `Cast.jpg`, `full/`,
+  `*-strip.jpg`, `match-*.jpg`, `dialogue.jpg`, `Lettering.png` and
+  `cards.jpg` cover representative poses, 32 delivery-size stills, cuts
+  and typography. Keep all of this material local.
+- `4339cd7` restages the two clans. `facb934` completes 174 caption
+  characters and adds 19 inscriptions-only glyphs. `c3cca5c` revises
+  the pond and adds the character files to its reel signature.
+  `5ffd034` covers the donors, two disguises, listeners and celebration.
+  `373e63b` covers the reflected village, helpers, flight and recoil.
+- Compare `uv run xcm v2 progress --report .local/v2/b/assembled --lettering`
+  with the retake report below. Story, Nian, ensemble and acting SSIM
+  reached 0.49939, 0.48858, 0.47725 and 0.48242. Acting edge distance
+  reached 5.9216 px. The six mark samples all passed. Mean aspect and
+  ink errors were 1.87% and 4.85% on ten identical V1 lines.
+  See [B](docs/v2/pass-b.md) for losses, the 12-unit table and limits.
+- Frozen sync, doctor, 89 tests, the public preview CLI, resume, progress
+  and lettering passed. Timed decode checked 3342 and 1087 timestamps.
+  The 1296 slow frames decoded in sequence. Three 5 s audio windows per
+  scored movie had zero sample lag against the score. All 102 end-title
+  video packets match the retake and the six frozen delivery hashes match.
+  Audio excerpts were spot-checked. Final listening is still due.
+- The local `first/` and `second/` preserve the two earlier B passes.
+  After checking all 13 signatures on the second pass, the last art edit
+  only affected U09 and U10. Their replacement reels live in
+  `smoke/.local/v2/reels/`, alongside a byte-identical D check. The
+  other 11 reels came from `second/` with their recorded signatures.
+  All 2910 packets outside those two units matched the second pass.
+  The broad character dependency invalidates old signatures in a fresh
+  build. Never relabel the earlier reels as a current production build.
+- For local recovery at this revision set `$env:PYTHONPATH='.local/v2/plus;.'`
+  in PowerShell. From the root, `uv run python .local/v2/b/checks.py U09 U10 D`
+  exercises the CLI in the isolated smoke folder. The local
+  `uv run python .local/v2/b/finish.py` reconstructs this review using the
+  archived inputs and overwrites the B review files. The log is `final.log`.
+  Use a new directory for C. A fresh checkout only needs the documented
+  public build to draw the film. The comparison tools need private material.
+
+### Nian retake · previous local preview
 
 - Start with `.local/v2/retake/Nian-Retake.mp4`. The 111.4 s cut keeps
   the 1280 × 540 preview format, stereo score, subtitles and title.
@@ -55,7 +92,7 @@ same crop, timing and windows. Report both increases and regressions.
   It separates blinking from the hair and changes the two reaches.
   Keep the wrist targets at 1785 and 1853 when redrawing the child and
   bearer. The bearer still faces the camera during the offer and switches
-  to a wave at 1853. Check his blocking against the reference in B.
+  to a wave at 1853. B changed the offer to a rear view.
   `d6ed50b` steadies the U12 portrait at 3220 and brings the shoulder
   forward for the dive. See the [retake measurements](docs/v2/pass-a-plus.md#nian-retake).
 - For recovery in PowerShell set `$env:PYTHONPATH='.local/v2/plus'`.
@@ -64,12 +101,12 @@ same crop, timing and windows. Report both increases and regressions.
   combines these units with eleven unchanged A+ reels. Run `projection.py
   review sound hashes movie compare`, `full.py`, `detail.py`, `step.py`
   and `audit.py` as separate scripts from the repository root. Use a new
-  folder and update paths before beginning B. Keep both local baselines.
+  folder and update paths before any new work. Keep both local baselines.
 - Verified resume for both units, 79 tests, all 3342 full preview and 467
   comparison timestamps at playback speed, 716 slow review frames, three
   audio windows per scored file with zero sample lag, 2656 identical video
   packets outside U07 and U12, and all six frozen delivery hashes. The
-  current story report is `.local/v2/retake/assembled/frames.csv`.
+  retake report is `.local/v2/retake/assembled/frames.csv`.
 
 ### Completed A+ · previous local preview
 
@@ -146,15 +183,14 @@ same crop, timing and windows. Report both increases and regressions.
 
 ### Remaining production budget
 
-Plan for **two more art sessions and one final review at most**. Combine C and D
+Plan for **one more art session and one final review at most**. Combine C and D
 if the work is ready. The shares estimate creative effort, excluding unattended
 render time. One cold production build took 65 minutes. Allow roughly two
 such builds for final delivery and independent verification.
 
 | Session | Effort | Main work and exit evidence |
 | --- | ---: | --- |
-| B · next | 30% | U03, U06–U10 and village extras. Fix supporting actors, contacts and crowd acting. Finish and proof all 174 Chinese characters across 36 cues. |
-| C | 25% | Finish the opening, skeletons, Sha, environments and effects including the firework at 2966. Recheck animal motion, turns, landings and flight in context. Integrate all twelve story units and produce a complete candidate. |
+| C · next | 25% | Finish the opening, skeletons, Sha, environments and effects including the firework at 2966. Recheck animal motion, turns, landings and flight in context. Integrate all twelve story units and produce a complete candidate. |
 | D · last | 15% | One bounded correction pass on the largest remaining defects, final encode, matched comparisons, listening, tests and independent rebuild. Give the maintainer the best cut and any misses for review. |
 
 ### Acceptance targets
@@ -187,9 +223,9 @@ and stop for the maintainer's decision. Do not add an automatic fifth session.
   polish is secondary unless it affects a silhouette or a contact.
 - V2 strokes are thin, angular and unevenly slanted. Dense radicals lose
   their structure. V1 has private fitted brush shapes for all 13 cues.
-  Its 81 distinct Han characters overlap V2. The remaining 93 need new
-  designs. The adjacent English translation, synthesized score, edit,
-  aspect ratio and bilingual end credit should survive the next passes.
+  Its 81 distinct Han characters overlap V2. B now covers those and
+  the other 93. Preserve the English translation, score, timing, aspect
+  ratio and bilingual end credit through integration.
 
 ## Widescreen baseline and recovery · film-v2.0
 

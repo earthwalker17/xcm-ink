@@ -8,6 +8,13 @@ publishing the movie. Spend the next three passes there. Reserve a fourth
 session for integration and a final review if needed. Keep the approved V1
 production, current cut and their tags intact.
 
+## Progress · 2026-12-14
+
+[Pass B](../v2/pass-b.md) covers the supporting performances, village
+groups, inscriptions and all 36 bilingual cues. Compare its preview to
+the Nian retake. Continue with C under the updated scope below. Keep
+the original checklists for the final continuity review.
+
 ## Scope update · 2026-12-14
 
 The maintainer extended A to cover Nian throughout the film. [A+](../v2/pass-a-plus.md)

@@ -95,6 +95,28 @@ roll. The shoulder comes forward first, then the head follows into the
 cut at 3230. The [A+ review](pass-a-plus.md) records the
 measurements, motion checks and remaining discrepancies.
 
+## Sharing a shot
+
+Two common problems are drawing a prop twice and detaching a character
+when the camera moves. For the first, follow the red skewer through
+1784–1786 in [the courtyard](../../xcm/v2/characters/sweets.py). Before
+the exchange the child draws the sweet. From 1785 the
+[standing figure](../../xcm/v2/characters/figure.py) owns it. The child
+can keep a hand beside the grip for a moment. The
+[contact tests](../../tests/v2/test_donors.py) record the canvas transform
+where the sweet is drawn. There must be one drawing on each exposure.
+
+For the second, change the sample above to 2024, 2065 and 2066. In
+`_whorl`, the houses, [villagers](../../xcm/v2/characters/hamlet.py)
+and [helper and elder](../../xcm/v2/characters/care.py) travel left by
+2.9 field units per frame. Once focus begins to shift, the same group
+is drawn to a separate surface and softened. The light and iris stay
+on the original surface. At delivery the soft layer is twice as wide
+as the field, so both its transformation and the blur radius double.
+
+[Pass B](pass-b.md) follows the other groups from the opening confrontation
+to the inscriptions on the red scrolls.
+
 ## Building up the picture
 
 - [Brush primitives](../../xcm/engine/brush.py) taper between knots. Random

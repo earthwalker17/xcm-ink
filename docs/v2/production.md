@@ -1,6 +1,6 @@
 # Producing the widescreen edition
 
-[Build guide](reproduction.md) · [Motion](animation.md) · [Sound and lettering](sound.md)
+[Build guide](reproduction.md) · [Motion](animation.md) · [Sound and lettering](sound.md) · [Supporting cast](pass-b.md)
 
 The director's field is 1280 × 540, the native size of the locally supplied
 reference. Each axis doubles at delivery. The original file has 3439 display

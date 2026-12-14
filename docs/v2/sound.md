@@ -28,10 +28,15 @@ both burn-in and subtitle files. The translations preserve the pauses
 between phrases and keep the names Nian and Sha consistent.
 
 The [Chinese pen](../../xcm/v2/lettering/brush.py) selects a hand for a
-whole line. The [running hand](../../xcm/v2/lettering/running.py) currently
-covers cues 1, 2, 3 and 10. Other lines use the original
-[gesture alphabet](../../xcm/v2/lettering/han.py) until every character on
-the line has a new design. The title and seal call the original pen directly.
+whole line. All 36 captions use the [running hand](../../xcm/v2/lettering/running.py).
+The 174 distinct characters include the 26 from [the pilot](pass-a.md).
+The [scrolls](../../xcm/v2/lettering/couplets.py) share those strokes and
+add 19 more characters for the inscriptions. The title and seal keep the
+original [display hand](../../xcm/v2/lettering/han.py). A new line containing
+a character absent from the running alphabet falls back to the display hand
+and requires that character in the display inventory. The
+[lettering tests](../../tests/v2/test_pen_lettering.py) flag a gap in
+either inventory and check ink bounds and the bilingual fades.
 
 To edit a running character, open [the stroke list](../../xcm/v2/lettering/script.py).
 Each stroke starts with a nib angle in degrees followed by triples of x,
