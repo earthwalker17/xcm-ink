@@ -12,7 +12,9 @@ production, current cut and their tags intact.
 
 [Pass B](../v2/pass-b.md) covers the supporting performances, village
 groups, inscriptions and all 36 bilingual cues. Compare its preview to
-the Nian retake. Continue with C under the updated scope below. Keep
+the Nian retake. [B+](../v2/pass-b-plus.md) follows up on the closing
+title and stamp, the first crowd, the pond and hand gestures through
+the dive. Use B+ for C under the updated scope below. Keep
 the original checklists for the final continuity review.
 
 ## Scope update · 2026-12-14

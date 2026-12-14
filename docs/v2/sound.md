@@ -31,9 +31,12 @@ The [Chinese pen](../../xcm/v2/lettering/brush.py) selects a hand for a
 whole line. All 36 captions use the [running hand](../../xcm/v2/lettering/running.py).
 The 174 distinct characters include the 26 from [the pilot](pass-a.md).
 The [scrolls](../../xcm/v2/lettering/couplets.py) share those strokes and
-add 19 more characters for the inscriptions. The title and seal keep the
-original [display hand](../../xcm/v2/lettering/han.py). A new line containing
-a character absent from the running alphabet falls back to the display hand
+add 19 more characters for the inscriptions. The
+[title and paw seal](../../xcm/v2/lettering/titling.py) have their own
+brush drawings. See [the two scales of writing](pass-b-plus.md#two-scales-of-writing)
+for the dry ends and the negative cuts. A new line containing a character
+absent from the running alphabet falls back to the
+[display hand](../../xcm/v2/lettering/han.py)
 and requires that character in the display inventory. The
 [lettering tests](../../tests/v2/test_pen_lettering.py) flag a gap in
 either inventory and check ink bounds and the bilingual fades.

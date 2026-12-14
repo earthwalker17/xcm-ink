@@ -6,10 +6,10 @@
 The maintainer accepts the source-free reconstruction. Movie publication
 still requires approval. Preserve `film-v1.0` and `film-v2.0`. The latter
 points to `e1211c0` and stays the comparison baseline. A, A+, the Nian
-retake and B changed the program and local previews only.
+retake, B and B+ changed the program and local previews only.
 
 Read the [refinement brief](docs/plans/v2-refinement.md) and the
-[B review](docs/v2/pass-b.md). The frozen report is in
+[B+ review](docs/v2/pass-b-plus.md). The frozen report is in
 `.local/v2/film-v2.0/report/index.html`. Use source frames throughout.
 Subtract 100 for the output clock. The maintainer wants substantial work
 across all appearances, with independent tasks in parallel and visual
@@ -29,14 +29,57 @@ Work in English and report to the maintainer in Chinese.
 3. Retain the crop, clock and windows below. Report losses alongside gains.
    Aim at 0.60–0.80 SSIM where achievable. Preserve better staging when
    the whole-frame score disagrees. Check the 36 bilingual cues in situ.
-4. Check storage before building. About 12.5 GiB remained during B. The
+4. Check storage before building. About 12.3 GiB remained after B+. The
    [build guide](docs/v2/reproduction.md) recommends 20 GiB. Preserve
    the frozen master and reels. Arrange a separate build location with
    enough space or archive the approved materials before any replacement.
    Prepare the full candidate and leave final listening, independent
    rebuild and remaining corrections for D if necessary.
 
-### Pass B · current local preview
+### Pass B+ · current local preview
+
+- Open `.local/v2/bp/Nian-B-Plus.mp4` for the 111.4 s edit with music.
+  `Changes.mp4` shows reference, B and B+ from top to bottom across
+  seven passages (1039 frames, 34.63 s). The last passage compares
+  the V1 lettering at 774–875 to the new card at 3340–3441.
+  `Hands.mp4` has the same order left to right, with 25 silent detail
+  excerpts at half, third, quarter or fifth speed (1408 frames, 46.93 s).
+  `full/` contains 32 delivery-size PNGs. See `live.jpg`, `full-size.jpg`,
+  `match-*.jpg`, `miss.jpg`, `clans/late-*.jpg` and `pen/comparison.png`.
+  Keep the review private. The maintainer requested the code push.
+- `4f4bb16` carries the leaves into the two armies and stages the four
+  close performers. `c9f3fc8` replaces the running cycle at the pond.
+  `8bec643` follows the gifts, whispers and scrolls. `87108bc` updates
+  Nian's fingers, sleeves and turn, the two foreground gusts and the
+  dive. `b6b0176` draws the title and paw stamp. See the
+  [B+ review](docs/v2/pass-b-plus.md) for the measured gains, losses
+  and remaining hand poses. Keep 2566–2580 and 2697–2701 on their
+  new exposures. Check the chase and ascent before making broad changes.
+- Frozen sync, doctor, 95 tests, CLI preview and resume on U13 and
+  D, progress and lettering passed. All 3240 separately painted
+  caption layers matched B at preview size. Every AAC packet and
+  timestamp matched B. Pacing checks covered 3342 and 1039 frames.
+  All 1408 detail timestamps were checked. Three 5 s windows in each
+  scored movie matched the score at zero sample lag. Spot listening
+  covered the approach and the ending. Six frozen delivery hashes
+  matched. The six forehead samples stayed within 1% on both axes.
+- Run `uv run xcm v2 progress --report .local/v2/bp/assembled --lettering`.
+  The Story, Nian, Ensemble and Acting windows reached 0.50249,
+  0.48898, 0.48740 and 0.48812 SSIM. Compare with B below.
+- For local recovery, `.local/v2/bp/Nian-B-Plus.txt` lists the reels.
+  Nine changed units were rendered and verified. U01, U04, U05 and
+  U11 came from `.local/v2/b/second/` with their original signatures.
+  All 1050 packets in those units matched B. Removing a trailing blank
+  line in the title file changed the broad source signature after
+  assembly. The isolated U13 rebuild matched byte for byte. The original
+  manifests are preserved. From the root set
+  `$env:PYTHONPATH='.local/v2/plus;.'` and run
+  `uv run python .local/v2/bp/pipeline.py` to refresh the nine units,
+  assemble and check this review. This overwrites B+ review files.
+  `gestures.py` in that folder rebuilds the detail reel. Start C
+  in a fresh directory. Rebuild all units for delivery.
+
+### Pass B · previous local preview
 
 - Open `.local/v2/b/Nian-B.mp4`. The review is 111.4 s at 1280 × 540,
   30 fps with the existing synthesized stereo score. In the same folder,

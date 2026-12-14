@@ -2,6 +2,9 @@
 
 [Shot list](production.md) · [Nian retake](pass-a-plus.md#nian-retake) · [Refinement brief](../plans/v2-refinement.md) · [Review method](reproduction.md)
 
+This review records the first B preview. See [B+](pass-b-plus.md) for
+the subsequent changes to the performances and closing title.
+
 A crowd can tell the next part of the story. At 1845 the man with the
 basket has his back to us. His sleeve comes in front of Nian's open palm.
 Eight frames later he is already waving and her hands are underneath the

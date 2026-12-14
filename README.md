@@ -24,7 +24,9 @@ The current cut is a reproducible work in progress. Follow Nian from
 [the pupil to the closed fist](docs/v2/pass-a.md), through
 [her other appearances](docs/v2/pass-a-plus.md) and into
 [the village](docs/v2/pass-b.md). The same running hand now covers every
-Chinese caption. The [remaining passes](docs/plans/v2-refinement.md)
+Chinese caption. See [the B+ review](docs/v2/pass-b-plus.md) for the
+pond poses, hand animation and the new closing calligraphy.
+The [remaining passes](docs/plans/v2-refinement.md)
 cover scenery, effects, continuity and the final review. The maintainer
 has not yet approved the V2 movie for publication.
 

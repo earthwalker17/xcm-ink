@@ -115,7 +115,15 @@ on the original surface. At delivery the soft layer is twice as wide
 as the field, so both its transformation and the blur radius double.
 
 [Pass B](pass-b.md) follows the other groups from the opening confrontation
-to the inscriptions on the red scrolls.
+to the inscriptions on the red scrolls. The [B+ review](pass-b-plus.md)
+follows a second pass on the hands and the closing calligraphy.
+
+To check a hold, watch the limbs relative to the body. The camera in
+[the pond shot](../../xcm/v2/shots/lotus.py) keeps moving while
+[the child and farmer](../../xcm/v2/characters/pond.py) hold their
+first pose. Only 1500 and 1501 use intermediate drawings. At 1502 the
+figures settle into the second pose. On the next close-up, watch how
+the spread fingers overlap the hat while the cuff stays behind the palm.
 
 ## Building up the picture
 
