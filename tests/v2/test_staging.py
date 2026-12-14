@@ -5,10 +5,52 @@ from math import cos, hypot, radians, sin
 import numpy as np
 import pytest
 
+from xcm.engine import canvas as sk
 from xcm.timeline import init_cpu
-from xcm.v2.characters import figure
+from xcm.v2.characters import figure, village_head
+from xcm.v2.characters.village_head import View
 from xcm.v2.render import Stage
 from xcm.v2.shots import power, village
+
+
+def test_profile_foreshortens_the_far_eye_and_preserves_depth():
+    left = View(-45, 8)
+    right = View(45, 8)
+    x, y, width = left.socket(1)
+    assert right.socket(-1) == pytest.approx((-x, y, width))
+    assert 0 < left.socket(-1)[2] < width / 2
+    assert View(-70, 8).socket(-1)[2] == 0
+    assert View(-70, 8).socket(1)[2] > .75
+    chin = left.project(0, 115, 65)
+    nose = left.project(0, 41, 115)
+    assert nose[0] < chin[0] - 30
+
+
+def test_waking_turn_crosses_profile_and_returns_without_a_swap():
+    yaw = [figure._wake_turn(n) for n in range(1598, 1719)]
+    assert min(yaw) <= -78 and abs(yaw[-1]) < 1
+    assert max(abs(np.diff(yaw))) < 9
+    widths = [View(a, 0).socket(-1)[2] for a in yaw]
+    assert max(abs(np.diff(widths))) < .17
+    assert widths[1652 - 1598] == 0
+    assert widths[1666 - 1598] > .65
+
+
+def test_blink_leaves_the_forehead_and_hair_untouched():
+    init_cpu()
+    surface = sk.Surface(500, 500)
+    canvas = surface.getCanvas()
+    canvas.translate(250, 250)
+
+    def render(blink):
+        canvas.clear(0xFFFFFFFF)
+        village_head.portrait(canvas, 55, View(-78, 3), lag=-75, blink=blink,
+                              gaze=-.5, look=.05, smile=0, mouth=0, wound=True, surprise=0)
+        return surface.toarray().copy()
+
+    opened, closed = render(0), render(1)
+    np.testing.assert_array_equal(opened[:200], closed[:200])
+    assert np.any(opened[220:280] != closed[220:280])
 
 
 def test_standing_proportions_and_recoil():
@@ -42,6 +84,20 @@ def test_the_child_releases_at_the_receiving_hand(monkeypatch):
     pose, received = contacts[0]
     assert pose == "empty"
     assert abs(received - complex(*figure.sweet_contact(1785))) < .01
+
+
+def test_basket_take_keeps_the_head_over_the_body_and_meets_the_rim():
+    for n in range(1836, 1857):
+        _, _, _, pose, *_ = figure.basket_pose(n)
+        assert abs(pose.shoulder[0]) < 3
+        assert abs(pose.hips[0]) < 12
+
+    def hands(n):
+        x, y, size, pose, *_ = figure.basket_pose(n)
+        return np.array(pose.wrists) * size + [x, y]
+
+    distance = np.linalg.norm(hands(1853) - hands(1852), axis=1)
+    assert max(distance) < 6
 
 
 def test_grips_follow_the_tilted_basket_through_the_bow():

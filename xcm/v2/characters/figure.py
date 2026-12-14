@@ -6,6 +6,7 @@ from math import atan2, cos, degrees, hypot, pi, radians, sin
 from xcm.engine.brush import place, key, ease
 from .nian import _locks
 from .portrait import face
+from .village_head import View, mane, portrait
 from .strokes import K, W, RED, hair, mark, shape, oval, wash
 
 INK = 0x28252E
@@ -97,7 +98,7 @@ def _bodice(c,pose,wound):
                     hair(c,(5,9,10,0,23,-8,36,-11),INK,1.6,1)
 
 
-def _segment(c,a,b,upper,wrap=False):
+def _segment(c,a,b,upper,wrap=False,braced=False):
     x,y = a
     dx,dy = b[0]-x,b[1]-y
     length = max(1,hypot(dx,dy))
@@ -116,6 +117,17 @@ def _segment(c,a,b,upper,wrap=False):
                     hair(c,(-12,h,-4,h+6,6,h+3,12,h+2-j*2),INK,1.7,2)
             return
         cuff = wash(-11,3,13,length,0x71676A,0x201C24,K,0x4A4549)
+        if braced:
+            # The elbow faces the viewer during the take. Shorten the seam as
+            # the forearm foreshortens, keeping a rounded cap under the wrap.
+            cap = min(17, .26*length)
+            shape(c,f"-12 0 C-12 -14 11 -16 12 0 Q14 {u} 8 {length+4} "
+                  f"L-8 {length+4} Q-15 {u} -12 0Z",cuff,1.55)
+            hair(c,(-11,1,-6,3,-1,cap,1,cap+1),0x887D83,3.1,1)
+            hair(c,(11,1,6,3,3,cap,0,cap+1),K,2.6,2)
+            hair(c,(-9,0,-11,u,-6,length*.9,-8,length),W,2.4,2,129)
+            hair(c,(-8,length-3,-2,length,6,length-4,9,length-7),W,1.8,1,168)
+            return
         shape(c,f"-10 -3 Q0 -16 11 -4 Q16 {u} 8 {length+4} "
               f"L-8 {length+4} Q-16 {u} -10 -3Z",W if wrap else cuff,1.65)
         if wrap:
@@ -137,8 +149,8 @@ def _relaxed(c):
     hair(c,(9,30,9,25,8,20,7,17),K,1)
 
 
-def _candy(c):
-    with place(c,0,0,1,16):
+def _candy(c,n):
+    with place(c,0,0,1,key(n,(1785,5),(1793,18),(1804,13))):
         mark(c,"0 -98 L0 31",0x664A43,2.3)
         for j in range(6):
             y=-22-13*j
@@ -208,42 +220,47 @@ def _support(load,side):
 
 
 def _actor(c,n,pose,*,tilt=0,yaw=0,blink=0,gaze=0,look=.35,smile=0,mouth=0,
-           wound=False,load=None,candy=False,stop=False,glow=0,wind=0):
+           wound=False,load=None,candy=False,stop=False,glow=0,wind=0,
+           pitch=0,lag=0,surprise=0):
     t=n/30
     with place(c,0,0,.356,tilt):
-        _locks(c,t,wind,glow,True,yaw)
-        if not glow:
-            for side in (-1,1):
-                with place(c,flip=side<0):
-                    lift = sin(t*4+side)*29
-                    hair(c,(93,27,146,179,267,307,357,155+lift),K,104,2)
-                    hair(c,(92,49,124,243,287,302,349,171+lift),0x706979,34,1,136)
-                    hair(c,(113,56,181,155,355,93,352,297+lift),K,61,2)
-                    hair(c,(106,26,152,178,287,240,324,121+lift),K,19,2)
+        if glow:
+            _locks(c,t,wind,glow,True,yaw)
+        else:
+            mane(c,t,yaw,lag,wound)
     if not wound:
         _skirt(c,pose)
     for side,elbow in zip((-1,1),pose.elbows):
         _segment(c,pose.socket(side),elbow,True,side<0)
+    if not glow:
+        # Join the nape under the ear to the collar, even in full profile.
+        turn = sin(radians(yaw))
+        pivot = 9*turn
+        sx,sy = pose.shoulder
+        skin = wash(0,14,0,sy,0x766E78,0xD6C8C9,W)
+        shape(c,f"{pivot-13} 3 Q{pivot-12} {sy*.72} {sx-16} {sy+1} "
+              f"L{sx+16} {sy+1} Q{pivot+14} {sy*.71} {pivot+13} 4Z",skin,1.2)
     _bodice(c,pose,wound)
+    if not glow:
+        mark(c,f"{pivot-12} 3 Q{pivot-11} {sy*.72} {sx-15} {sy-1} "
+             f"Q{sx} {sy+3} {sx+14} {sy-2} Q{pivot+13} {sy*.71} {pivot+12} 4Z",skin)
     with place(c,0,0,.356,tilt):
-        _locks(c,t,wind,glow,turn=yaw)
-        face(c,t,blink=blink,gaze=gaze,look=look,glow=glow,scars=wound,
-             smile=smile,mouth=mouth,wind=wind,yaw=yaw,pitch=.6*look)
-        if wound and yaw<-.8:
-            turn = ease((-yaw-.8)/.2)
-            hair(c,(-78,-121,-133,-84,-67,71,-128,103),K,11,2,237*turn)
-            hair(c,(-89,-144,-164,-66,-85,26,-162,7),K,34,2,233*turn)
-            hair(c,(-81,-112,-112,-52,-95,7,-37,67),K,4.2,2)
-            hair(c,(-77,-111,-87,-47,-65,21,-105,36),K,55,2,248*blink)
+        if glow:
+            _locks(c,t,wind,glow,turn=yaw)
+            face(c,t,blink=blink,gaze=gaze,look=look,glow=glow,scars=wound,
+                 smile=smile,mouth=mouth,wind=wind,yaw=yaw,pitch=.6*look)
+        else:
+            portrait(c,t,View(yaw,pitch),lag,blink,gaze,look,smile,mouth,wound,surprise)
     for i,(elbow,wrist) in enumerate(zip(pose.elbows,pose.wrists)):
-        _segment(c,elbow,wrist,False,wound)
+        _segment(c,elbow,wrist,False,wound,braced=not (glow or wound))
         if load:
             continue
         with place(c,*wrist):
             if i==0 and candy:
-                _candy(c)
+                _candy(c,n)
             elif i==0 and stop:
-                _palm(c)
+                with place(c,0,0,1,12*ease((n-1833)/6)+37*ease((n-1847)/6)):
+                    _palm(c)
             else:
                 a = -degrees(atan2(wrist[0]-elbow[0],wrist[1]-elbow[1]))
                 with place(c,0,0,1,a*.76,flip=i==0):
@@ -256,45 +273,49 @@ def _actor(c,n,pose,*,tilt=0,yaw=0,blink=0,gaze=0,look=.35,smile=0,mouth=0,
                     _grip(c)
 
 
+def _wake_turn(n):
+    return key(n,(1598,-12),(1620,-9),(1626,-14),(1633,-26),
+               (1642,-68),(1652,-80),(1656,-79),(1666,-23),(1689,-8),(1718,0))
+
+
 def waking(c,n):
-    a = key(n,(1598,0),(1618,.21),(1636,1))
-    twist = key(n,(1627,0),(1636,.47),(1645,1),(1659,1),(1668,.58),(1690,.14))
-    rise = key(n,(1663,0),(1719,1))
-    x = key(n,(1598,938),(1614,931),(1625,924),(1637,829),(1645,810),
-            (1654,804),(1668,767),(1718,746))
-    y = key(n,(1598,405),(1613,377),(1625,345),(1639,305),(1644,287),
-            (1661,286),(1670,292),(1718,279))
-    sx = 3+24*twist
-    sy = 16+30*a+2*sin(n*.13)
-    left = (-57-17*twist-12*rise,122+24*a)
-    right = (92+17*twist,108+41*a)
-    pose = Stance((sx,sy),(4+52*twist,sy+134),9-16*twist,
-                  (left,right),((-74+66*a,213),(151-14*a,242)))
-    yaw = key(n,(1598,-.14),(1627,-.08),(1637,-.3),(1644,-.93),(1651,-1),
-              (1659,-1),(1665,-.29),(1681,-.18),(1704,0))
-    with place(c,x,y,1.52-.05*a-.35*rise):
-        _actor(c,n,pose,wound=True,tilt=key(n,(1598,15),(1614,-3),(1635,-16),
-               (1645,-7),(1652,-1),(1667,-14),(1693,1)),yaw=yaw,
-               blink=key(n,(1619,1),(1624,0),(1648,0),(1653,1),(1662,0)),
-               gaze=key(n,(1620,-.6),(1644,-1),(1664,-.86),(1692,.35)),look=.65,
-               mouth=key(n,(1617,0),(1626,1),(1638,.7),(1645,0),(1676,.39)))
+    # The eyes seek the window first. The shoulders catch up to the neck.
+    twist = -sin(radians(_wake_turn(n-3)))
+    lift = ease((n-1598)/36)
+    rise = ease((n-1660)/59)
+    x = key(n,(1598,941),(1620,927),(1642,818),(1654,801),(1672,753),(1718,742))
+    y = key(n,(1598,398),(1624,357),(1644,293),(1668,294),(1718,279))
+    sx = 2+14*twist
+    sy = 24+22*lift+1.8*sin(n*.13)
+    left = (-53-19*twist-11*rise,119+25*lift)
+    right = (90+17*twist,113+38*lift)
+    pose = Stance((sx,sy),(4+49*twist,sy+134),5-13*twist,
+                  (left,right),((-34+49*lift,212),(151-14*lift,242)))
+    with place(c,x,y,1.52-.05*lift-.35*rise):
+        _actor(c,n,pose,wound=True,yaw=_wake_turn(n),lag=_wake_turn(n-4),
+               tilt=key(n,(1598,9),(1617,0),(1633,-8),(1646,-3),(1654,-2),(1667,-8),(1693,-3)),
+               pitch=key(n,(1598,16),(1628,9),(1645,5),(1653,0),(1666,9),(1696,4)),
+               blink=key(n,(1621,1),(1628,0),(1646,0),(1651,1),(1654,1),(1659,0)),
+               gaze=key(n,(1620,-.23),(1632,-.85),(1645,-.61),(1657,-.5),(1668,.18),(1692,.41)),
+               look=key(n,(1620,.69),(1636,.29),(1657,.05),(1684,.08)),
+               mouth=key(n,(1617,0),(1628,.34),(1645,0),(1676,.3)))
 
 
 def sweet_pose(n):
     recoil = key(n,(1765,0),(1773,1),(1783,1),(1791,0))
-    take = key(n,(1782,0),(1785,.44),(1789,1))
+    take = ease((n-1778)/15)
     interest = key(n,(1734,0),(1747,1),(1765,1),(1772,.07),(1787,0))
     s = key(n,(1719,1.06),(1747,1),(1819,.92))
     breath = 2*sin(n*.17)
-    sx,sy = 14*interest-6*recoil,60+breath
-    hx,hy = 15*interest-7*recoil,174-4*recoil
-    left = (-71+sx+11*take,170+14*take)
+    sx,sy = 8*interest-6*recoil,60+breath-3*recoil
+    hx,hy = 16*interest-11*recoil,174-4*recoil
+    left = (-71+sx+11*take,170+14*take+8*sin(take*pi))
     right = (74+31*recoil,170-33*recoil)
     arc = sin(take*pi)
     pose = Stance((sx,sy),(hx,hy),-4*interest-5*recoil,(left,right),
                   ((-102+sx+92*take-41*arc,273-140*take-20*arc),(99-57*recoil,273-68*recoil)),
                   18*sin(n*.12)-41*recoil)
-    return 645-4*interest+27*recoil,193+breath+9*recoil,s,pose,interest,recoil,take
+    return 645-5*interest+24*recoil,197+breath+7*recoil,s,pose,interest,recoil,take
 
 
 def sweet_contact(n):
@@ -303,52 +324,84 @@ def sweet_contact(n):
     return x+s*u,y+s*v
 
 
+def _sweet_turn(n):
+    return key(n,(1728,0),(1746,-18),(1764,-15),(1773,-22),(1783,-17),(1793,3),(1819,0))
+
+
 def courtyard(c,n):
     x,y,s,pose,interest,recoil,take = sweet_pose(n)
     with place(c,x,y,s):
-        _actor(c,n,pose,tilt=-4*interest+3*recoil+take,yaw=-.2*interest-.13*recoil,
-               gaze=-.9*interest-.54*recoil-.22*take,look=.63+.26*take,
-               blink=key(n,(1764,0),(1766,1),(1769,0),(1785,0),(1786,1),(1789,0)),
-               candy=n>=1785,smile=ease((n-1787)/10),mouth=1-take)
+        _actor(c,n,pose,tilt=-2*interest+2*recoil+take,yaw=_sweet_turn(n),lag=_sweet_turn(n-4),
+               pitch=4+6*interest+5*take, surprise=.78*recoil,
+               gaze=key(n,(1729,0),(1739,-.82),(1766,-.74),(1776,-.41),(1784,-.38),
+                        (1790,.23),(1799,0)),look=.21+.31*interest+.55*recoil+.63*take,
+               blink=key(n,(1765,0),(1767,.61),(1770,0),(1785,0),(1787,.84),(1790,0)),
+               candy=n>=1785,smile=ease((n-1787)/10),mouth=(.36+.43*recoil)*(1-take))
+
+
+def _basket_weight(n):
+    # Give way at the hips, with a small counterturn over the near shoulder.
+    lean = key(n,(1822,0),(1834,0),(1842,-.42),(1848,-.38),(1856,-.12),(1889,0),
+               (1904,.15),(1910,.77),(1916,.75),(1926,.12),(1938,-.38),(1948,-.69),
+               (1964,-.36),(1986,.23),(2009,-.2))
+    bow = key(n,(1899,0),(1910,1),(1916,1),(1927,0),(1943,.44),(1948,.69),
+              (1962,.15),(1982,.36),(1995,.22))
+    xoff = key(n,(1853,42),(1861,35),(1881,29),(1897,0),(1911,-7),(1929,11),(1949,10),(1979,3))
+    height = key(n,(1853,121),(1861,125),(1901,128),(1910,109),(1926,131),(1980,112))
+    angle = key(n,(1853,-13),(1861,-9),(1881,-12),(1895,0))
+    load = xoff,height+3*sin(n*.34),angle+8*lean+1.3*cos(n*.24)
+    return lean,bow,load
 
 
 def basket_pose(n):
-    lean = key(n,(1822,0),(1839,0),(1844,-1),(1853,-1),(1858,-.53),(1889,0),
-               (1904,.15),(1910,1),(1916,1),(1926,.12),(1938,-.46),(1948,-1),
-               (1964,-.48),(1986,.23),(2009,-.2))
-    bow = key(n,(1899,0),(1910,1),(1916,1),(1927,0),(1943,.44),(1948,.69),
-              (1962,.15),(1982,.36),(1995,.22))
-    lift = key(n,(1838,0),(1844,1),(1852,1),(1856,0))
+    lean,bow,rim = _basket_weight(n)
+    lift = key(n,(1833,0),(1840,1),(1850,1),(1856,0))
     size = key(n,(1821,.92),(1889,.88),(1902,.8),(1950,.74),(2009,.69))
-    x = key(n,(1821,647),(1851,621),(1877,625),(1899,650),(1912,596),
+    x = key(n,(1821,647),(1828,643),(1842,610),(1848,611),(1856,615),(1883,620),(1899,650),(1912,619),
             (1924,640),(1951,675),(1978,643),(2009,646))
-    y = key(n,(1821,238),(1845,248),(1863,249),(1897,249),(1929,246),(1999,239))
-    sx,sy = 15*lean,60-12*bow
-    hx,hy = 42*lean,176-24*bow
+    y = key(n,(1821,238),(1836,238),(1842,241),(1850,240),(1857,253),(1880,252),(1897,249),(1929,246),(1999,239))
+    sx,sy = 6*lean,57-8*bow
+    hx,hy = 28*lean,176-24*bow
+    catch = ease((n-1847)/6)
     load = None
     if n>=1853:
-        xoff = key(n,(1853,52),(1860,28),(1888,0),(1911,-7),(1929,11),(1949,10),(1979,3))
-        height = key(n,(1853,112),(1861,120),(1901,128),(1910,109),(1926,131),(1980,112))
-        load = xoff,height+3*sin(n*.34),11*lean+3*cos(n*.24)
+        load = rim
         wrists = tuple(_support(load,i) for i in (-1,1))
     else:
-        catch = ease((n-1849)/4)
-        wrists = ((-95+54*lift+48*catch,275-139*lift+24*catch),
-                  (95+17*lift,275-105*lift-33*catch))
-    up = 1 if load else lift
+        rest = ((-95+50*lift+10*sin(pi*lift),275-146*lift),(95+14*lift,275-111*lift))
+        contact = _basket_weight(1853)[2]
+        rim = tuple(_support(contact,i) for i in (-1,1))
+        wrists = tuple((u+(a-u)*catch,v+(b-v)*catch)
+                       for (u,v),(a,b) in zip(rest,rim))
+    up = lift+(1-lift)*catch
     pose = Stance((sx,sy),(hx,hy),6*lean,
-                  ((sx-72,171-26*up),(sx+78+17*up,170-26*up)),
+                  ((sx-72-6*(up-catch),171-15*up-3*catch),(sx+78+5*up,170-28*up)),
                   wrists,48*lean+11*sin(n*.13))
     return x,y+bow*39+2*sin(n*.18),size,pose,lean,bow,lift,load
+
+
+def _basket_turn(n):
+    return key(n,(1832,0),(1841,15),(1847,14),(1856,7),(1882,6),(1892,-8),
+               (1906,-25),(1915,-21),(1930,1),(1945,16),(1964,9),(1979,-12),(1997,6))
 
 
 def procession(c,n):
     x,y,size,pose,lean,bow,lift,load = basket_pose(n)
     with place(c,x,y,size):
-        _actor(c,n,pose,tilt=lean*14+bow*5,yaw=-.27*lean,gaze=-lean,
-               look=.24+.65*bow,blink=key(n,(1852,0),(1854,1),(1857,0),(1903,0),
-               (1905,1),(1908,0),(1936,0),(1938,1),(1942,0)),
-               smile=.18+.52*bow,mouth=.9*abs(lean),load=load,stop=lift>.38)
+        _actor(c,n,pose,tilt=key(n,(1834,0),(1843,2),(1856,4),(1881,2),(1896,-3),
+               (1911,4),(1930,0),(1947,10),(1964,1),(1984,-1)),yaw=_basket_turn(n),
+               lag=_basket_turn(n-4),pitch=key(n,(1833,1),(1840,5),(1849,5),(1857,13),
+               (1888,10),(1902,5),(1912,15),(1928,3),(1948,11),(1967,4)),
+               gaze=key(n,(1829,0),(1836,.79),(1844,.41),(1854,.03),(1888,.08),
+                        (1904,-.62),(1928,.14),(1942,.58),(1968,-.17),(1987,-.45)),
+               look=key(n,(1831,-.14),(1839,.34),(1847,.36),(1855,.86),(1883,.81),
+                        (1898,.27),(1913,.84),(1927,.28),(1948,.84),(1965,.36)),
+               surprise=key(n,(1833,0),(1840,.93),(1851,.82),(1857,.46),(1888,.4)),
+               blink=key(n,(1858,0),(1860,1),(1863,0),(1903,0),(1905,1),(1908,0),
+                         (1936,0),(1938,1),(1942,0)),
+               smile=key(n,(1833,.69),(1839,0),(1887,0),(1900,.63),(1934,.44),(1946,.12)),
+               mouth=key(n,(1833,0),(1841,.89),(1852,.71),(1857,.54),(1883,.37),(1894,.1)),
+               load=load,stop=lift>.38)
 
 
 def offered_basket(c,n,x,y,s):
