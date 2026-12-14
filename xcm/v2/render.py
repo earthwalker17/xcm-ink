@@ -29,7 +29,7 @@ def signature(unit, quality):
              *HERE.joinpath("lettering").rglob("*.py")]
     if unit.module != "lettering":
         files.append(HERE/"shots"/(unit.module+".py"))
-        if unit.module in ("village", "power", "origins", "festival"):
+        if unit.module in ("village", "power", "origins", "festival", "lotus"):
             files.extend(HERE.joinpath("characters").rglob("*.py"))
         shared = {"origins": ("reed", "battle", "sha"), "lotus": ("reed",)}
         files.extend(HERE/"shots"/(f+".py") for f in shared.get(unit.module, ()))
