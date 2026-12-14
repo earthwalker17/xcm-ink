@@ -53,6 +53,17 @@ See the [A review](pass-a.md) for timing and framing observations.
 
 ### Carrying the same face through a wide shot
 
+Step through 1634–1644 and back out of profile at 1656–1666. The
+[village portrait](../../xcm/v2/characters/village_head.py) assigns a depth
+to each landmark. Yaw rotates the tip of the nose at radius 115, the bridge
+at 102 and the chin at 65. Pitch uses the rotated depth to lower the nose
+relative to the cheeks. These are drawing coordinates chosen by eye. The
+two eyes have separate tangents, each turned outward by 28 degrees. A lid
+narrows as its tangent turns away. The iris moves inside the clipped opening.
+The cheek and jaw are ink curves that wrap around the projected landmarks.
+At a blink, only the eyes change. The hair part follows the forehead and
+the ends of the hair follow the turn four frames later.
+
 In [the standing figure](../../xcm/v2/characters/figure.py), measure from the
 bridge to the waist and wrist before scaling the whole actor. At 1746 the
 head is drawn at 0.356 scale. The belt sits 174 field units below the bridge
@@ -65,7 +76,10 @@ one contact in field coordinates. At 1853 the tilted basket becomes the
 leader. Rotate two points under the rim by the basket angle, then add its
 translation. Those points locate the wrists even when Nian bows. The elbows
 can still move. The [staging tests](../../tests/v2/test_staging.py) invert
-that transform for each exposure to check for drift.
+that transform for each exposure to check for drift. At 1844, watch the
+bridge stay above the collar while the eyes lead the turn. The palm rises
+towards the donor and then folds in towards the basket. The cap on the
+forearm stays round even when the wrist nearly overlaps the elbow.
 
 Step from 2310 to 2311, 2315 and 2319. [The turn](../../xcm/v2/characters/turn.py)
 holds the head while the ends of the hair keep moving. In the portrait the
@@ -76,7 +90,9 @@ crosses a unit boundary, so both units call the same drawing function.
 For larger changes of view, [the beast](../../xcm/v2/characters/prowl.py)
 and [the dive](../../xcm/v2/characters/flight.py) have separate drawings.
 Watch the muzzle against the forelegs on landing and the hands against
-the trailing cloth in flight. The [A+ review](pass-a-plus.md) records the
+the trailing cloth in flight. At 3220 the head holds at seven degrees of
+roll. The shoulder comes forward first, then the head follows into the
+cut at 3230. The [A+ review](pass-a-plus.md) records the
 measurements, motion checks and remaining discrepancies.
 
 ## Building up the picture

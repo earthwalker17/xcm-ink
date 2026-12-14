@@ -5,6 +5,8 @@
 The passes use the source clock. Subtract 100 frames and divide by 30 for
 seconds in the preview. A and A+ are local reviews of the same cut. The
 tagged master, soundtrack, bilingual cues and title retain their timing.
+The later [Nian retake](#nian-retake) revisits U07 and the daybreak
+close-up in U12. The A+ measurements below remain the comparison baseline.
 
 ## Measuring a standing pose
 
@@ -145,3 +147,45 @@ brush texture can also move the two measurements in different directions.
   proof repeats each exposure six times in silence. Sixteen stills were
   rendered at 2560 × 1080. Final delivery still needs its own encode,
   listening pass, comparison and independent rebuild.
+
+## Nian retake
+
+The earlier turn changed drawings at 1639 and 1664. Closing the eyelids
+also painted a dark lock across the temple. The [new drawing](animation.md#carrying-the-same-face-through-a-wide-shot)
+uses one projection from front to profile. At 1636–1638 inspect the space
+between the far eye and bridge, and follow the outline past the mouth.
+The chin used to pull the control point of the far jaw outside the cheek.
+Limiting that point to the inside of the cheek removes the notch at the lip.
+
+For a local timing check, measure the mean absolute change in expanded
+luma between successive frames in a fixed rectangle. On the 1280 × 540
+previews, use columns 681–999 and rows 168–408 over 1625–1666 inclusive.
+The peak fell from 32.64 to 27.57 on a 0–255 scale. The mean absolute
+change between successive readings fell from 3.09 to 1.72. At 1639 and
+1664 the readings themselves increased. Motion through the window was
+more even. A moving camera or a different hair silhouette can change
+these values, so inspect the sequence and both reversals as well.
+
+At 1844 the bridge is now 2.46 drawing units to the right of the shoulder
+centre and 11.47 from the pelvis. Previously those distances were 15 and
+42. The elbows follow the lift and the hands approach the tilted rim before
+1853. The cut to the bearer waving remains. The donor still needs a view
+from behind during the offer. At 3220 the head holds at 7 degrees of roll,
+then reaches 11 at 3229. The shoulder carries the turn into the dive.
+
+These comparisons use the same scene crop and clocks as A+ with both
+encoded previews decoded in display order. Edge distance is in pixels.
+
+| Source frames | Action | A+ SSIM | Retake SSIM | A+ edge | Retake edge |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1598–1718 | Waking | 0.48242 | 0.48515 | 5.7016 | 5.6331 |
+| 1719–1821 | Sweet | 0.33295 | 0.33546 | 4.6226 | 4.6673 |
+| 1822–1888 | Basket | 0.35188 | 0.36012 | 5.8790 | 5.8119 |
+| 1889–2009 | Bow and gifts | 0.47990 | 0.48098 | 6.0774 | 6.0895 |
+| 3185–3229 | Daybreak close-up | 0.62100 | 0.62589 | 8.4309 | 7.8980 |
+| 100–3339 | Story | 0.48286 | 0.48332 | 6.8195 | 6.8100 |
+
+The largest individual SSIM loss is 0.03558 at 3225 as the shoulder
+advances. The sweet and later gifts also have slightly larger edge errors.
+The cropped scene includes the villagers and background. Neither metric
+isolates the face.

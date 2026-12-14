@@ -6,11 +6,12 @@
 The maintainer accepts the source-free reconstruction. The current film is
 a private working cut. Movie publication still requires approval. Preserve
 `film-v1.0` and `film-v2.0`. The latter points to `e1211c0` and stays the
-comparison baseline. A and A+ changed the program and local previews only.
+comparison baseline. A, A+ and the Nian retake changed the program and local
+previews only.
 
 Read the [refinement brief](docs/plans/v2-refinement.md) and follow B directly.
 Review [A+ across the film](docs/v2/pass-a-plus.md) and the
-[A lettering pilot](docs/v2/pass-a.md). Start with the A+ movie below.
+[A lettering pilot](docs/v2/pass-a.md). Start with the retake below.
 The frozen comparison is in `.local/v2/film-v2.0/report/index.html`.
 Use source frames throughout and subtract 100 for the output clock.
 The maintainer allows parallel work on different actors and lettering.
@@ -41,9 +42,38 @@ same crop, timing and windows. Report both increases and regressions.
    and review the full preview with sound. Commit the work and update
    this handoff for C. No new brief is needed.
 
-### Completed A+ · full local preview
+### Nian retake · current local preview
 
-- `.local/v2/plus/Nian-Plus.mp4` is the current 111.4 s review. It has
+- Start with `.local/v2/retake/Nian-Retake.mp4`. The 111.4 s cut keeps
+  the 1280 × 540 preview format, stereo score, subtitles and title.
+  `Nian-Review.mp4` stacks the reference, A+ and the retake at speed with
+  sound over 1598–2009 and 3185–3239. `Nian-Detail.mp4` shows the four
+  actions left to right in the same order at quarter speed, without audio.
+  `details.jpg` collects six matched crops. `full/` holds 16 stills at
+  2560 × 1080. All footage, plots, reports and comparisons stay local.
+- `f9b56df` gives U07 one continuous turn through the waking profile.
+  It separates blinking from the hair and changes the two reaches.
+  Keep the wrist targets at 1785 and 1853 when redrawing the child and
+  bearer. The bearer still faces the camera during the offer and switches
+  to a wave at 1853. Check his blocking against the reference in B.
+  `d6ed50b` steadies the U12 portrait at 3220 and brings the shoulder
+  forward for the dive. See the [retake measurements](docs/v2/pass-a-plus.md#nian-retake).
+- For recovery in PowerShell set `$env:PYTHONPATH='.local/v2/plus'`.
+  Run `uv run python .local/v2/plus/run.py ../retake U07 U12`. In
+  `.local/v2/retake/` the local `join.py` checks all reel hashes and
+  combines these units with eleven unchanged A+ reels. Run `projection.py
+  review sound hashes movie compare`, `full.py`, `detail.py`, `step.py`
+  and `audit.py` as separate scripts from the repository root. Use a new
+  folder and update paths before beginning B. Keep both local baselines.
+- Verified resume for both units, 79 tests, all 3342 full preview and 467
+  comparison timestamps at playback speed, 716 slow review frames, three
+  audio windows per scored file with zero sample lag, 2656 identical video
+  packets outside U07 and U12, and all six frozen delivery hashes. The
+  current story report is `.local/v2/retake/assembled/frames.csv`.
+
+### Completed A+ · previous local preview
+
+- `.local/v2/plus/Nian-Plus.mp4` is the earlier 111.4 s review. It has
   3342 frames at 1280 × 540, 30 fps and stereo AAC from the existing
   48 kHz score. `A.mp4` is the matched preview at `f2ac394`. The last
   drawing change is `3d6f738`. No delivery files were replaced.
