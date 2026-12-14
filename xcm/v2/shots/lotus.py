@@ -9,8 +9,8 @@ import cv2 as cv
 import numpy as np
 
 from xcm.engine import canvas as sk
-from xcm.engine.brush import key
-from ..characters.pond import farmer, child, stride
+from xcm.engine.brush import key, place
+from ..characters.pond import discovery, reaching
 
 from .reed import (K, W, at, blade, ease, fill, grad, line, loaded, mist,
                    orb, phase, shape, sheet, spray, wash, wet)
@@ -153,107 +153,228 @@ def _margin():
     return surface.makeImageSnapshot()
 
 
+def _petals(c,x,y,s,angle,tint=84):
+    # A side view of the flower. Outer petals have begun to turn down.
+    rng=Random(x)
+    with place(c,x,y,s,angle):
+        for a,w,h,drop in ((-32,17,38,0),(19,18,45,0),(-6,15,48,3),
+                           (-82,15,42,6),(73,15,44,5),(-18,16,34,3),(39,10,29,0)):
+            at(c,0,drop,rng.uniform(.88,1.22),a+rng.uniform(-8,8))
+            curl=rng.uniform(-12,12)
+            shape(c,(0,0,-w,-5,-w,-h*.6,-4,-h*.81,-1,-h,curl,-h,curl,-h,
+                     3,-h*.85,w,-h*.79,w*.68,-h*.41,w*.2,-2,4,-1,0,0),W,250,.94)
+            blade(c,-2,-3,-w*.42,-h*.48,curl,-h,w*.61,0xC03958,tint)
+            blade(c,1,-1,w*.7,-h*.48,w*.14,-h*.87,w*.54,0xD33B59,tint*.52)
+            blade(c,0,-2,-w*.46,-h*.51,curl,-h*.92,1.46,K,127)
+            c.restore()
+        blade(c,-4,2,-1,0,6,2,3,K,211)
+
+
+def _pad(c,x,y,s,angle,opacity):
+    rng=Random(x*29+y)
+    with place(c,x,y,s,angle):
+        c.scale(1,rng.uniform(.58,1.03))
+        for i in range(rng.randint(5,8)):
+            with place(c,scale=rng.uniform(.69,1.21),angle=-118+37*i+rng.uniform(-13,13)):
+                q=rng.uniform(-13,19)
+                shape(c,(0,0,-13,-9,-45,-46,-19,-51,-7,-55,-16,-71,9,-63,
+                         46,-57,26+q,-21,0,0),K,opacity*rng.uniform(.38,.65))
+                blade(c,0,0,q,-33,-2,-63,23,K,opacity*.41)
+                blade(c,0,-1,-5,-29,-4,-52,1,W,73)
+                blade(c,0,-2,q,-41,15,-43,2,K,opacity)
+        spray(c,22,1,-4,27,19,42,1.5,W,74)
+
+
 @lru_cache(1)
 def _hills():
     surface = sk.Surface(2064,912)
     c=surface.getCanvas()
     c.scale(1.5,1.5)
-    grad(c,[0xf8f4ef,0xfffcfb,W])
+    grad(c,[0xf8f5ef,0xfffcfb,W])
+    c.translate(48,34)
     rng=Random(867)
-    for j,(x,y,r) in enumerate(((383,161,86),(712,11,146),(901,89,159),
-                                 (1207,-66,161),(236,31,102),(54,-16,143),(885,132,114))):
-        path=[(x-1.8*r,434)]
+    # The near crags sit fully below the high crowns of the far bank.
+    for j,(x,y,r,a) in enumerate(((339,142,100,20),(625,23,142,18),(734,-55,138,34),
+                                 (1070,23,123,33),(213,26,147,67),(33,-34,116,84),
+                                 (301,93,122,76),(884,155,123,78),(1297,21,95,34))):
+        path=[(x-1.8*r,386)]
         for i in range(81):
             u=(i-40)/31
-            q=y+340*min(1,1-cos(u*1.14))**.7+17*sin(u*9)+7*cos(u*21+j)+rng.uniform(-5,5)
+            q=y+317*min(1,1-cos(u*1.14))**.7+11*sin(u*9)+7*cos(u*21+j)+rng.uniform(-5,5)
             path.append((x+1.34*r*u,q))
-        path.append((x+r*1.8,434))
-        fill(c,path,0x675f60,38+j*6)
-        for i in range(46):
-            a,b=path[rng.randint(1,78)]
-            blade(c,a,b,a+rng.uniform(-67,28),b+82,a+rng.uniform(-70,70),345,
-                  rng.uniform(5,48),K,rng.randint(3,32))
-        spray(c,j,x+4,y+78,r,61,64,6,K,35)
-    mist(c,632,302,1485,234,W,234)
-    mist(c,710,365,1731,179,W,250)
-    for j in range(19):
-        x = rng.uniform(-138,1417)
-        y = rng.uniform(324,411)
-        blade(c,x-87,y,x+12,y-41,x+169,y,19,K,34)
-        spray(c,71+j,x,y-4,54,11,74,4,K,100)
-    for i in range(80):
-        x,y=rng.uniform(0,1358),rng.uniform(363,612)
-        s=rng.uniform(.18,.47)
-        if 687<x<1005 and 364<y<505:
+        path.append((x+r*1.8,386))
+        fill(c,path,0x645F64,a*.87)
+        for i in range(64):
+            b,d=path[rng.randint(1,78)]
+            blade(c,b,d,b+rng.uniform(-67,28),d+82,b+rng.uniform(-70,70),345,
+                  rng.uniform(5,43),K,rng.randint(5,26)*a/78)
+        spray(c,j,x,y+78,r,61,95,5,K,a*.43)
+    mist(c,632,302,1485,234,W,179)
+    mist(c,710,355,1731,132,W,242)
+    shape(c,(-90,352,213,309,304,374,524,332,711,290,708,384,1019,330,
+             1117,301,1244,329,1360,310,1356,452,714,388,-88,411),K,87)
+    blade(c,-104,360,241,330,420,359,32,K,51)
+    blade(c,409,358,660,308,716,338,22,K,58)
+    mist(c,632,425,1522,98,W,242)
+    mist(c,824,435,639,99,W,215)
+    # Clear a pool around the two sets of knees and keep loose foliage at its lip.
+    for i in range(69):
+        x,y=rng.uniform(-65,1327),rng.uniform(365,470)
+        if 704<x<942 and y<446:
             continue
-        _leaf(c,x,y,s,i*17,18+i)
-    for x,y,s in ((164,337,.89),(186,583,1.4),(573,398,.82),(1264,518,1.53),
-                   (1227,421,.84),(441,505,1.3),(721,604,1.66),(10,483,.96)):
-        blade(c,x+14,631,x-37,y-60,x,y,3*s,K,181)
-        _flower(c,x,y,s,x%35-18,x%2==0)
-        _leaf(c,x+56,y+151,s,x%78,78+x)
-    wash(c,72,W,58)
-    return surface.makeImageSnapshot()
+        blade(c,x-61,y+3,x+24,y-26,x+48,y+5,rng.uniform(5,18),K,rng.randint(11,35))
+        blade(c,x-28,y+7,x+22,y+5,x+74,y+9,5,K,rng.randint(7,21))
+    for i in range(124):
+        x,y=rng.uniform(-53,1339),rng.uniform(369,613)
+        if 690<x<960 and y<491:
+            continue
+        scale=(y-352)/223
+        _pad(c,x,y,rng.uniform(.13,.24)+.57*scale,rng.randint(-92,75),62+68*scale)
+    for x,y,s,t in ((61,436,1.1,-13),(298,452,1.25,-63),(438,643,1.3,31),
+                    (1261,531,1.17,22),(1316,408,1.47,-13),(212,585,1.34,27),
+                    (376,591,1.21,34),(69,578,2.77,16),(1379,569,2.72,-4)):
+        _pad(c,x,y,s,t,157)
+    shape(c,(231,388,275,390,411,451,438,403,459,447,272,497,231,388),K,117)
+    blade(c,231,388,362,482,438,404,6,K,207)
+    blade(c,250,406,264,463,360,432,19,W,99)
+    blade(c,254,415,299,471,275,574,6,K,193)
+    blade(c,231,386,216,360,196,352,2.2,K,186)
+    blade(c,230,389,243,384,260,376,1.8,K,146)
+    for x,y,s,t,a in ((186,302,1,-7,61),(721,545,1.22,-31,86),
+                      (1197,321,1.28,18,18),(1030,427,.46,9,174),(153,507,.76,-33,143)):
+        blade(c,x+18,598,x-27,y+49,x,y-2,5*s,K,222)
+        _petals(c,x,y,s,t,a)
+    blade(c,235,403,183,340,293,271,4,K,205)
+    blade(c,289,271,307,274,341,275,2,K,207)
+    _pad(c,328,277,.36,105,180)
+    blade(c,1021,406,1056,333,1087,315,8,K,239)
+    blade(c,1022,405,1050,310,1087,315,7,K,227)
+    blade(c,794,535,893,440,944,449,8,K,105)
+    wash(c,72,W,24)
+    return _soft(surface,1.3)
+
+
+def _soft(surface,radius):
+    image=surface.makeImageSnapshot()
+    px=np.frombuffer(image.bits(),np.uint8).reshape(image.height(),image.width(),4)
+    cv.GaussianBlur(px,(0,0),radius,dst=px)
+    return image
 
 
 @lru_cache(3)
 def _leaves(depth):
     """Two levels of focus behind the hand and a soft foreground lip."""
-    layer=sk.Surface(1280,540)
+    layer=sk.Surface(1376,608)
     c=layer.getCanvas()
+    c.translate(48,34)
     if depth<2:
         grad(c,[0xf8f6ef,W,W])
-        for x,y,s in ((96,538,2.74),(246,384,2.19),(44,-16,2.31),(1390,143,2.34)):
-            _leaf(c,x,y,s,x%55,31+x)
+        for x,y,s,t in ((49,454,2.71,-48),(260,421,2.42,-16),(64,-22,3.3,152),(1374,168,2.85,-67)):
+            _pad(c,x,y,s,t,115)
+            blade(c,x+30,y+198,x-2,y-43,x,y,6)
+        shape(c,(291,601,391,556,486,394,539,393,578,386,604,347,640,392,
+                 691,433,722,523,809,591),K,44)
+        mist(c,542,546,237,115,W,206)
+        blade(c,157,332,268,447,338,313,35,K,93)
+        blade(c,252,423,264,308,248,253,43,K,91)
+        blade(c,83,560,146,362,77,348,26,K,175)
+        spray(c,451,135,93,105,80,67,4,K,103)
         blade(c,363,540,421,261,392,240,5)
-        _flower(c,392,253,2.02,14,True)
+        _petals(c,390,280,1.96,14,127)
         blade(c,1220,412,1223,313,1104,230,3)
-        _flower(c,1104,228,.89,-34,True)
-        mist(c,307,287,576,375,W,91)
+        _petals(c,1104,231,.89,-34,144)
+        blade(c,510,476,582,439,645,455,19,K,149)
+        blade(c,548,559,558,487,576,454,4,K,121)
+        mist(c,307,287,576,375,W,58)
         spray(c,36,405,438,340,72,188,3)
     else:
-        _leaf(c,1163,486,2.84,44,104)
-        _leaf(c,923,617,2.3,-22,105)
-    image=layer.makeImageSnapshot()
-    pixels=np.frombuffer(image.bits(),np.uint8).reshape(540,1280,4)
-    cv.GaussianBlur(pixels,(0,0),(1.25,4.2,2.7)[depth],dst=pixels)
-    return image
+        _pad(c,1136,499,3.32,-30,239)
+        _pad(c,928,632,2.77,44,167)
+        _pad(c,1124,480,2.28,41,213)
+        _pad(c,1038,439,1.42,-12,207)
+        blade(c,1016,468,1037,355,1084,345,33,K,154)
+        blade(c,1050,440,1036,376,1092,353,27,K,172)
+        blade(c,1074,399,1099,487,1179,491,5,W,142)
+    return _soft(layer,(1.2,3.1,3)[depth])
 
 
-def _blink(c,n):
-    if n>=1574:
-        sheet(c,K)
-        return
-    if n<1486 or 1522<=n<1538 or n>=1567:
-        p = min(abs(n-v) for v in (1478,1529,1573))*.15
-        for side in (-1,1):
-            at(c,640,283,1,0,side)
-            h=422*p*p+25
-            for j in range(4):
-                path=( -850,-h*.39,-254,-1.41*h-j*14,210,-1.24*h-j*14,850,-h*.49,
-                      854,-681,-881,-679,-850,-h*.39)
-                shape(c,path,0x040207,147)
-            c.restore()
-        sheet(c,0x030105,207*(1-p)**2 if p<1 else 0)
+@lru_cache(2)
+def _lid(narrow):
+    # A soft elliptical slit, held on twos at the cut.
+    x,y=np.linspace(-1,1,640),np.linspace(-1,1,270)[:,None]
+    if narrow:
+        light=.36*np.exp(-2.72*x*x-13.7*(y-.02)**2)
+    else:
+        light=1-np.clip((np.abs(y)+.27*x*x-.29)/.82,0,1)
+        light=light*light*(3-2*light)
+    rgba=np.zeros((270,640,4),np.uint8)
+    rgba[:,:,:3]=(3,1,4)
+    rgba[:,:,3]=np.clip(255*(1-light),0,255)
+    return sk.Image.fromarray(rgba,colorType=sk.kRGBA_8888_ColorType,
+                              alphaType=sk.kUnpremul_AlphaType,copy=True)
+
+
+def _wide(c,n):
+    # Both drawings share one very slow push. All foot plants stay on the bank.
+    zoom=1+.0008*(n-1502)
+    with place(c,640,270,zoom):
+        c.translate(-640,-270)
+        c.drawImageRect(_hills(),sk.Rect.MakeXYWH(-48,-34,1376,608))
+        for x,y,r in ((766,361,49),(845,334,63),(875,333,72)):
+            mist(c,x,y,r,r,W,149)
+        anchors=((766,399,28),(841,410,50),(882,405,24)) if n<1500 else (
+            (783,420,33),(857,429,32),(904,433,29))
+        for x,y,r in anchors:
+            mist(c,x,y+1,1.4*r,7,K,36)
+        discovery(c,n)
+        if n<1500:
+            mist(c,764,412,42,16,W,224)
+            mist(c,881,417,48,21,W,255)
+            mist(c,842,416,27,16,W,192)
+        else:
+            mist(c,778,433,56,25,W,254)
+            mist(c,848,439,45,16,W,220)
+            mist(c,907,447,65,17,W,207)
+        for x,y,r in anchors:
+            blade(c,x-r,y+2,x,y+4,x+r,y+3,4,W,248)
+            blade(c,x-r,y,x,y-1,x+r*.71,y,1,K,56)
+            blade(c,x-r*.9,y+6,x+8,y+6,x+r*1.5,y+5,1,K,26)
+
+
+def _close(c,n):
+    # As focus leaves the bloom the much closer sleeve stays in the sharp plane.
+    t=n-1555
+    with place(c,-48-.54*t,-34):
+        c.drawImage(_leaves(0),0,0)
+        focus=ease(n,1545,1562)
+        if focus:
+            c.drawImage(_leaves(1),0,0,ink=wet(K,255*focus))
+    with place(c,774-.176*t,153-.183*t,1+.0008*t):
+        c.translate(-774,-153)
+        reaching(c)
+    c.drawImage(_leaves(2),-48-.14*t,-34)
 
 
 def draw(c,n):
     if n<1478:
         _river(c,n)
         return
-    if n<1531:
-        u=phase(n,1478,1529)
-        s=1+.071*u
-        c.drawImageRect(_hills(),sk.Rect.MakeXYWH(-69*u,-18*u,1376*s,608*s),
-                        None)
-        child(c,766+29*u+2*stride(n,True),359+10*u-3*stride(n,True)**2,.22+.21*u,n)
-        farmer(c,836+54*u+3*stride(n),311+7*u-4*stride(n)**2,.14+.107*u,n)
-        mist(c,583,330,1306,604,W,116*(1-u))
-    elif n<1574:
-        c.drawImage(_leaves(0),0,0)
-        focus=ease(n,1545,1562)
-        if focus:
-            c.drawImage(_leaves(1),0,0,ink=wet(K,255*focus))
-        farmer(c,782-13*phase(n,1531,1570),153,1,n,True)
-        c.drawImage(_leaves(2),0,0)
-    _blink(c,n)
+    if n>=1574:
+        sheet(c,K)
+        return
+    # Resolve the eyes before the change in posture. The two transition drawings
+    # are soft, as are the first glimpses of the hand on the other side of the cut.
+    blur=key(n,(1478,3.55),(1485,2.35),(1489,1.24),(1493,0))
+    if n in (1500,1501):
+        blur=1.66 if n==1500 else .92
+    if 1529<=n<=1532:
+        blur=2 if n<=1531 else .89
+    scene=_wide if n<1529 else _close
+    if blur>.24:
+        layer=sk.Surface(1280,540)
+        scene(layer.getCanvas(),n)
+        c.drawImage(_soft(layer,blur),0,0)
+    else:
+        scene(c,n)
+    if n<=1480 or 1526<=n<=1531 or n>=1569:
+        c.drawImageRect(_lid(n==1478 or 1527<=n<=1530 or n>=1571),sk.Rect.MakeWH(1280,540))

@@ -3,22 +3,46 @@ import cv2 as cv
 import numpy as np
 import pytest
 
+from xcm.engine import canvas as sk
 from xcm.timeline import init_cpu
 from xcm.v2.characters import pond, rumour
 from xcm.v2.render import Stage
 from xcm.v2.shots import power
 
 
-def test_two_different_runs_and_a_rack_focus():
-    strides = np.array([[pond.stride(n, child) for n in range(1485, 1524)]
-                        for child in (False, True)])
-    # The two runners should not mirror each other's feet on every step.
-    assert np.all(strides.min(axis=1) < -.95)
-    assert np.all(strides.max(axis=1) > .95)
-    assert np.count_nonzero(strides[0] * strides[1] < 0) >= 12
+def test_pond_discovery_has_two_held_poses_and_two_single_exposures():
+    # Exclude the camera and eyelids. No foot cycling during either long hold.
+    init_cpu()
+    board = sk.Surface(260, 200)
+    c = board.getCanvas()
+    c.translate(-710, -260)
 
+    def pose(n):
+        c.clear(0)
+        pond.discovery(c, n)
+        return board.pixels()[:, :, 3].copy()
+
+    crouched, rising, turning, upright = map(pose, (1499, 1500, 1501, 1502))
+    for n in (1478, 1484, 1493):
+        np.testing.assert_array_equal(pose(n), crouched)
+    for n in (1503, 1515, 1528):
+        np.testing.assert_array_equal(pose(n), upright)
+    for a, b in [(crouched, rising), (rising, turning), (turning, upright)]:
+        assert np.count_nonzero(a[:, :94] != b[:, :94]) > 200
+        assert np.count_nonzero(a[:, 100:] != b[:, 100:]) > 500
+    # The low flower and the man's thrown-back forearm enter together.
+    for patch in (np.s_[129:148, 24:36], np.s_[73:105, 208:245]):
+        assert not crouched[patch].any()
+        assert (upright[patch] > 100).sum() > 30
+
+
+def test_pond_cut_under_the_lid_and_rack_focus():
     init_cpu()
     stage = Stage(False)
+    for n in (1527, 1528, 1529, 1530, 1571, 1573):
+        assert stage.frame(n, subtitles=False).mean() < 30
+    for n in (1525, 1532, 1568):
+        assert stage.frame(n, subtitles=False).mean() > 140
 
     def sharpness(n):
         image = stage.frame(n, subtitles=False)[:, :, 1]
