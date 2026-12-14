@@ -9,12 +9,16 @@ from xcm.engine import canvas as sk
 
 from xcm.engine.brush import key, place, ease, box
 from xcm.v2.characters.strokes import K, W, RED, GOLD, bloom, mark, oval, shape, hair, wash, mix
-from xcm.v2.characters.nian import girl, beast, SKIN, INK, FIRE
+from xcm.v2.characters.nian import girl, beast, INK, FIRE
 from xcm.v2.characters.portrait import IRIS_R, IRIS_X
 from xcm.v2.characters.gesture import Reach
 from xcm.v2.characters.turn import prayer_turn
 from xcm.v2.characters.figure import ascending
 from xcm.v2.characters.flight import dive, departure
+from xcm.v2.characters.care import kindness
+from xcm.v2.characters.hamlet import activity
+from xcm.v2.characters.fugitives import chase, valley
+from xcm.v2.characters.retreat import retreat
 
 SUN = 0xFFE4AE
 ROSE = 0xFFBDAC
@@ -126,45 +130,6 @@ def _fall(c,n):
         box(c,0,0,1280,540,0xD3D1D1,50*ease((n-1261)/14))
 
 
-def _person(c,x,y,s,t,old=False,back=False,reach=0,flip=False,happy=False):
-    with place(c,x,y,s,flip=flip):
-        hue=0x635D62 if old else 0xD5CFCA
-        coat=wash(-45,0,47,140,hue,0xBBB0AE if old else W,hue)
-        for j in (-1,1):
-            with place(c,j*13,97,1,19*j*sin(t*7)):
-                mark(c,"-13 0 L14 0 L10 55 Q29 74 -13 66Z",INK)
-        shape(c,"-41 27 Q-6 18 34 24 Q59 47 57 123 L-47 120 Q-71 58 -41 27Z",coat,3)
-        if not back:
-            mark(c,"-20 21 L17 87 M22 24 L-26 109",INK,5)
-        mark(c,"-53 81 Q-13 91 50 79 L52 93 Q0 105 -53 94Z",INK)
-        with place(c,4,0,1,7*sin(t*2)-12*reach):
-            oval(c,0,-3,34,39,K)
-            if not back or old:
-                oval(c,3,0,32,36,wash(0,-33,0,29,SKIN,W))
-            if old:
-                for j in (-1,1):
-                    oval(c,j*29,7,8,24,INK)
-                mark(c,"-11 -18 Q1 -15 13 -18 M-13 -12 L10 -11",INK,1)
-            else:
-                oval(c,-7,-45,17,16,K)
-                mark(c,"-32 -5 Q-46 -40 0 -41 Q41 -38 30 -3 Q12 -3 0 -29 Q-6 -13 -32 -5Z")
-                mark(c,"-18 -33 Q-3 -43 19 -36",0x888383,2)
-            if not back:
-                for j in (-1,1):
-                    if happy:
-                        mark(c,f"{j*6} 3 Q{j*12} -4 {j*19} 3",K,2)
-                        mark(c,f"{j*5} -9 Q{j*14} -16 {j*21} -9",K,1.3)
-                        oval(c,j*21,9,6,3,RED,53)
-                    else:
-                        oval(c,12*j,3,2.4,4,K)
-                        mark(c,f"{j*7} -3 L{j*19} -7",K,1.5)
-                mark(c,"-7 13 Q0 22 8 13" if happy else "-7 20 Q0 12 8 20",K,2)
-        for j in (-1,1):
-            with place(c,32*j,35,1,-j*(21+reach*67+6*sin(t*7)),flip=j<0):
-                oval(c,1,64,10,14,SKIN)
-                shape(c,"-12 6 Q1 -22 16 0 L20 57 L-16 56Z",coat,2)
-
-
 def _hills(c,n,night=0):
     rng=Random(721)
     cloud = 0x5F585D
@@ -210,13 +175,13 @@ def _ridge(c,x,y,size,seed):
 
 
 def _reflection_village(c):
-    box(c,-240,-113,1760,821,wash(0,-18,0,532,0xD8D2D0,W,0xC4BDBE,0xF2EEEE))
-    for i,(x,y,s) in enumerate(((81,-44,1.36),(214,-65,1.43),(395,-39,1.48),
-                               (634,11,1.13),(1011,87,.51),(1224,36,.88))):
+    box(c,-240,-113,1900,821,wash(0,-18,0,532,0xD8D2D0,W,0xC4BDBE,0xF2EEEE))
+    for i,(x,y,s) in enumerate(((81,-79,1.57),(214,-62,1.52),(395,-58,1.53),
+                               (619,-61,1.29),(1011,84,.51),(1172,142,.24))):
         _ridge(c,x,y,s,65+i)
         bloom(c,x+23,y+89,149,0x534D52,72)
-    for i,(x,y,r) in enumerate(((102,242,1.31),(239,243,.91),(560,197,.45),
-                               (753,220,1.1),(1069,249,.64))):
+    for i,(x,y,r) in enumerate(((44,230,1.39),(175,194,1.08),(565,301,.43),
+                               (729,231,.76),(656,293,.86))):
         with place(c,x,y,r):
             shape(c,"-81 -15 L0 -63 L94 -23 L95 51 L-85 49Z",0xEEEAE9,1)
             mark(c,"-127 -9 L-57 -57 L17 -69 L107 -8 L36 -12 L-17 -51 L-64 -8Z",INK)
@@ -226,108 +191,78 @@ def _reflection_village(c):
         hair(c,(x,y+81,x+39,y+9,x-21,y-52,x-94,y-93),INK,9,2,171)
         for j in range(16):
             _spatter(c,x+67*sin(j*6.7)-36,y-61+38*cos(j*2),25,0xEF909F,91,j)
+    for x,y in ((301,267),(356,282),(493,280)):
+        hair(c,(x,y,x+5,y-77,x+15,y-8,x+36,y-92),INK,12,2,147)
+        hair(c,(x,y-12,x-4,y-56,x-31,y-15,x-23,y-76),INK,5,2,185)
+        for j in range(20):
+            _spatter(c,x+47*sin(j*1.7),y-69+29*cos(j*2),17,0xEF738F,81,j)
+    # Leave individual blossoms in the pink wash and let their stems break it.
+    for x,y in ((86,74),(314,225),(385,212),(509,215),(644,229)):
+        for j in range(17):
+            u,v=x+57*sin(2.37*j),y+31*cos(1.7*j)
+            hair(c,(x,y+46,x-7,y+25,u,v+17,u,v),INK,3,1,127)
+            for k in range(5):
+                oval(c,u+13*cos(5*k+j),v+12*sin(k*4),2+j%4,1.8+k*.39,0xDB566F,153)
+    for j in range(12):
+        y=224+8*j
+        hair(c,(950,y,1287,y-7,1184,y+22,1573,y+3),INK,3+j%4,2,56)
+    for j in range(9):
+        x=268+54*j
+        y=526-10*j-18*sin(.5*j)
+        oval(c,x,y,41,9,INK,168)
+        hair(c,(x-64,y+1,x-26,y-13,x,y+26,x+58,y),K,8,2,58)
     for j in range(8):
         x=24+191*j
         hair(c,(x-149,343,x,302,x+142,338,x+167,301),INK,28,2,79)
         hair(c,(x-78,433+37*sin(j),x+26,378,x+71,449,x+101,390),K,24,1,76)
-    box(c,-149,-85,1588,766,0xDED6D2,49)
-    for j,(x,y,s) in enumerate(((141,243,.57),(224,238,.59),(285,341,.67),
-                                (405,287,.67),(503,205,.4),(1032,271,.49),
-                                (1130,362,.65),(1269,298,1.09))):
-        _person(c,x,y,s,.4*j,old=j==6,reach=.38+.43*sin(j*5),flip=j>4,happy=True)
-
-
-def _kindness(c,t):
-    # The helper bends towards the bowl, with her near hand beneath the elbow.
-    with place(c,883,154,1,-17):
-        dress=wash(-101,66,147,252,0xB8AAAA,W,0xD4CFCE)
-        oval(c,38,-47,37,35,K)
-        shape(c,"-70 44 Q24 30 64 67 Q113 88 96 246 L33 439 L-143 415Z",dress,4)
-        mark(c,"-50 57 L-38 166 L41 48 L83 55 L-5 202 L-16 398 L-91 410 L-78 158Z",
-             0x433D43)
-        oval(c,-7,0,54,68,K)
-        shape(c,"-58 -13 Q-61 35 -35 57 Q-13 74 20 48 L38 -3 Q-8 -39 -58 -13Z",SKIN,3)
-        for x in (-41,-10):
-            hair(c,(x-10,3,x,-4,x+7,-6,x+11,-1),K,3,2)
-            oval(c,x,6,3.6,5,K)
-            oval(c,x,18,9,5,RED,39)
-        hair(c,(-41,33,-38,38,-28,39,-19,31),K,2)
-        hair(c,(9,-41,53,-13,9,4,53,37),K,14,2)
-        hair(c,(-28,-42,28,-72,-13,-8,34,4),K,11,2)
-        hair(c,(-32,-47,7,-58,22,-16,42,-22),W,3,2,145)
-        hair(c,(-2,-52,15,-73,48,-54,64,-66),0x69626A,7,1)
-        shape(c,"3 57 Q24 82 -21 132 L-11 148 Q23 118 43 55Z",W,2)
-        hair(c,(64,101,61,230,-31,224,36,343),INK,4,1)
-    with place(c,757,286+3*sin(t*3)):
-        shape(c,"-46 -8 Q-132 -11 -127 126 Q-105 186 64 143 L107 114 Q79 -14 14 -11Z",
-              wash(-113,37,91,118,0x28252D,0x58535B,0x35323A),4)
-        shape(c,"-33 145 Q-6 92 65 73 Q86 53 81 10 Q139 41 109 128 L108 318 "
-              "L-68 312 L-2 165Z",W,4)
-        with place(c,8,-14,1,11):
-            oval(c,-4,0,61,67,INK)
-            shape(c,"-37 17 Q-36 -61 0 -68 Q52 -63 46 0 Q55 13 22 41 Q-12 81 -48 34Z",
-                  wash(0,-50,12,66,0xC09D8F,0xDDC8BE),3)
-            for x in (-22,13):
-                oval(c,x,-3,9,4,W,195)
-                hair(c,(x-9,11,x-4,5,x+3,5,x+11,10),K,3)
-            mark(c,"-9 19 Q-21 24 -8 24 M-19 33 Q-9 39 1 32",K,2)
-        shape(c,"-100 123 Q-77 91 -63 96 L-45 119 L-92 147Z",SKIN,3)
-        shape(c,"-113 103 Q-68 93 -15 111 L-19 173 Q-110 162 -113 103Z",0x857678,4)
-        hair(c,(-104,116,-49,118,-30,113,-13,111),INK,5)
-        shape(c,"-5 63 Q30 35 57 68 Q97 116 38 173 Q-9 188 -37 160 "
-              "L-31 117 Q15 106 -5 63",wash(8,29,41,162,0x58555A,0x322F36),3)
-        shape(c,"-30 124 Q-52 112 -52 130 L-76 141 Q-91 152 -64 158 "
-              "Q-74 168 -43 166 L-25 155Z",0xDDC1B6,2)
-        mark(c,"-64 150 L-50 143 M-66 157 L-45 152",INK,1.7)
-        shape(c,"-99 69 Q-129 77 -115 113 L-88 109 L-80 82Z",0xD7BFB3,2)
-        hair(c,(-57,12,-75,17,-23,53,-24,89),0x9E9191,7,2)
-        hair(c,(-64,21,-17,47,-54,77,-55,92),0x8D8384,4,1)
-        hair(c,(-96,166,-94,138,-70,89,-44,90),INK,4,1)
-        hair(c,(-37,170,-51,210,-44,248,-72,253),0x9C9598,3,2)
-    shape(c,"967 208 Q1034 333 846 395 L825 338 Q905 315 911 223Z",W,4)
-    shape(c,"835 329 Q809 304 790 322 L803 327 Q777 330 790 337 "
-          "Q778 343 792 351 L839 366Z",SKIN,3)
-    mark(c,"796 331 L815 337 M794 343 L811 346",INK,2)
+    box(c,-149,-85,1770,766,0xDED6D2,49)
 
 
 def _whorl(c,n):
-    t=n/30
     focus=ease((n-2065)/26)
     # The village drifts behind the iris as focus leaves the two figures.
     # Only this depth plane goes soft. The strokes reflected on the eye stay sharp.
-    layer=sk.Surface(1280,540) if focus else None
+    # At delivery keep the reflection at target resolution into the blur.
+    scale=2 if c.image.width()>1280 else 1
+    layer=sk.Surface(1280*scale,540*scale) if focus else None
     scene=layer.getCanvas() if layer else c
-    travel=ease((n-2010)/70)
-    with place(scene,-105*travel,-8+5*travel):
+    if layer:
+        scene.scale(scale,scale)
+    travel=(n-2010)/70
+    with place(scene,-203*travel,0):
         _reflection_village(scene)
-        with place(scene,102,29,.92):
-            _kindness(scene,t)
+        activity(scene,n)
+        kindness(scene,n)
     if layer:
         image=layer.makeImageSnapshot()
-        pixels=np.frombuffer(image.bits(),np.uint8).reshape(540,1280,4)
-        cv.GaussianBlur(pixels,(0,0),3.9*focus+.12,dst=pixels)
-        c.drawImage(image,0,0)
-    box(c,0,0,1280,540,0x474249,73*ease((n-2043)/41))
+        pixels=np.frombuffer(image.bits(),np.uint8).reshape(540*scale,1280*scale,4)
+        cv.GaussianBlur(pixels,(0,0),scale*(2.7*focus+.12),dst=pixels)
+        c.drawImageRect(image,sk.Rect.MakeWH(1280,540))
+    box(c,0,0,1280,540,0x474249,51*ease((n-2043)/41))
     if n<2054:
         warmth=sin(pi*ease((n-2010)/38))
-        for x,y in ((119,282),(239,274),(305,388),(412,352),(854,203),(784,288)):
-            bloom(c,x-23*travel,y,146,SUN,145*warmth)
+        for x,y in ((143,296),(230,309),(311,389),(449,342),(891,225),(793,315),(1053,326),(1247,320)):
+            bloom(c,x-203*travel,y,146,SUN,182*warmth)
     if n>=2094:
         return
     for i in range(51):
-        u=ease((n-2010-i%11*2)/51)
+        u=ease((n-2024-i%11)/32)
         a=(n-2006)*.074+i*2.4
-        x=(1-u)*(72+201*(i%6)) + u*(640+(380+115*cos(i))*cos(a))
-        y=(1-u)*(344+51*sin(i)) + u*(225+(255+59*cos(i))*sin(a))
+        rise=ease((n-2024-i%7)/22)
+        x=(1-u)*((145,312,463,780,909,1102,1254)[i%7]-203*travel+61*cos(4*i)) + u*(640+(380+115*cos(i))*cos(a))
+        y=(1-u)*((309,380,370,320,243,345,377)[i%7]+93*sin(5*i)-290*rise) + u*(225+(255+59*cos(i))*sin(a))
         if n>2010+i%11*2:
-            with place(c,x,y,.75+.32*cos(i),a*57+84):
-                rgb=(SUN,0xFFE6A1,0xFFF6AF,0xFED098)[i%4]
+            angle=57*a+84
+            release=-33+360*round((57*((2052-2006)*.074+i*2.4)+117)/360)
+            weight=rise*(1-ease((n-2052)/20))
+            with place(c,x,y,(.44+.45*rise)*(.98+.32*cos(i)),angle+(release-angle)*weight):
+                rgb=(SUN,0xFFE6A1,0xFFF6AF,0xFFF0A4)[i%4]
                 bloom(c,0,0,67,rgb,140)
                 hair(c,(18,0,-1,-11,-58,-9,-115,17),rgb,28,1,177)
                 oval(c,12,-2,15,10,rgb,182)
                 hair(c,(-20,-7,-34,-11,-62,-7,-88,6),W,5,2,139)
     if n>=2074:
-        width = key(n,(2074,0),(2082,21),(2087,52),(2092,65))
+        width = key(n,(2074,0),(2080,29),(2087,52),(2092,65))
         with place(c,641,232,1,(n-2074)*8):
             for j in range(4):
                 d=7*sin(2*j)
@@ -675,12 +610,7 @@ def _change(c,n):
         return
     if n<2390:
         bloom(c,658,433,282,W,104)
-    # A staggered retreat into the foreground makes the lunge read at scale.
-    for i,(x,y,a) in enumerate([(115,315,2.9),(362,375,1.11),(686,431,.91),
-                               (925,347,1.21),(1201,277,2.85)]):
-        pace=ease((n-2370-i*2)/25)
-        _person(c,x+(1-pace)*134*sin(i*4),y+31*sin(n*.31+i)+99*(1-pace),a*(.34+.52*pace),
-                n/27,old=i==2,back=n<2385,reach=.39,flip=i>2)
+    valley(c,n)
     if n>=2406:
         box(c,0,0,1280,540,INK,64*ease((n-2406)/4))
 
@@ -704,10 +634,7 @@ def _ruse(c,n):
             _hills(c,n,.65)
         for i in range(4):
             hair(c,(-70,450+i*51,252,579,496,411,1424,354+i*71),INK,64,2,85)
-        if n<2472:
-            for i in range(3):
-                _person(c,310-i*128-((n-2411)*4.1),363+42*sin(i),.69,n/30,reach=.81,flip=True)
-        elif n<2513:
+        if 2472<=n<2513:
             for j in (-1,1):
                 with place(c,640,271,1,flip=j<0):
                     for i in range(4):
@@ -722,13 +649,15 @@ def _ruse(c,n):
         u=ease((n-2411)/17)
         hair(c,(256+1022*u,-42+399*u,935,117,582,109,-176,279),K,111,3)
     if 2420<=n<2470:
-        x=key(n,(2420,1352),(2429,967),(2441,592),(2456,654),(2463,27),(2470,-905))
+        x=key(n,(2420,1352),(2429,967),(2441,706),(2456,739),(2463,27),(2470,-905))
         y=key(n,(2420,137),(2428,423),(2441,286),(2457,321),(2464,-65))
         leap=key(n,(2423,.46),(2433,.78),(2444,1.03),(2455,1.06),(2463,1.33))
         beast(c,x,y,leap,t=n/30,side=-1,tilt=key(n,(2427,-23),(2441,-24),(2455,2),(2464,22)),
               stride=ease((n-2445)/10),openjaw=key(n,(2432,0),(2440,1),(2446,1),(2452,.04)))
         for j in (-1,1):
             hair(c,(x+737*j,38,x+355*j,212,x+459*j,298,x+239*j,407),W,22,4,198)
+    if n<2472:
+        chase(c,n)
     if 2508<=n<2548:
         # Following the stroke into the sky, the distant ridge drops away.
         a=key(n,(2508,0),(2512,1),(2518,.71),(2538,.5),(2547,0))
@@ -770,18 +699,21 @@ def _ruse(c,n):
         beast(c,647,y,size,t=n/30,openjaw=ease((n-2556)/6))
         box(c,0,0,1280,540,0x201F24,49)
         if n>=2548:
-            for j in (3,2,4,1,5,0,6):
-                x=86+181*j
-                dx=x-640
-                scale=.55+1.97*(abs(dx)/560)**1.57
-                jump=ease((n-2558+j%3)/9)
-                y=554-scale*62+26*sin(j+n*.18)+193*(1-ease((n-2548)/5))
-                _person(c,x+dx*jump*.49,y-63*jump,scale*(1+.67*jump),n/25,
-                        back=True,reach=1.37*ease((n-2554)/11))
+            retreat(c,n)
         if n>=2563:
             for j in range(22):
                 with place(c,645,251,1,j*16):
-                    hair(c,(718,0,516,8,392,-4,240,0),W,37,4,62)
+                    hair(c,(718,0,516,8,392,-4,240,0),W,31,4,49)
+            # Sample the outward camera rush around the muzzle. The sleeve at
+            # the edge travels farther during the exposure than the teeth.
+            opening=key(n,(2563,0),(2566,.034),(2570,.048),(2575,.032),(2580,.021))
+            if opening:
+                field=c.image.copy()
+                count=10 if field.width()==1280 else 19
+                for j in range(1,count+1):
+                    d=opening*j/count
+                    rect=sk.Rect.MakeXYWH(-644*d,-244*d,1280*(1+d),540*(1+d))
+                    c.drawImageRect(field,rect,ink=sk.Paint(Alphaf=1/(j+.38*count)))
 
 
     if n<2548:

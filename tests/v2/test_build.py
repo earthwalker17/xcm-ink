@@ -49,20 +49,26 @@ def test_mane_crosses_the_frame_before_the_change():
 
 
 def test_all_seven_villagers_react(monkeypatch):
-    from xcm.v2.shots import power
+    from xcm.v2.characters import retreat
     init_cpu()
-    positions=[]
-    person=power._person
+    poses = {}
+    person = retreat._villager
 
-    def record(canvas,x,*args,**kwargs):
-        if kwargs.get("back"):
-            positions.append(x)
-        return person(canvas,x,*args,**kwargs)
+    def record(canvas, x, y, size, angle, style, brace, wind, flick):
+        poses[style] = (x, y, size, angle)
+        return person(canvas, x, y, size, angle, style, brace, wind, flick)
 
-    monkeypatch.setattr(power,"_person",record)
-    render.Stage(False).frame(2555,subtitles=False)
+    monkeypatch.setattr(retreat, "_villager", record)
+    stage = render.Stage(False)
+    stage.frame(2555, subtitles=False)
+    positions = [p[0] for p in poses.values()]
     assert len(set(positions)) == 7
-    assert min(positions)<128 and max(positions)>1152
+    assert min(positions) < 128 and max(positions) > 1152
+    before = poses.copy()
+    poses.clear()
+    stage.frame(2567, subtitles=False)
+    assert poses.keys() == before.keys()
+    assert all(p != before[style] for style, p in poses.items())
 
 
 def test_private_files_never_enter_signature(tmp_path,monkeypatch):
