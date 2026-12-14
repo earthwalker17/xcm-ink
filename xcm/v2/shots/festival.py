@@ -92,7 +92,7 @@ def _coil(c,n):
             c.drawPath(p,paint(GOLD,87,3))
     if 2794<=n<=2862:
         from xcm.v2.characters.nian import beast
-        s=key(n,(2794,.09),(2800,.19),(2815,.21),(2834,.116),(2862,.14))
+        s=key(n,(2794,.09),(2800,.18),(2815,.225),(2834,.112),(2862,.089))
         x=key(n,(2794,797),(2804,824),(2818,625),(2832,652))
         y=key(n,(2794,465),(2801,286),(2818,219),(2832,254))+9*sin(n*.91)
         with place(c,x,y,s,9*sin(n*.29)):
@@ -103,6 +103,8 @@ def _coil(c,n):
                 for side in (-1,1):
                     dot(c,side*124,230+45*side*sin(n),37,68,INK)
                     dot(c,side*183,61-55*side*sin(n),53,37,INK)
+                from xcm.v2.characters.prowl import mane
+                mane(c,n/30,.34)
                 for j in range(19):
                     angle=j*2*pi/19
                     dot(c,177*cos(angle),-49+142*sin(angle),63,58,0x3B353E)

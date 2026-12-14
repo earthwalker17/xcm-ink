@@ -180,8 +180,8 @@ def _calamity(c,n):
         _bestiary(c,n)
     mist(c,640,656,970,372,W,188)
     if n>1080:
-        at(c,700,550,.24)
-        beast(c,0,667-540*ease(n,1080,1106),1,
+        at(c,894,433,.45)
+        beast(c,0,64+439*ease(n,1086,1107),1,
               t=n/30,tilt=-12,side=-1,openjaw=.4)
         c.restore()
 

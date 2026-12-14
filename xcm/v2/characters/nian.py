@@ -4,6 +4,7 @@ from math import sin, cos
 from xcm.engine.brush import place
 from .strokes import K, W, RED, GOLD, wash, mix, mark, shape, oval, bloom, hair
 from .portrait import face
+from . import prowl
 from .gesture import costume, hands
 
 PEARL = 0xC2CDCF
@@ -141,44 +142,21 @@ def _beast_body(c,t,side):
     fur = wash(-35, 181, -57, 559, 0x666565, SLATE, 0x2A3235)
     shadow = wash(-130, 287, -62, 542, INK, 0x7A777A)
     tail = (x-71,91,x-419,17,x-312,334,x-569+48*flex,296+70*flex)
-    hair(c, tail, INK, 27, 4)
-    _flame(c, tail[-2],tail[-1],t)
+    if side:
+        hair(c, tail, INK, 27, 4)
+        _flame(c, tail[-2],tail[-1],t)
     _limb(c, x+57, 132, 19*flex, shadow)
     if side:
         _limb(c,37+78*abs(side),163,-16+13*flex,shadow)
     oval(c, x, 119, 203, 159, shadow)
     shape(c, f"124 4 Q-4 -108 {x} -25 C{x-240} -43 {x-226} 205 {x-139} 244 "
           f"Q{x} 209 -13 293 Q193 300 124 4Z",fur,7)
-    _limb(c,x-110,158,9-23*flex,fur)
-    _limb(c,-200+148*abs(side),178,11-22*flex,fur)
-    if not side:
-        _limb(c,200,178,-13+22*flex,fur)
+    if side:
+        _limb(c,x-110,158,9-23*flex,fur)
+        _limb(c,-200+148*abs(side),178,11-22*flex,fur)
     _flame(c, x-167,242,t+1,.95)
     _flame(c, 148,240,t+3,1.2)
     c.restore()
-
-
-def _mane(c,t,side):
-    ripple = sin(8*t)
-    for i in (-1,1):
-        c.save()
-        c.scale(i,1)
-        for j in range(7):
-            c.save()
-            c.rotate(-76+j*27 + sin(6*t+i+j)*4)
-            c.translate(125, -14)
-            c.scale((1+.11*sin(i*j)-.23*side*i) * (1-.1*abs(j-3)),1)
-            shade = wash(8,-62,158,96,INK,0x595055 if j%2 else 0x474344,K)
-            mark(c, "-116 -112 Q99 -91 83 10 Q31 85 -39 88Z")
-            shape(c, "-12 77 C-134 -21 41 -176 116 -81 Q182 1 241 -54 Q231 29 139 5 "
-                  "Q81 -9 81 23 Q136 11 141 87 Q87 39 36 83 Q8 98 -12 77Z",
-                  shade,7)
-            hair(c,(2,48,2,-38,193,102,231,-49+17*ripple),GOLD if j%3==1 else INK,8,3,158)
-            mark(c, "24 69 C118 24 38 -86 -6 -18 Q-29 16 5 29 Q24 34 24 5 "
-                 "Q16 28 2 11 Q-10 -25 19 -20 C56 -16 64 36 24 69")
-            hair(c, (23, -76,118,-156,188,-19,201,-144+ripple*15),K,12,5)
-            c.restore()
-        c.restore()
 
 
 def _feral(c,t,side,openjaw):
@@ -211,7 +189,7 @@ def _feral(c,t,side,openjaw):
              "M12 -46 Q60 -86 48 -122 Q69 -81 12 -46 M84 36 Q132 13 131 -16 "
              "Q148 29 107 39 Q89 46 89 83Z")
         c.restore()
-    mark(c, "0 -190 L16 -82 L0 -52 L-16 -82Z",RED)
+    mark(c, "0 -175 C3 -113 22 -112 0 -65 C-22 -112 -3 -123 0 -175Z",RED)
     mark(c,"0 -53 L13 -40 L0 -25 L-13 -40Z",0xFFF5C0)
     c.restore()
     c.save()
@@ -219,14 +197,14 @@ def _feral(c,t,side,openjaw):
     c.scale(1-.32*abs(side),1)
     c.save()
     c.translate(0,100)
-    c.scale(1, .80+.83*openjaw)
-    shape(c, "-87 0 Q-88 115 -61 112 L4 109 Q63 129 77 97 L87 0Z",slate,7)
+    c.scale(1+.38*openjaw, .65+1.12*openjaw)
+    shape(c, "-87 0 Q-88 115 -61 112 L4 110 Q63 129 77 97 L87 0Z",slate,7)
     mark(c,"-80 0 L81 0 L64 96 L-70 99Z",K)
     mark(c,"-60 9 Q-32 81 0 40 Q25 63 58 14 L59 97 L-66 93Z",0x9EBEC7)
     for j in range(7):
         x=-75+j*21
-        a = 55 if j in (0,6) else 40
-        shape(c, f"{x} 8 Q{x+2} {a-5} {x+13} {a} L{x+24} 9Z",W,3)
+        a = 59 if j in (0,6) else 37+6*cos(j*4)
+        shape(c, f"{x} 8 Q{x+2} {a-5} {x+13} {a} Q{x+13} 24 {x+24} 9Z",W,3)
         if j<6:
             shape(c,f"{x+10} 92 L{x+19} {97-a} L{x+35} 89Z",W,3)
     c.restore()
@@ -242,18 +220,29 @@ def _feral(c,t,side,openjaw):
     c.restore()
 
 
-def beast(c,x,y,s=1,*,t=0,tilt=0,side=0,openjaw=0,full=True):
+def beast(c,x,y,s=1,*,t=0,tilt=0,side=0,openjaw=0,full=True,stride=0,rear=0):
     """The beast shares Nian's forehead sigil and hooked, flaring eye line."""
     c.save()
     c.translate(x,y)
     c.rotate(tilt)
     c.scale(s,s)
-    if full:
-        _beast_body(c,t,side)
-    c.translate(-77*side,0)
-    _mane(c,t,side)
-    c.translate(34*side,0)
-    _feral(c,t,side,openjaw)
+    if abs(side) >= .86:
+        with place(c,flip=side<0):
+            if full:
+                prowl.flank(c,t,stride,rear)
+            prowl.profile(c,t,openjaw)
+    else:
+        if full:
+            _beast_body(c,t,side)
+        c.translate(-77*side,0)
+        prowl.mane(c,t,side)
+        c.translate(34*side,0)
+        _feral(c,t,side,openjaw)
+        if full and not side:
+            for direction in (-1,1):
+                with place(c,flip=direction<0):
+                    prowl._leg(c,259,48,-8, wash(179,70,266,313,0x323238,SLATE,0x414045),.09)
+
     c.restore()
 
 

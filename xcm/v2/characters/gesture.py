@@ -56,7 +56,7 @@ def _fingers(c, grip, skin):
 def _open(c, skin, inward):
     # The palm turns edge-on as the forearm crosses the breastplate.
     c.save()
-    c.scale(1-.34*inward,1)
+    c.scale(1-.22*inward,1)
     shape(c,"10 -21 Q28 -31 51 -48 Q74 -59 58 -32 L12 14Z",skin,2.5)
     shape(c, "-37 16 L-47 -50 Q-52 -71 -53 -92 C-55 -116 -37 -107 -34 -81 "
           "L-28 -53 Q-32 -88 -30 -119 C-27 -155 -11 -129 -10 -108 "
@@ -124,8 +124,8 @@ def hands(c, reach, shade):
                 with place(c,x,y+4,flip=True):
                     _prayer(c,skin)
                 continue
-            inward = ease((x+260)/153) if reach.lift else 0
-            dx = 31-7*inward if reach.lift else 39
+            inward = ease((x+298)/181) if reach.lift else 0
+            dx = 36-5*inward if reach.lift else 39
             dy = 20*inward
             shape(c,f"{ex-40} {ey} Q{ex-37} {ey+49} {ex+42} {ey} "
                   f"Q{ex+44} {y+83} {x+dx} {y+dy} L{x-dx} {y-dy} "
