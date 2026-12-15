@@ -1,14 +1,12 @@
 """Nian in human and animal poses. Local origin at the bridge of the nose."""
-from math import sin, cos
+from math import sin
 
 from xcm.engine.brush import place
-from .strokes import K, W, RED, GOLD, wash, mix, mark, shape, oval, bloom, hair
+from .strokes import K, W, wash, mix, mark, hair
 from .portrait import face
-from . import prowl
+from . import lion, prowl
 from .gesture import costume, hands
 
-PEARL = 0xC2CDCF
-SKIN = 0xF3E6E4
 INK = 0x302B34
 
 
@@ -123,154 +121,20 @@ def _locks(c, t, wind, glow, back=False, turn=0, prayer=False):
         hair(c,(0,-192,-1,-242,-54,-262,-85+14*sin(t*3),-234),black,10,2)
 
 
-SLATE = 0x4D555A
 FIRE = 0x98EEEE
 
 
-def _flame(c, x, y, t, scale=1):
-    c.save()
-    c.translate(x,y)
-    c.scale(scale, scale)
-    c.rotate(13*sin(t*7))
-    mark(c, "0 0 Q25 -19 12 -59 Q27 -38 31 -80 C46 -86 21 -123 76 -155 "
-         "Q43 -124 78 -122 C52 -101 111 -81 92 -45 Q74 -71 73 -67 Q86 -27 32 -31 "
-         "Q76 -65 58 -77 Q66 -47 0 0", FIRE, a=167)
-    c.restore()
-
-
-def _limb(c, x, y, angle, soot):
-    c.save()
-    c.translate(x,y)
-    c.rotate(angle)
-    shape(c, "-69 0 Q-46 -86 42 -66 Q115 -18 63 86 Q27 166 34 252 Q64 264 38 291 "
-          "Q11 326 -53 302 Q-97 278 -54 234 Q-69 151 -78 110 Q-102 44 -69 0Z",soot,7)
-    for i in range(3):
-        x = -54+32*i
-        shape(c, f"{x} 254 Q{x-9} 292 {x+10} 309 L{x+16} 289",
-              INK,4)
-    mark(c,"-69 28 C10 36 -40 128 11 116 Q37 113 26 94 Q18 82 10 98 "
-         "C11 93 27 100 13 109 Q-8 112 -20 66 Q-36 23 -69 28", GOLD, a=179)
-    c.restore()
-
-
-def _beast_body(c,t,side):
-    c.save()
-    if side<0:
-        c.scale(-1,1)
-    # Side view lengthens the torso and exposes the far hind leg.
-    x = -400*abs(side)
-    flex = sin(8*t)
-    fur = wash(-35, 181, -57, 559, 0x666565, SLATE, 0x2A3235)
-    shadow = wash(-130, 287, -62, 542, INK, 0x7A777A)
-    tail = (x-71,91,x-419,17,x-312,334,x-569+48*flex,296+70*flex)
-    if side:
-        hair(c, tail, INK, 27, 4)
-        _flame(c, tail[-2],tail[-1],t)
-    _limb(c, x+57, 132, 19*flex, shadow)
-    if side:
-        _limb(c,37+78*abs(side),163,-16+13*flex,shadow)
-    oval(c, x, 119, 203, 159, shadow)
-    shape(c, f"124 4 Q-4 -108 {x} -25 C{x-240} -43 {x-226} 205 {x-139} 244 "
-          f"Q{x} 209 -13 293 Q193 300 124 4Z",fur,7)
-    if side:
-        _limb(c,x-110,158,9-23*flex,fur)
-        _limb(c,-200+148*abs(side),178,11-22*flex,fur)
-    _flame(c, x-167,242,t+1,.95)
-    _flame(c, 148,240,t+3,1.2)
-    c.restore()
-
-
-def _feral(c,t,side,openjaw):
-    slate = wash(-53,-133,127,165,0x454C53,0x66656A,0x959499)
-    dx=side*76
-    shape(c,"0 -203 C189 -240 200 -87 159 40 Q133 84 92 88 Q90 129 63 142 "
-          "Q0 167 -59 139 Q-117 127 -103 79 Q-198 65 -158 -96 Q-132 -238 0 -203Z",
-          slate, 8)
-    c.save()
-    c.translate(dx*.49, 0)
-    for i in (-1, 1):
-        c.save()
-        c.scale(i*(1-.18*side*i),1)
-        shape(c,"57 -144 C21 -316 213 -224 174 -325 Q224 -292 177 -248 "
-              "C155 -218 103 -223 105 -155 Q94 -125 57 -144Z",
-              wash(50,-236,122,-170,W,0xADA29C,0xF5EAEA),9)
-        hair(c, (57,-146,47,-244,166,-195,168,-265),GOLD,9,3,187)
-        shape(c,"107 -92 Q205 -75 210 -194 Q199 -155 171 -168 Q120 -185 111 -132",
-              SLATE, 7)
-        mark(c, "201 -169 Q178 -104 157 -127 Q143 -141 161 -149 Q143 -153 142 -135 "
-             "Q142 -99 184 -126Z")
-        mark(c, "13 2 Q61 -66 137 -42 C117 36 55 30 13 2",K)
-        mark(c, "60 23 Q102 25 118 -23 Q113 33 60 23",RED)
-        mark(c, "41 -5 Q82 -16 96 -42 Q82 24 41 7", 0xFFFABD)
-        bloom(c,73,0,64,0xFFF69C,125)
-        shape(c,"37 2 C-13 -7 18 -76 63 -67 Q87 -67 94 -93 Q102 -65 142 -77 "
-              "Q124 -32 88 -37 C56 -46 71 11 37 2Z",
-              wash(63,-74,45,-5,INK,0x645B58),7)
-        mark(c,"31 0 Q56 7 57 -25 Q53 -40 41 -29 Q62 -22 36 -5Z "
-             "M12 -46 Q60 -86 48 -122 Q69 -81 12 -46 M84 36 Q132 13 131 -16 "
-             "Q148 29 107 39 Q89 46 89 83Z")
-        c.restore()
-    mark(c, "0 -175 C3 -113 22 -112 0 -65 C-22 -112 -3 -123 0 -175Z",RED)
-    mark(c,"0 -53 L13 -40 L0 -25 L-13 -40Z",0xFFF5C0)
-    c.restore()
-    c.save()
-    c.translate(dx,0)
-    c.scale(1-.32*abs(side),1)
-    c.save()
-    c.translate(0,100)
-    c.scale(1+.38*openjaw, .65+1.12*openjaw)
-    shape(c, "-87 0 Q-88 115 -61 112 L4 110 Q63 129 77 97 L87 0Z",slate,7)
-    mark(c,"-80 0 L81 0 L64 96 L-70 99Z",K)
-    mark(c,"-60 9 Q-32 81 0 40 Q25 63 58 14 L59 97 L-66 93Z",0x9EBEC7)
-    for j in range(7):
-        x=-75+j*21
-        a = 59 if j in (0,6) else 37+6*cos(j*4)
-        shape(c, f"{x} 8 Q{x+2} {a-5} {x+13} {a} Q{x+13} 24 {x+24} 9Z",W,3)
-        if j<6:
-            shape(c,f"{x+10} 92 L{x+19} {97-a} L{x+35} 89Z",W,3)
-    c.restore()
-    shape(c,"-90 53 Q-129 124 0 108 Q133 125 89 55 Q70 36 35 50 Q0 9 -32 50 "
-          "Q-78 42 -90 53",slate,6)
-    shape(c,"-38 57 Q0 1 38 57 L38 87 L-38 84Z",slate,5)
-    mark(c, "-51 71 Q-37 40 0 70 Q33 37 52 68 C73 99 26 98 0 93 Q-58 109 -51 71")
-    for i in (-1,1):
-        c.save()
-        c.scale(i,1)
-        mark(c,"8 86 C14 63 45 61 36 79 Q34 87 22 81 C44 86 23 52 8 86",PEARL)
-        c.restore()
-    c.restore()
-
-
-def beast(c,x,y,s=1,*,t=0,tilt=0,side=0,openjaw=0,full=True,stride=0,rear=0):
-    """The beast shares Nian's forehead sigil and hooked, flaring eye line."""
-    c.save()
-    c.translate(x,y)
-    c.rotate(tilt)
-    c.scale(s,s)
-    if abs(side) >= .86:
-        with place(c,flip=side<0):
-            if rear>.58:
-                if full:
-                    prowl.rear_up(c,t,rear)
-                with place(c,0,0,1,7,flip=True):
-                    prowl.profile(c,t,openjaw)
-            else:
-                if full:
-                    prowl.flank(c,t,stride,rear)
-                prowl.profile(c,t,openjaw)
-    else:
+def beast(c,x,y,s=1,*,t=0,tilt=0,side=0,openjaw=0,full=True,lift=0):
+    """The nose bridge is the anchor in both views. Moving torsos use prowl.flank."""
+    with place(c,x,y,s):
         if full:
-            _beast_body(c,t,side)
-        c.translate(-77*side,0)
-        prowl.mane(c,t,side)
-        c.translate(34*side,0)
-        _feral(c,t,side,openjaw)
-        if full and not side:
-            for direction in (-1,1):
-                with place(c,flip=direction<0):
-                    prowl._leg(c,259,48,-8, wash(179,70,266,313,0x323238,SLATE,0x414045),.09)
-
-    c.restore()
+            prowl.front(c,t,openjaw)
+        with place(c,0,0,1,tilt):
+            if abs(side) >= .9:
+                with place(c,flip=side<0):
+                    lion.profile(c,t,openjaw,lift)
+            else:
+                lion.frontal(c,t,side,openjaw,lift)
 
 
 def girl(c,x,y,s=1,*,t=0,blink=0,gaze=0,tilt=0,glow=0,

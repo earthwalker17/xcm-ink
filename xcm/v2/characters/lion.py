@@ -208,4 +208,3 @@ def profile(c,t,jaw,lift=0):
         _curl(c,t,-1)
     with place(c,-72,174,.58,42,True):
         _curl(c,t,1)
-
