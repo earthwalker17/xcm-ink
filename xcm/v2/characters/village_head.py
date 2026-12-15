@@ -6,6 +6,7 @@ from math import cos, hypot, radians, sin
 from xcm.engine.canvas import Matrix, Path
 from xcm.engine.brush import ease, place
 from .strokes import K, RED, W, hair, mark, oval, wash
+from .silk import lock
 
 INK = 0x08070C
 SILVER = 0x86808A
@@ -23,7 +24,7 @@ class View:
         return x*cos(a) + z*sin(a), y*cos(b) + (depth-84)*sin(b)
 
     def socket(self, side):
-        x, y = self.project(49*side, 1, 87-9*ease((abs(self.yaw)-37)/46))
+        x, y = self.project(49*side, 1+12*self.profile, 87-19*self.profile)
         # Each lid follows its own tangent. The far lid vanishes behind the nose.
         lateral = cos(radians(self.yaw + 28*side))
         return x, y, max(0, lateral/.883)*(1-ease((abs(self.yaw)-75)/27))
@@ -42,9 +43,26 @@ class View:
 
     def jaw(self, side):
         return (self.contour(side, 39, 89, -47, 98),
-                self.contour(side, 72, 69, -29, 94),
-                self.contour(side, 94, 39, 17, 89),
-                self.contour(side, 111, 12, 63, 83))
+                self.contour(side, 72, 69, -33, 81),
+                self.contour(side, 94, 39, 1, 71),
+                self.contour(side, 112, 12, 48, 68))
+
+    @property
+    def profile(self):
+        return ease((abs(self.yaw)-35)/40)
+
+    @property
+    def relief(self):
+        """The bridge clears the far cheek, then vanishes behind the near cheek."""
+        return ease((abs(self.yaw)-46)/25)*(1-ease((abs(self.yaw)-86)/14))
+
+    def nose(self):
+        """Slide the nasal root and tip along the visible side of the head."""
+        side = -1 if self.yaw < 0 else 1
+        r = self.relief
+        root = self.contour(side, 13, 97, -49, 97-11*r)
+        tip = self.contour(side, 39+14*r, 89, -47, 96+5*r)
+        return root, tip
 
     def ear(self, side):
         return (self.project(side*87, 5, 5),
@@ -52,38 +70,60 @@ class View:
                 self.project(side*92, 39, -7))
 
 
+def _throat(c, view, hinge, weight):
+    """The shadow turns down the throat after leaving the underside of the chin."""
+    if view.yaw <= 28:
+        return
+    x, y = hinge
+    roll = ease((view.yaw-28)/39)
+    # The raised collar comes up earlier in the waking view than during the clasp.
+    drop = 28 if weight > 1 else 43
+    neck = (x-28*roll, y+drop)
+    bend = (x-15, y-1, neck[0]+3, neck[1]-14)
+    shade = Path().moveTo(x+53, y-9).lineTo(x, y)
+    shade.cubicTo(*bend, *neck)
+    shade.quadTo(x+22, y+drop-7, x+55, y+drop+2).close()
+    mark(c, shade, wash(x+19, y, x+38, y+drop, 0x221F29, 0x49434B, 0x8C858B), a=244*roll)
+    hair(c, (x, y, *bend, *neck), INK, 4.4*weight, 2, 240*roll)
+
+
 def _head(c, view, skin, weight):
     """Paint the head facing right. Return the mask for eyes and lips."""
-    profile = ease((view.yaw-44)/35)
-    relief = profile * (1-ease((view.yaw-89)/16))
+    profile, relief = view.profile, view.relief
     near, far = view.jaw(-1), view.jaw(1)
     part = view.project(0, -142, 78)
-    chin = view.project(0, 116, 77)
+    chin = view.project(0, 116, 57)
     temple = view.contour(-1, 0, 98, -51, 101)
-    bridge = view.contour(1, 0, 98, -51, 101)
-    x, y = far[0]
-    tip = x+14*relief, y
+    brow = view.contour(1, -54, 93, -47, 100)
+    root, tip = view.nose()
+    x, y = root
+    u, v = tip
     jaw_x, jaw_y = far[1]
-    # Below the cheekbone, uninterrupted sweeps meet in a short chin stroke.
-    outer = Path().moveTo(*bridge)
-    outer.cubicTo(bridge[0]-1, bridge[1]+16, x+4*relief, y-10, *tip)
-    outer.cubicTo(tip[0]+relief, y+4, x-1, y+9, x-3, y+11)
-    outer.quadTo(jaw_x+3-4*relief, jaw_y-7, jaw_x+relief, jaw_y-3)
-    outer.quadTo(jaw_x+2*relief, jaw_y, jaw_x-2, jaw_y+3)
-    outer.cubicTo(jaw_x-8, jaw_y+13, far[2][0]+4*profile, far[2][1]+6, *far[3])
-    outer.quadTo(chin[0]+2, chin[1], *chin)
+    # One convex forehead, a concave root and a short upturned tip. The lip
+    # notch comes out of the same curve when the nose passes the cheek.
+    outer = Path().moveTo(*brow)
+    outer.cubicTo(brow[0]+16-14*profile, brow[1]+29, x+1, y-18, *root)
+    outer.cubicTo(x-1, y+14, u+3-10*relief, v-8, *tip)
+    outer.cubicTo(u+2*relief, v+3, jaw_x+10-6*relief, jaw_y-13, jaw_x+3, jaw_y-7)
+    outer.cubicTo(jaw_x+1, jaw_y-4, jaw_x+3*relief, jaw_y-3, jaw_x, jaw_y)
+    outer.quadTo(jaw_x-4, jaw_y+3, jaw_x-4-2*relief, jaw_y+8)
+    outer.cubicTo(jaw_x-5-8*relief, jaw_y+18, far[2][0]+1, far[2][1]+11, *far[3])
+    outer.quadTo(chin[0]+6, chin[1], *chin)
     under = Path().moveTo(*chin)
-    under.quadTo(chin[0]-3, chin[1], *near[3])
-    under.cubicTo(near[2][0]-6, near[2][1]+2*profile, near[1][0]-8, near[1][1]+12, *near[0])
+    hinge = (near[2][0]+20*profile, near[2][1]+5+8*profile)
+    under.cubicTo(chin[0]-10, chin[1], near[3][0]-5, near[3][1], *hinge)
+    under.cubicTo(hinge[0]-21, hinge[1]-10+10*profile, near[1][0]-8, near[1][1]+12, *near[0])
     under.quadTo(temple[0]+1, temple[1]+18, *temple)
     outline = Path().addPath(outer, Matrix.Translate(0, 0))
     outline.value.connectPath(under.value)
     outline.cubicTo(temple[0]-10, -87, part[0]-87, -124, *part)
-    outline.quadTo(bridge[0]+28, -100, *bridge).close()
+    outline.quadTo(brow[0]-3, -100, *brow).close()
+    _throat(c, view, hinge, weight)
     mark(c, outline, skin)
-    mark(c, outer, K, weight*(2+profile), 223)
-    mark(c, under, K, 2*weight, 158-83*profile)
-    hair(c, (*near[3], chin[0]-2, chin[1]+1, chin[0]+2, chin[1]+1, *far[3]), K, 3*weight, 2)
+    mark(c, outer, K, 2*weight, 215)
+    mark(c, under, K, 2*weight, 158*(1-profile))
+    hair(c, (*hinge, near[3][0]-5, near[3][1], chin[0]-10, chin[1], *chin), K, 3*weight, 2)
+    hair(c, (*chin, chin[0]+8, chin[1], far[3][0]+3, far[3][1], *far[2]), K, 2.6*weight, 1)
     with place(c):
         c.clipPath(outline, doAntiAlias=True)
         hair(c, (*temple, *near[0], *near[1], *near[3]), 0xA27D82, 34, 2, 48*profile)
@@ -92,49 +132,39 @@ def _head(c, view, skin, weight):
 
 
 def mane(c, t, yaw, lag, wound):
-    """The roots turn with the skull. Longer locks follow the shoulders later."""
-    turn = sin(radians(yaw))
-    trail = sin(radians(lag))
-    with place(c, -30*turn, 0):
-        silk = wash(0, -87, 0, 323, INK, 0x28242D, 0x635C66, 0xABA4AB)
-        for side in (-1, 1):
-            with place(c, flip=side < 0):
-                narrow = max(0, side*turn)
-                c.scale(1-.76*narrow-.06*turn*side, 1)
-                mark(c, "-8 -172 C142 -194 147 -54 147 17 Q137 98 182 158 "
-                     "Q221 221 166 316 L-8 342Z", silk)
-                wind = 22*sin(3.6*t+side)-54*side*trail
-                # Pull the lower curls into a long S behind the raised arm.
-                drift = wind+22*sin(3*t+side)
-                end = 310+27*sin(t*3+2*side)
-                for i, (knots, width) in enumerate((
-                        ((71,20,153,125,289+wind,58,211+wind,239),113),
-                        ((112,-4,72,115,202+wind,169,262+wind,76),61),
-                        ((98,24,104,234,288+drift,101,225+drift,end+48),98),
-                        ((95,36,205,132,121+wind,297,253+wind,end-65),77),
-                        ((105,57,149,203,290+drift,146,261+drift,302),42),
-                        ((116,13,108,112,228+wind,189,259+wind,65),19))):
-                    x, y, u, v, a, b, r, h = knots
-                    if wound:
-                        h += 33
-                    if i==3 and side<0:
-                        r += 69
-                        h -= 43
-                    for d, w, color, alpha in (
-                            (0, 1.24, INK, 247), (-13, .49, SILVER, 82),
-                            (8, .38, INK, 219), (18, .07, SILVER, 134), (-15, .08, K, 229)):
-                        hair(c, (x, y+d, u+d, v, a+1.6*d, b+d,
-                                 r+d*.5, h+d*.7), color, width*w, 2, alpha)
-                hair(c, (102,-43,120,113,203+wind,11,191+wind,137), K, 43, 1)
-                hair(c, (130,-34,110,96,231+wind,52,203+wind,134), SILVER, 7, 2, 129)
-                hair(c, (135,43,201,149,165+drift,293,221+drift,end+85), K, 12, 2)
-                # The outer curl lifts clear of the main mass during the turn.
-                for offset, w, col, opacity in ((0, 84, INK, 240), (9, 34, SILVER, 80),
-                                                 (18, 15, K, 170), (-24, 8, K, 219)):
-                    hair(c, (132, 8, 177, 204+offset, 299+wind, 123+offset,
-                             309+wind, 67+offset), col, w, 2, opacity)
-                hair(c, (110, 11, 225, 20, 295+wind, 98, 261+wind, 197), K, 18, 2)
-                hair(c, (137, -70, 148, 62, 199, 13, 276+wind, 71), K, 40, 2)
+    """The roots travel with the crown. The shoulder curls see an earlier yaw."""
+    turn, trail = sin(radians(yaw)), sin(radians(lag))
+    with place(c, -27*turn, 0):
+        silk = wash(0, -73, 0, 387, INK, 0x332D34, 0x847D81, 0xC7BEC2)
+        for side in (-1,1):
+            with place(c,flip=side<0):
+                fold = max(0,side*turn)
+                drag = side*(turn-trail)
+                c.scale(1-.69*fold,1)
+                mark(c, "-11 -181 C142 -201 157 -75 146 8 Q136 87 186 184 "
+                     "C246 298 175 362 208 513 L-11 469Z",silk)
+                wind = 13*sin(t*2.76+side)-35*side*trail-42*drag
+                lag_y = 24*sin(t*2.76+side-1.24)+17*drag
+                tip = 359+lag_y+22*wound
+                # Leave paper in the crook between the nape and the shoulder.
+                lock(c,(91,-29,223,42,104,132,213,169,
+                        283+wind,194,294+wind,260,245+wind,tip),128,4+side,.33)
+                lock(c,(56,9,126,158,193+wind,136,249+wind,187,
+                        321+wind,252,229+wind,tip,267+wind,tip+93),77,9+side,.31)
+                lock(c,(100,-49,101,103,222+wind,111,252+wind,146,
+                        282+wind,178,324+wind,218,309+wind,291+lag_y),58,2+side,.52)
+                lock(c,(105,54,67,191,284+wind,294,351+wind,213+lag_y),
+                     82 if side<0 else 39,7+side,.67)
+                lock(c,(71,30,109,236,210+wind,392,298+wind,244+lag_y),
+                     81 if side<0 else 31,5,.44)
+                # The outer end flicks first, then the longer underside settles.
+                lock(c,(72,-78,140,-93,226,-102,257+wind*.37,22+lag_y*.43),81,6,.41)
+                lock(c,(89,-52,182,-55,189,-3,167,44,
+                        130,124,268+wind,168,285+wind,56+lag_y),74,8,.43)
+                lock(c,(78,-49,159,-106,258+wind*.4,12,217+wind,77+lag_y),59,1,.49)
+                hair(c,(101,-61,225,-90,270+wind,56,231+wind,81+lag_y),K,9,2)
+                hair(c,(112,35,193,168,368+wind,97,282+wind,51+lag_y),K,8,2)
+                hair(c,(147,45,130,222,377+wind,163,318+wind,230+lag_y),K,14,2)
 
 
 def _lid(c, blink, gaze, look, surprise, width, profile, prayer):
@@ -142,7 +172,7 @@ def _lid(c, blink, gaze, look, surprise, width, profile, prayer):
     open_eye = 1-blink
     upper = 8-(26+5*surprise)*open_eye
     lower = 8+(11+5*surprise)*open_eye
-    corner = -18+7*blink
+    corner = -18+7*blink+8*profile
     lash = (-31, 8, -17, upper-1, 17, upper+4*blink, 36, corner)
     if open_eye:
         opening = Path().moveTo(-31, 8).cubicTo(*lash[2:]).cubicTo(28, lower, -6, lower, -31, 8)
@@ -191,81 +221,96 @@ def _ear(c, t, view, side, skin, swing):
 
 
 def _crown(c, t, view, lag, close, direction):
-    """The part crosses the brow, then the near temple wipes across the eye."""
+    """Hair part and temple roots travel with the head. Tips follow the nape."""
     turn = sin(radians(view.yaw))
     behind = ease((view.yaw-69)/39)
-    profile = ease((view.yaw-35)/53)
+    profile = ease((view.yaw-28)/57)
     px, py = view.project(0, -137, 79)
-    for side in (-1, 1):
-        with place(c, px, py, flip=side < 0):
+    for side in (-1,1):
+        with place(c, px, py, flip=side<0):
+            near = side<0
             fold = side*turn
-            # Near locks wrap the skull. The distant tuft passes behind its arch.
-            scale = 1-.37*fold-.32*max(0, fold)*profile
-            c.scale(scale, 1-.33*max(0, fold)*profile)
-            tip = 120+56*max(0,-fold)
-            drop = 40*profile+48*behind if side<0 else -23*profile
-            u = tip+.52*lag*side
-            h = 106+drop
-            mark(c, f"-3 -3 C47 31 {tip-50} {h+4} {tip} {h} "
-                 f"Q{tip+56} -58 80 -66 Q33 -78 -3 -42Z", INK)
-            for j, (x, y, a, b, d, e, w) in enumerate((
-                    (49, -113, 122, 14, 164, -56, 83),
-                    (108, -79, 118, 122, 202, -36, 105),
-                    (66, 61, 176, 55, 214, 32, 76),
-                    (73, 86, 153, 39, 209, 113, 44))):
-                m = d + side*lag*.5 + 11*sin(t*3.3+side*direction+j)
-                n = e + 13*sin(t*3.6+j*2+side*direction)
-                if close:
-                    m -= 54
-                for off, r, ink, alpha in ((0, 1, INK, 255), (-12, .41, SILVER, 130 if j==0 else 43),
-                                           (-8, .26, INK, 143), (18, .06, SILVER, 81)):
-                    hair(c, (2, -16, x, y+off, a, b+off, m+off*.3, n+off*.37),
-                         ink, w*r, 2, alpha)
-            hair(c, (3, -5, 26, 9+drop, 60, 89+drop, u, 79+drop), INK, 40, 2)
-            hair(c, (5, -7, 28, 7+drop, 69, 89+drop, u+25, 59+drop), SILVER, 7, 2, 122)
+            near_lift = max(0,-fold)
+            far_fold = max(0,fold)
+            swing = side*lag+9*sin(2.8*t+side*direction)
+            # Frame the cheek in profile. The near arch covers the temple,
+            # the far lock draws down beside the bridge.
+            c.scale(1-.55*far_fold+.31*near_lift, 1-.13*far_fold)
+            drop = (9*profile+41*behind) if near else 39*profile
+            mark(c,f"-3 -3 Q91 53 111 {99+drop} "
+                 "C167 28 116 -97 22 -59 Q7 -57 -3 -33Z",INK)
+            h = 49+drop
+            extent = 161+near_lift*22-17*close
+            rise = 15*sin(3.3*t+direction*side)-8*near_lift
+            glint = .86 if side*direction<0 else .5
+            lock(c,(1,-11,66,-85,129,12,extent+swing*.7,-37+rise),78,
+                 7+side*direction,glint,loose=.39)
+            lock(c,(0,-16,65,-50,122,48,extent+swing*.3,h-48+rise),79,
+                 2+side*direction,.56,loose=.5)
+            lock(c,(10,-7,53,-25,61,h+49,122,h+21,
+                    161,h+3,168,h+21,189+swing*.38,h-23+rise),71,
+                 4+side*direction,.39,loose=.42)
             if not close:
-                hair(c, (77, 45, 184, 128, 174, -4, 238, 132), INK, 68, 2)
-                hair(c, (92, 57, 176, 122, 196, 12, 235, 118), SILVER, 8, 2, 88)
-                hair(c, (81, 41, 165, 139, 176, 119, 252, 67), INK, 74, 2)
-                hair(c, (86, 49, 142, 143, 217, 114, 249, 75), SILVER, 8, 1, 93)
-            hair(c, (8, -31, 42, -72, 115, -59, 145, -23), SILVER, 9, 2, 125)
-    hair(c, (px, py-4, px-53, py-66, px-109, py-23, px-166, py-10), INK, 24, 2, 255*turn)
-    hair(c, (px, py-15, px-41, py-63, px-87, py-16, px-137, py+10), SILVER, 6, 2, 116*turn)
-    with place(c, px, py, flip=direction<0):
-        hair(c, (0, -16, -2, -104, -40, -135, -106, -70+6*sin(t*3)), INK, 9, 2)
-        hair(c, (0, -12, 3, -87, 77, -121, 97, -72), K, 4, 1)
+                lock(c,(52,-17,123,-11,106,81,183,h+14,
+                        217,h+2,219,h-12,226+swing,h-19+rise),59,
+                     2+side*direction,.51)
+                lock(c,(79,1,202,1,134,96,245+swing,104+rise),49,2,.38)
+            # A thin reflection turns through the dark part, opposite the ear.
+            lock(c,(2,-9,41,22,61,102+drop,135+swing*.22,76+drop),
+                 53 if near else 45,8+side*direction,.61,loose=.36)
+            hair(c,(0,-24,53,-79,86,-2,127,-31),SILVER,9,2,143)
+            hair(c,(0,-18,31,-66,79,-14,119,-17),W,5,1,139*glint)
+            hair(c,(1,-7,33,15,73,101+drop,149,62+drop),K,6,2)
+            if not near and profile:
+                # Curl the far bang out from the forehead, then fall outside the eye.
+                lock(c,(13,-14,112,-19,176,43,147,106,
+                        125,132,116,139,153+swing,165),57*profile,6,.76)
+                hair(c,(14,-11,99,-36,207,121,122+swing,168),INK,17*profile,2)
+            if near:
+                hair(c,(1,-6,41,-110,172,-29,196+swing,-29+rise),INK,14,2)
+                hair(c,(8,-9,39,-39,129,-29,159+swing,-11+rise),W,5,2,105*glint)
     if profile:
         ear, _, lobe = view.ear(-1)
-        hair(c, (ear[0]-53, -114, ear[0]-89, -1, lobe[0]-27, 27,
-                 lobe[0]-16, lobe[1]+7), INK, 160*profile, 2)
-        hair(c, (ear[0]-47, -139, ear[0]-127, -27, lobe[0]-47, 43,
-                 lobe[0]-26, lobe[1]+65), INK, 98*profile, 2)
-        hair(c, (ear[0]-47, -136, ear[0]-138, -11, lobe[0]-46, 71,
-                 lobe[0]-11, lobe[1]+84), SILVER, 17*profile, 2, 65)
-        hair(c, (px-4, py+6, px-36, py+123, ear[0]-34, py+85, ear[0]-66, py+34),
-             SILVER, 16*profile, 2, 137)
+        lock(c,(px+4,py-1,px-61,py-99,ear[0]-95,-143,
+                ear[0]-121,-61,ear[0]-148,-3,lobe[0]-39,63,
+                lobe[0]-35+lag,lobe[1]+61),84*profile,2,.52)
+        lock(c,(px+7,py-21,px-84,py-97,ear[0]-59,-121,ear[0]-121,-47),
+             83*profile,4,.87)
+        lock(c,(px-2,py-7,px-15,py+58,ear[0]-21,-63+49*behind,ear[0]-74,-92),
+             76*profile,7,.68)
+    with place(c,px,py,flip=direction<0):
+        # Short asymmetrical curls break the part.
+        tip = 8*sin(2.91*t-direction)
+        hair(c,(0,-32,2,-103,-61,-113,-104+tip,-76),INK,10,2)
+        hair(c,(1,-34,27,-92,74,-101,85,-74+tip),K,5,1)
+        hair(c,(5,-49,14,-99,62,-121,93+tip,-94),INK,9,2)
 
 
 def _tresses(c, view, t, lag, prayer):
     px, py = view.project(0, -137, 79)
-    profile = ease((view.yaw-24)/46)
-    behind = ease((view.yaw-84)/21)
+    profile = ease((view.yaw-23)/54)
     for side in (-1,1):
-        temple = view.project(side*105, -33, 27)
-        u, v = view.project(side*103, 57, 4)
+        temple = view.project(side*105,-33,27)
+        u,v = view.project(side*103,57,4)
+        sway = side*8*sin(t*3.2+side)+lag*.68
         if side>0:
-            u += 104*profile
-        sway = side*13*sin(t*3.2)+lag*.61
-        # Let the fine ends lag the jaw and cross the near earring.
-        hair(c, (px, py, px+side*42, -67, temple[0]+38*side, -14, u+sway, v+17),
-             INK, 3.3, 2)
-        hair(c, (px+3*side, py-4, px+side*32, -68, *temple, u+19*side, v),
-             SILVER, 4.8, 1, 131)
-    if behind:
-        hair(c, (px, py, px+12, -16, 112, 55, 78+sway, 90), K, 3.3, 2, 140*behind)
+            u += 131*profile
+        # The forelock curves across the cheek with one broad strand and a
+        # finer reflected edge. The near root recedes with the temple.
+        a = temple[0]+side*41+profile*(79 if side>0 else 0)
+        h = v+36
+        hair(c,(px,py,px+side*26,-60,a,-14,u+sway,h),INK,4,2)
+        hair(c,(px+3*side,py-2,px+side*33,-68,a+5*side,-18,u+sway+6,h-9),
+             SILVER,2.6,1,196)
+        if side<0:
+            ear, _, lobe = view.ear(-1)
+            hair(c,(px,py+4,px+18,-75,ear[0]-79,15,lobe[0]+lag,112),
+                 K,3.1,2,165*(.5+.5*profile))
+            hair(c,(ear[0]-11,5,ear[0]-26,45,lobe[0]-11,71,lobe[0]+lag+3,113),
+                 W,1.8,2,154)
     if prayer:
-        hair(c, (px, py, px+6, -42, -201+135*profile, -17, -116+94*profile, 111),
-             K, 3.5, 2, 184*ease(view.yaw/17))
+        hair(c,(px,py,px-7,-45,-201+135*profile,-17,-116+94*profile,111),
+             K,3.5,2,175*ease(view.yaw/17))
 
 
 def portrait(c, t, view, lag, blink, gaze, look, smile, mouth, wound, surprise, *, prayer=False):
@@ -293,7 +338,7 @@ def _turned(c, t, view, lag, blink, gaze, look, smile, mouth, wound, surprise, p
             if width < .025:
                 continue
             with place(c, x, y, flip=side < 0):
-                c.scale(width, 1)
+                c.scale(width, 1-.15*profile)
                 _lid(c, blink, side*gaze, look, surprise, width, profile, prayer)
         if wound:
             for side in (-1, 1):
@@ -310,14 +355,14 @@ def _turned(c, t, view, lag, blink, gaze, look, smile, mouth, wound, surprise, p
                 c.scale(depth, 1)
                 mark(c, "0 3 C-4 -19 -19 -50 0 -73 C17 -47 6 -32 0 3",
                      wash(0, -66, 0, 2, 0xDF756D, RED, 0xE0554F))
-        bridge, seam = view.project(0, 0, 100)
+        bridge, seam = view.project(0, 12*profile, 98-16*profile)
         hair(c, (bridge, seam+5, bridge-1, seam-3, bridge, seam-12,
-                 bridge+3*turn, seam-19), K, 2.7, 1, 255*(1-hidden))
-        x, y = view.project(0, 41, 111)
+                 bridge+3*turn, seam-19), K, 2.7, 1, 221*(1-profile))
+        x, y = view.project(0, 41+11*profile, 111-11*profile)
         with place(c, x-4*turn, y, flip=True):
             hair(c, (-5, -3, -4, 2, -3, 5, 4, 6), K, 5, 1, 255*(1-profile))
         if hidden < 1:
-            x, y = view.project(0, 73, 91)
+            x, y = view.project(0, 73+3*profile, 91-15*profile)
             with place(c, x-4*profile, y):
                 c.scale(.4+.6*depth, 1-hidden)
                 if mouth:

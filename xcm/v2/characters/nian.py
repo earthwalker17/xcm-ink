@@ -4,6 +4,7 @@ from math import sin
 from xcm.engine.brush import place
 from .strokes import K, W, wash, mix, mark, hair
 from .portrait import face
+from .silk import lock
 from . import lion, prowl, roar
 from .gesture import costume, hands
 
@@ -105,8 +106,13 @@ def _locks(c, t, wind, glow, back=False, turn=0, prayer=False):
                     n += 153*trail
                 if back:
                     hair(c,(x,y,u+2,v+22,h,k+26,m,n+28),base,width*1.35,1,123)
-                hair(c,(x,y,u,v,h,k,m,n),light if glow>.6 else black,width,2)
-                hair(c,(x,y-6,u-2,v-16,h,k-11,m,n),shine,width*(.34+.29*wind),2,130+59*wind)
+                if glow>.6:
+                    hair(c,(x,y,u,v,h,k,m,n),light,width,2)
+                    hair(c,(x,y-6,u-2,v-16,h,k-11,m,n),shine,width*(.34+.29*wind),2,130+59*wind)
+                    hair(c,(x,y-3,u-8,v-13,h+4,k-22,m+6,n-17),W,3,2,161)
+                else:
+                    lock(c,(x,y,u,v,h,k,m,n),width,4.3*j+side+wave*.35,
+                         .47+.22*wind,ink=black)
                 hair(c,(x,y,u+7,v+12,h+12,k+9,m+4,n+4),black,width*.47,2,197)
                 if wind and j in (1,3,4):
                     hair(c,(x,y,u,v+21,h+32,k-27,m,n-25),shine,width*.54,2,wind*159)

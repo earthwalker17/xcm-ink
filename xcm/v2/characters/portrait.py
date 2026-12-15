@@ -3,6 +3,7 @@
 from math import sin
 from xcm.engine.brush import place, ease
 from .strokes import K, W, RED, hair, mark, mix, oval, path, wash
+from .silk import lock
 
 IRIS_X = 47
 IRIS_R = 11.2
@@ -238,7 +239,16 @@ def face(c, t, *, blink=0, gaze=0, look=0, glow=0, scars=0, smile=0, fierce=0,
         with place(c,part,-134):
             mark(c,"-2 -3 C-72 61 -119 53 -98 131 Q-153 52 -111 12 "
                  "Q-52 -63 3 -33 Q72 -55 122 22 L132 110 Q89 57 -2 -3",rim)
-            hair(c,(-104,104,-139,42,-23,-23,0,-1),sheen,25,2,120)
+            if glow < .6:
+                mark(c,"53 -33 Q107 -71 157 12 L143 48 L96 47Z",rim)
+                lock(c,(-1,-7,-46,26,-109,25,-111,104),51,6,.68,ink=rim)
+                lock(c,(-3,-1,-34,-62,-99,-15,-137,42),44,4,.87,ink=rim)
+                lock(c,(2,-3,69,-41,91,110,168,39),69,1,.29,ink=rim)
+                hair(c,(-51,-28,-91,-22,-111,13,-122,34),W,4,2,155)
+            else:
+                hair(c,(0,-13,-67,54,-121,3,-165,97),0xB2DAFF,43,2,158)
+                hair(c,(9,-19,94,-33,97,59,64+9*sin(4*t),119),0xF69CDB,19,2,172)
+                hair(c,(-13,-5,-67,44,-97,21,-164,88),0xA3E5F5,6,2,199)
             hair(c,(-92,63,-31,30,-2,16,0,0),sheen,7,1,160)
             hair(c,(0,0,-23,67,-170,98,-98+13*sin(3*t),244-64*wind),rim,4,2)
             hair(c,(-126,150,-146,204,-101,250,-87,246-41*wind),sheen,4,2,180)
