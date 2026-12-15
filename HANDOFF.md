@@ -1,42 +1,78 @@
-# Production handoff · 2026-12-14
+# Production handoff · 2026-12-15
 
 ## Start here next time
 
-**Next session — C, integrate the film and prepare the full-size candidate.**
-The maintainer accepts the source-free reconstruction. Movie publication
-still requires approval. Preserve `film-v1.0` and `film-v2.0`. The latter
-points to `e1211c0` and stays the comparison baseline. A, A+, the Nian
-retake, B and B+ changed the program and local previews only.
+**Next session — D, final corrections and review.** Read the
+[C review](docs/v2/pass-c.md) and the [brief](docs/plans/v2-refinement.md).
+The maintainer accepts a source-free reconstruction. Publication still
+requires approval. Preserve the tags, approved masters and private inputs.
+The original `film-v2.0` at `e1211c0` remains the baseline. Keep its
+`output/v2/`, `.local/v2/reels/` and `.local/v2/film-v2.0/` intact.
+Use another working directory for production commands. Report in Chinese,
+write code and documentation in English and keep reference material private.
 
-Read the [refinement brief](docs/plans/v2-refinement.md) and the
-[B+ review](docs/v2/pass-b-plus.md). The frozen report is in
-`.local/v2/film-v2.0/report/index.html`. Use source frames throughout.
-Subtract 100 for the output clock. The maintainer wants substantial work
-across all appearances, with independent tasks in parallel and visual
-acceptance by the lead. Keep one owner per file and serialize heavy jobs.
-Work in English and report to the maintainer in Chinese.
+1. Compare by source frame. Subtract 100 and divide by 30 for the viewing
+   clock. Prioritize the uniform ink edge at 185–205, the violet funnel at
+   928 and the early dark mass at 963–971. Look for the red eyes through
+   the curling ink. Keep the staggered entrance of the two droplets and
+   the independent plumes. Check the wide view and the back of the mane
+   at 1077–1123. Keep a short motion test before committing to a retake.
+2. Review the shoulder and face overlap at 1643–1666, fingers at 1785
+   and 1853, the bow at 1930, then the clasp through 2321. The new head
+   projects cross sections in depth. Some hair and profile changes still
+   use hand-drawn view switches. Recheck the beast at 2335–2349, 2366,
+   2404–2405, 2419, 2446, 2461–2462 and 2552–2570. Protect planted paws,
+   both family contacts and the two gusts. Check the ascent, dive,
+   reverse at 3258 and the expanding light from 3313.
+3. Use the same measurement windows and crop. Inspect the joins and all
+   36 captions, listen through in stereo, verify the deliverables and
+   repeat the final build from a clean checkout with enough space.
+   Stop for the maintainer's decision on any misses and publication.
 
-1. Compare the opening around 185, the skeletons, Sha at 923, the impact
-   at 2226 and the fireworks around 2966. Start with a short proof of the
-   hardest action. Inspect the whole cut after revising its surroundings.
-   The moving ink, villages, dry edges and atmosphere need particular care.
-2. Recheck the beast, landing, turn, flight and energy transition in their
-   surrounding shots. Inspect the chase at 2446 and recoil at 2552–2570.
-   Keep both family contacts, the seven reactions and the two U07 handoffs.
-   Compare the close overlap at 607–625, the kneel, the courtyard entry at
-   1719 and the bow at 1930. Keep 2696 on the paper workers. Review every
-   transition and recheck the [A+ work](docs/v2/pass-a-plus.md) in context.
-3. Retain the crop, clock and windows below. Report losses alongside gains.
-   Aim at 0.60–0.80 SSIM where achievable. Preserve better staging when
-   the whole-frame score disagrees. Check the 36 bilingual cues in situ.
-4. Check storage before building. About 12.3 GiB remained after B+. The
-   [build guide](docs/v2/reproduction.md) recommends 20 GiB. Preserve
-   the frozen master and reels. Arrange a separate build location with
-   enough space or archive the approved materials before any replacement.
-   Prepare the full candidate and leave final listening, independent
-   rebuild and remaining corrections for D if necessary.
+### Pass C · current local review
 
-### Pass B+ · current local preview
+- The full-size run uses a separate working directory on D at
+  `D:/XCM-Ink-V2-C/`. Its `.local/v2/reels/` holds stages for resume.
+  From the repository root run `.local/v2/c/production.ps1` to resume
+  the isolated build and compare the result. It checks the working
+  directory and waits for the local `art-ready` marker. It replaces
+  only the C candidate outputs. See `.local/v2/c/production.log`,
+  `compare-final.log` and `final-metrics.log`. Always check free space.
+- Both preview encodes passed paced decoding at 30 fps. Three five-second
+  windows in each matched the score with zero sample lag. Spot listening
+  covered the opening and ending. All six forehead marks were within 2%
+  on each axis. The largest error was 1.14% vertically at 1129.
+  All six baseline file hashes passed. See `check.log` and `identical.log`.
+- `.local/v2/c/Nian-C.mp4` has all 3342 frames at 1280 × 540 with the
+  original synthesized score. `Changes.mp4` stacks reference, B+ and C
+  over nine passages with music, 1601 frames or 53.37 s. `live.jpg`,
+  `joins.jpg`, `all-cues.jpg`, `match-*.jpg`, `unresolved.jpg` and the
+  `head/`, `beast/` and `sha/` folders hold private checks. Keep
+  `first/` and `second/` for the integrated edits before the retakes.
+- `fab93a2`, `f241d35` and `5ad14f2` direct the opening, skeletons,
+  grass and flowers. `0369d51`, `605ed8f`, `b581a13` and `c250cf6`
+  cover the battlefield, separate smoke paths, Sha, the ruined city and
+  the last ink and mane corrections. `8ef56c5`, `089855b`, `8958106`
+  and `8c3563c` cover beast anatomy and motion, the small runner,
+  fireworks and flight. `37ab2ce` projects the jaw and features from
+  waking through the gifts and clasp. `96e8665` checks the ink and light.
+- The preview Story, Nian, Ensemble and Acting windows reached 0.50769,
+  0.48884, 0.48648 and 0.48756 SSIM. Acting edge distance was 5.7167 px.
+  See the [C review](docs/v2/pass-c.md) for changes against B+.
+  Run `uv run xcm v2 progress --report .local/v2/c/assembled --lettering`.
+  The ten matching lines retained 1.9% aspect and 4.9% ink error.
+- Frozen sync, doctor, 114 tests, the isolated demo, preview and resume
+  of F passed. The 13 preview reels were rebuilt. The last pickup
+  replaced U04 and U09. U01–U03, U05, U08 and U12 retain their earlier
+  manifests because the broad source signatures also include changes
+  outside their exposures. All 865 packets in U03, U06, U10 and U13
+  and the complete AAC packet sequence and timestamps match B+.
+  For recovery from the root, set `$env:PYTHONPATH='.local/v2/plus;.'`
+  and run `uv run python .local/v2/c/units.py U01 U02 U03 U04 U05 U06 U07 U08 U09 U10 U11 U12 U13`.
+  Then run `.local/v2/c/check.ps1` for the full preview and comparison.
+  These recipes replace C review files. Preserve this version before D.
+
+### Pass B+ · previous local preview
 
 - Open `.local/v2/bp/Nian-B-Plus.mp4` for the 111.4 s edit with music.
   `Changes.mp4` shows reference, B and B+ from top to bottom across
@@ -226,15 +262,11 @@ Work in English and report to the maintainer in Chinese.
 
 ### Remaining production budget
 
-Plan for **one more art session and one final review at most**. Combine C and D
-if the work is ready. The shares estimate creative effort, excluding unattended
-render time. One cold production build took 65 minutes. Allow roughly two
-such builds for final delivery and independent verification.
-
-| Session | Effort | Main work and exit evidence |
-| --- | ---: | --- |
-| C · next | 25% | Finish the opening, skeletons, Sha, environments and effects including the firework at 2966. Recheck animal motion, turns, landings and flight in context. Integrate all twelve story units and produce a complete candidate. |
-| D · last | 15% | One bounded correction pass on the largest remaining defects, final encode, matched comparisons, listening, tests and independent rebuild. Give the maintainer the best cut and any misses for review. |
+Plan for **one final review**. C covered the opening, environments,
+animals, profile and charge. D retains the last 15% of the planned
+creative effort. Allow separate machine time for the final encode and
+independent reproduction. Do one bounded correction pass on the largest
+remaining defects and report both improvements and misses.
 
 ### Acceptance targets
 

@@ -4,18 +4,21 @@
 
 The public program can rebuild the film without the source clip. The maintainer
 wants the people, animals and calligraphy to hold up in close-up before
-publishing the movie. Spend the next three passes there. Reserve a fourth
-session for integration and a final review if needed. Keep the approved V1
+publishing the movie. Keep the approved V1
 production, current cut and their tags intact.
 
-## Progress · 2026-12-14
+## Progress · 2026-12-15
 
 [Pass B](../v2/pass-b.md) covers the supporting performances, village
 groups, inscriptions and all 36 bilingual cues. Compare its preview to
 the Nian retake. [B+](../v2/pass-b-plus.md) follows up on the closing
 title and stamp, the first crowd, the pond and hand gestures through
-the dive. Use B+ for C under the updated scope below. Keep
-the original checklists for the final continuity review.
+the dive. [C](../v2/pass-c.md) uses B+ as its comparison cut. It covers
+the opening currents, skeletons, vegetation, Sha, the ruined city,
+Nian's beast forms, the profile from waking through the gifts and the
+flight into the final light. The remaining session is D. Check the
+specific misses in the C review before the final listening and clean
+rebuild. Keep the original checklists below for continuity.
 
 ## Scope update · 2026-12-14
 

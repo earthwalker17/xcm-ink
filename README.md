@@ -26,9 +26,10 @@ The current cut is a reproducible work in progress. Follow Nian from
 [the village](docs/v2/pass-b.md). The same running hand now covers every
 Chinese caption. See [the B+ review](docs/v2/pass-b-plus.md) for the
 pond poses, hand animation and the new closing calligraphy.
-The [remaining passes](docs/plans/v2-refinement.md)
-cover scenery, effects, continuity and the final review. The maintainer
-has not yet approved the V2 movie for publication.
+[Pass C](docs/v2/pass-c.md) follows the ink into the opening symbol,
+builds a turning face from cross sections and stages the beasts in
+the ruined city and the final charge. The [final review](docs/plans/v2-refinement.md)
+and approval for publication are still ahead.
 
 Install [uv](https://docs.astral.sh/uv/) and put FFmpeg and ffprobe on PATH.
 Use an FFmpeg build with FFV1, libx264 and AAC. The locked environment uses

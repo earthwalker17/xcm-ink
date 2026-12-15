@@ -1,6 +1,6 @@
 # Producing the widescreen edition
 
-[Build guide](reproduction.md) · [Motion](animation.md) · [Sound and lettering](sound.md) · [Supporting cast](pass-b.md)
+[Build guide](reproduction.md) · [Motion](animation.md) · [Sound and lettering](sound.md) · [Supporting cast](pass-b.md) · [Ink and beasts](pass-c.md)
 
 The director's field is 1280 × 540, the native size of the locally supplied
 reference. Each axis doubles at delivery. The original file has 3439 display
@@ -15,8 +15,8 @@ start the title there. The title extends the clock through 3441.
 
 | Unit | Source frames, inclusive | Staging | Main program |
 | --- | --- | --- | --- |
-| U01 | 100–339 | Scroll motif, rotating ink and paired seeds | [Origins](../../xcm/v2/shots/origins.py) |
-| U02 | 340–509 | Bare ground, grass, blossom | [Origins](../../xcm/v2/shots/origins.py) |
+| U01 | 100–339 | Scroll motif, rotating ink and paired seeds | [Currents](../../xcm/v2/shots/current.py) |
+| U02 | 340–509 | Two reaching skeletons, riverbed, grass and blossom | [River](../../xcm/v2/shots/river.py) · [Origins](../../xcm/v2/shots/origins.py) |
 | U03 | 510–788 | Two clans converge and a warrior kneels | [Battle](../../xcm/v2/shots/battle.py) |
 | U04 | 789–1123 | Violet smoke, Sha, beasts and falling towers | [Sha](../../xcm/v2/shots/sha.py) |
 | U05 | 1124–1279 | Nian is thrown out of the sky | [Power](../../xcm/v2/shots/power.py) |
