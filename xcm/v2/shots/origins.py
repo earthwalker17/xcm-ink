@@ -1,137 +1,126 @@
 """Origins of Nian and Sha. All cues use display-order source frame numbers."""
-from math import pi, cos, sin
+from math import sin, cos
 from random import Random
 
-from xcm.engine.brush import key
-from .reed import (K, W, at, blade, ease, fill, grad, line, loaded, mist,
-                   orb, phase, shape, sheet, spray, wash)
-from .current import eddy as _eddy
+from xcm.engine.brush import key, place
+from ..characters.strokes import hair, mark, wash as tint
+from .reed import K, W, blade, ease, grad, mist, orb, phase, sheet, spray, wash
+from .current import eddy
+from .river import grave
 
 
-def _skull(c,x,y,s,turn,col,opacity=255):
-    at(c,x,y,s,turn)
-    shape(c,(-33,0,-52,-67,51,-58,33,-3,43,6,23,0,19,18,
-             11,41,-14,26,-18,23,-29,5,-41,13,-33,0),col,opacity,2)
-    for side in (-1,1):
-        orb(c,side*16,-8,11,13,0x080709,opacity)
-    fill(c,[(0,-6),(-8,10),(7,9)],K,opacity)
-    for j in range(6):
-        line(c,[(-14+5*j,19),(-11+5*j,30)],2,K,opacity)
-    line(c,[(-19,23),(0,20),(19,23)],2,K,opacity)
-    line(c,[(4,-42),(12,-29),(6,-31),(20,-16)],1,K,opacity)
-    c.restore()
+def _petal(c, x, y, scale, angle, fold, strength=230):
+    """Turn a dry tip over a wet heel. The two veins share its bend."""
+    with place(c, x, y, scale, angle):
+        c.scale(fold, 1)
+        mark(c, "0 1 C-43 -18 -23 -55 -4 -75 Q8 -88 9 -111 "
+             "C17 -84 38 -58 16 -22 Q7 -6 0 1",
+             tint(0,0,6,-107,0xb2aeac,0x545052,0x231f24,0x444045), a=strength)
+        hair(c,(1,-2,-27,-36,14,-75,9,-111),W,2,2,strength*.27)
+        hair(c,(-7,-3,-44,-29,2,-85,10,-105),K,3.6,2,strength*.54)
+        hair(c,(17,-23,34,-61,13,-88,10,-106),K,1.55,2,strength*.34)
 
 
-def _grave(c,n):
-    travel = phase(n,327,419)
-    if n<354:
-        _eddy(c,n)
-        sheet(c,0xf5f0ea,255*ease(n,333,354))
-    else:
-        grad(c,[0xf5f2ec,0xd9d4d3,0xeae8e4])
-    wash(c, 22, 0xa49995, 36)
-    near = ease(n,345,380)
-    bend = 465-730*travel
-    for i in range(2):
-        y0 = 262+i*110+209*ease(n,382,401)
-        ribbon = []
-        for j in range(100):
-            a = j*.043-2.09
-            x = 696+200*near+875*a+128*sin(a)+bend
-            y = y0+73*sin(x*.006+travel*5)+80*cos(a)-49
-            ribbon.append((x,y,(120+i*42)*(.93+.07*sin(5*a))))
-        loaded(c,ribbon,0x201d22, int(213*ease(n,323,350)),62+i,32)
-    if n<407:
-        rng = Random(35)
-        for i in range(22):
-            x = (i*202+1450*travel)%1630-190
-            y = 290+80*sin(x*.006+travel*5)+rng.uniform(-55,127)+210*ease(n,379,408)
-            s = rng.uniform(.42,1.36)
-            _skull(c,x,y,s,rng.uniform(-32,32),0x302e31,int(245*ease(n,333,348)))
-        t = phase(n,339,397)
-        # The near skull sinks as the next figure surges into its place.
-        if 345<=n<371:
-            _skull(c,777-12*(n-357),key(n,(345,584),(355,367),(365,546),(371,831)),
-                   3.2+.13*(n-345),12-2*(n-356),0x514e51)
-        x=key(n,(339,-442),(352,271),(359,112),(365,259),(375,658),(381,829),(393,419))
-        y=key(n,(339,781),(352,337),(359,252),(367,90),(373,19),(381,193),(385,839),(394,1519))
-        scale=key(n,(339,.76),(352,1.48),(364,2.9),(376,4.19),(383,5.23))
-        turn=key(n,(339,-21),(355,18),(363,28),(376,13),(382,47),(394,125))
-        at(c,x,y,scale,turn)
-        for side in (-1,1):
-            line(c,[(0,128),(side*44,23),(side*110,-17),(side*178,-82)],14)
-            line(c,[(0,128),(side*44,23),(side*110,-17),(side*178,-82)],6,0x545053)
-            for d in range(5):
-                line(c,[(side*174,-79),(side*(178+d*5),-111+d*4),(side*(171+d*9),-123+d*2)],3)
-            for y in range(30,111,17):
-                shape(c,(0,y,side*54,y-15,side*40,y+14,0,y+16), K, 255,-9)
-        _skull(c,0,0,1.15,16*t,0x575457,int(255*ease(n,338,350)))
-        for side in (-1,1):
-            blade(c,side*6,-49,side*47,-42,side*39,0,4,K,198)
-            for d in range(6):
-                blade(c,side*(d*4+9),11,side*24,24,side*22,35+d,1.6,K,122)
-        spray(c,73,36,-14,43,26,191,2.4,K,192)
-        c.restore()
-        spray(c, 54, 610+370*t, 212, 456, 144, 350, 8)
-        wash(c,21,0x150f17,51,-180-201*t,-10,1805,779)
-    if n>=393:
-        at(c,1432-1560*ease(n,393,430),230)
-        loaded(c,[(i*19,8*sin(i*.07),i**.6*4) for i in range(110)],K,200,4,27)
-        c.restore()
-        mist(c,700,670,1310,520,W,237)
-        sheet(c, W, 236*ease(n,403,438))
+def _bloom(c, x, y, s, roll, cup, breeze, strength):
+    with place(c, x, y, s, roll):
+        hair(c, (5,11, 4,69, 63,121, 38,415), K, 6.4, 2, strength*.84)
+        if s<1:
+            hair(c, (49,224, 39,373, -77,658, -36,1180), K, 3.2, 2, strength*.63)
+        hair(c, (4,2, 22,49, 1,35, 4,12), K, 6, 1, strength)
+        mist(c, -3, -29, 135, 126, W, strength*.47)
+        for j,(a,b,length) in enumerate(((-61,-34,.94),(8,-8,1.16),(74,28,1.09),
+                                         (-133,-68,.92),(145,57,.95))):
+            turn = a+(b-a)*cup+6*sin(breeze+j*2.3)
+            _petal(c, 4*cos(j*2), -4*sin(j*2), length, turn,
+                   .89+.2*cos(j+breeze), strength*(.81 if j!=4 else .99))
+        for i in (-1,1):
+            blade(c,0,1,i*5,-12,9*i,-29,6,K,strength*.87)
+            orb(c,8*i,-25+3*i, 6,10,K,strength*.8)
+        mist(c,0,-2,32,35,W,strength*.72)
+        spray(c,31,-6,-4,42,46,61,3,W,strength*.81)
 
 
-def _petal(c, x, y, scale, angle, strength=149):
-    at(c,x,y,scale,angle)
-    shape(c,(0,0,-48,-55,-5,-65,9,-121,1,-87,57,-30,0,0),K,strength)
-    for j in range(4):
-        blade(c,0,0,13-j*8,-38,8,-115-j*3,2,W,45)
-    c.restore()
+def _grass(c, n, layer):
+    """Pan through the near tufts faster. Let the tips trail the passing wind."""
+    rng = Random(784+layer)
+    turn = phase(n, 412, 478)
+    glide = (n-424)*(6+layer*6)
+    reach = ease(n, 406+6*layer, (419,427,431,451)[layer])
+    sink = ease(n,445,489)
+    for j in range((16, 11, 7, 5)[layer]):
+        x = (rng.uniform(0,2220)+glide)%2220-462
+        y = 412+91*layer+rng.uniform(-18,56)+sink*(325+76*layer)
+        scale = (.48+.39*layer)*rng.uniform(.62,1.19)
+        for i in range(5):
+            b = rng.uniform(-1,1)
+            w = (4+layer*3.9+rng.random()*7)*scale
+            d = rng.uniform(132,369)*scale*reach
+            drift = 46*turn+31*sin(j+turn*6-i*.51)
+            dx = d*b*1.04+drift
+            sx = x+19*i
+            rgb = W if layer==0 or (layer==1 and j%4==0) else K
+            a = rng.uniform(44,128) if layer<2 else rng.uniform(169,254)
+            tip = y-d*(1-.49*b*b)
+            curve = (sx,y,sx+dx*.31,y-d*.56, sx+dx*.55,y-d*1.02,sx+dx,tip)
+            hair(c,curve,rgb,w,2,a*reach)
+            if layer>=2:
+                hair(c,(sx+2,y,sx+dx*.31+2,y-d*.56,sx+dx*.55,y-d*1.02,
+                        sx+dx,tip), W,1.2,1,43*reach)
 
 
 def _rebirth(c,n):
-    if n<434:
-        _grave(c,n)
+    if n<442:
+        grave(c,n)
+        sheet(c, 0xe7e4e0, 255*ease(n,423,442))
     else:
-        grad(c,[0xe7e3e1,0xf1eded,0xd6d2d2])
-    wash(c, 23, 0x988f93, 45)
-    flow = phase(n,406,475)
-    flight = ease(n,460,514)
-    rise = 360+201*ease(n,455,496)-147*sin(flow*3)
-    rng = Random(25)
-    for j in range(49):
-        x = rng.uniform(-300,1680)+483*flow-280
-        y = rise+380+rng.uniform(-116,172)+260*flight
-        d = rng.uniform(-232,232)
-        size = rng.uniform(140,420)
-        blade(c,x,y,x+.32*d,y-.76*size,x+d,y-size*.92,rng.uniform(9,29),
-              K if j%4 else W, rng.randint(44,243))
-    s = .57+flow*.87
-    x = 784+246*sin((n-407)*.097)
-    y = rise+63
-    if n<494:
-        blade(c,x+70*s,730,x+42*s,y-24,x,y+12,14,K,198)
-        for i in range(6):
-            _petal(c,x,y,s*(.78+.16*sin(i*8)),i*35-78,150)
-        mist(c,x,y,67,63,W,202)
-    for j in range(14):
-        a = rng.uniform(0,2*pi)
-        p = phase(n,458+j*1.4,519+j*1.4)
-        if p:
-            x1 = 800+820*sin(a)*p-500*p*p
-            y1 = 289+618*cos(a)*p-221*sin(p*3)
-            _petal(c,x1,y1,.8*p+.45*sin(p*pi),p*300+a*44,129*(1-ease(n,498,510)))
+        grad(c,[0xe7e4e0,0xedeae7,0xd8d4d4])
+    wash(c, 23, 0x988f93, 32*ease(n,408,431))
+    _grass(c,n,0)
+    if n>408:
+        mist(c, 534, 586, 943, 271, W, 221*ease(n,408,428))
+        _grass(c,n,1)
+        mist(c, 686, 526, 894, 157, W, 191*ease(n,408,425))
+    if n>=417:
+        # The first group passes the camera, clearing the next, larger flower.
+        u = phase(n,417,456)
+        for i,(dx,dy,roll) in enumerate(((0,0,-44),(-166,143,-64),(109,29,-18),(-78,78,11))):
+            x = 140+1515*u+dx+36*sin(i+u*5)
+            y = 702-557*sin(3.14*u**.74)**.92+dy
+            _bloom(c,x,y,.52+.11*sin(i*4+u*2),roll,.38,u*6+i,201)
+        _grass(c,n,2)
+    if 435<=n<495:
+        u = phase(n,435,491)
+        x = 856-1710*(1-u)**3.78+111*u
+        y = key(n,(435,471),(450,224),(454,186),(461,223),(473,319),(480,411),(494,814))
+        _bloom(c,x,y,1.41+.08*sin(u*6),-21+21*u,ease(n,449,465),u*6,221)
+        _grass(c,n,3)
+    if n>=471:
+        # Lift the first loose petals through the foreground. Travel continues
+        # on the same diagonal into the leaves drawn over the next cut.
+        for j,(x,y,a,s) in enumerate(((759,344,24,.95),(311,324,-22,.79),(1104,510,55,1.04),
+                                      (133,-30,135,1.5),(-56,356,145,.78),(317,641,198,.88),
+                                      (228,42,187,.53),(491,578,76,.63))):
+            p = phase(n,470+j*1.35,510+j)
+            if p:
+                roll = a+224*p+56*sin(j+p*5.2)
+                xx = x+373*p+127*sin(8*p+j)
+                yy = y-256*p+115*sin(j*3.5+p*6)
+                _petal(c, xx, yy, s*(.35+p*1.88),roll,.23+.81*abs(cos(6*p+j)),
+                       189*ease(p,0,.25)*(1-ease(n,498,509)))
+    if 470<n<502:
+        u = phase(n,470,502)
+        _petal(c, 547-393*u, 273-348*u+45*sin(6*u), 1.37*u+.3, -52-266*u,
+               .58+.42*cos(8*u), 166*ease(n,470,477))
     if n>496:
         sheet(c,W,145*ease(n,496,516))
         mist(c, 640, 260, 550, 170, 0x605b59, 121*ease(n,496,514))
 
 
 def draw(c,n):
-    if n < 327:
-        _eddy(c,n)
+    if n < 323:
+        eddy(c,n)
     elif n < 406:
-        _grave(c,n)
+        grave(c,n)
     elif n < 510:
         _rebirth(c,n)
         if n>=502:
