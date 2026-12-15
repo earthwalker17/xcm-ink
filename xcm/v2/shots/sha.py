@@ -362,14 +362,22 @@ def _bestiary(c,n):
             mist(c,u,466,153,57,W,128)
     if n<1046:
         sheet(c,0xE4DDDD,255*(1-ease(n,1019,1045)))
-        if n>1021:
+        if n<=1022:
+            sheet(c,0x4B4447,116*ease(n,1017,1021))
+        if n>=1023:
             with place(c,56,1229-333*ease(n,1022,1031)+876*ease(n,1031,1045),1):
                 _pagoda(c,0,0,7,0x282327)
             if n<1033:
-                with place(c,668,217+697*phase(n,1021,1032),1,-21):
-                    for d in (-1,0,1):
-                        loaded(c,[(d*316,-507+i*73,42) for i in range(15)],K,219,6+d)
-                    loaded(c,[(-731+i*109,-153,32) for i in range(15)],K,180,23)
+                # Debris fills the lens for three exposures before the next pullback.
+                dy,scale = ((323,1) if n<1026 else (386,.55) if n<1028
+                            else (497,.51) if n<1031 else (633,.44))
+                with place(c,596,dy,scale,-23):
+                    for j,(x,y) in enumerate(((-483,-49),(-290,-32),(-34,-504),
+                                              (281,-27),(542,-60))):
+                        loaded(c, [(x+i*(1.5*j-2),y+39*i,31+8*cos(i*.47)) for i in range(21)],
+                               0x211B22,216,6+j,17)
+                    loaded(c,[(171+i*22,91-3*i,36) for i in range(28)],K,178,23,19)
+                    spray(c,53,287,95,196,89,377,12,K,102)
             mist(c,870,516,809,243,W,203*(1-ease(n,1031,1046)))
     if n>=1077:
         q = (1-phase(n,1077,1110))**4.5

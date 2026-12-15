@@ -155,6 +155,9 @@ def stream(c,n):
                                       (5,K),(3,K),(1.6,K),(1,K),(3,K))):
             q=11*sin(4*j+i)
             middle=h+64*wave+q+drop*.28
-            hair(c,(-97,h+q,-318,h-238*wave+q,-435,middle,-519,middle),color,w,2,176)
-            hair(c,(-493,middle,-646,middle+26,-695,h+drop-222*wave+q*2,
-                    -995+98*sin(3*i+1),h+drop+q),color,w*.74,2,157 if j!=3 else 121)
+            # The middle of the flyaway stays broad. Taper only the far end.
+            tip = -1084+117*sin(3*i+1)
+            hair(c,(-127,h+q,-433,h-274*wave+q,-668,middle,tip,h+drop+q),
+                 color,w,2,172 if j!=3 else 100)
+            hair(c,(-154,h+q,-400,h-183*wave+q,-726,middle+77*wave,
+                    tip-52,h+drop-64*wave),color,w*.41,1,149 if j!=3 else 91)

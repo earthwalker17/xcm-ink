@@ -551,12 +551,13 @@ def _change(c,n):
             # in the outer brush ends and the hinge of the jaw.
             x,y,side,scale,angle=pounce._curve(n,
                 (2332,278,360,-.51,1.22,15),(2335,286,363,-.47,1.21,14),
-                (2336,412,357,-.29,1.43,-7),(2338,431,346,-.17,1.42,-7),
-                (2339,824,233,.64,1.27,-18),(2342,841,225,.72,1.29,-18),
+                (2336,396,393,-.18,1.48,-7),(2338,403,386,-.13,1.48,-7),
+                (2339,938,245,.94,1.12,-9),(2342,947,234,.99,1.13,-7),
                 (2343,962,227,1,1.08,4),(2347,964,204,1,1.08,0),(2348,998,173,1,1.12,-9))
             drift=1 if n>=2339 else -1
-            with place(c,x,y,1,flip=drift<0):
-                pounce.stream(c,n)
+            if not 2336<=n<=2338:
+                with place(c,x,y,1,flip=drift<0):
+                    pounce.stream(c,n)
             beast(c,x,y,scale,t=n/30,full=False,tilt=angle,side=side,lift=.27,
                   openjaw=key(n,(2335,.02),(2338,.19),(2339,.66),(2343,1)))
         else:
