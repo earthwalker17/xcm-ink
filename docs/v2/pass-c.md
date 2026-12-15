@@ -134,12 +134,44 @@ frames in both cuts. The selected passages below overlap.
   improves across waking, the gifts and the bow. Check the sharp turns
   in motion. The 1754-frame acting window is still below 0.50.
 
+## Full-size candidate
+
+The 2560 × 1080 candidate was drawn again from all thirteen units. The
+table compares the encoded viewing copies at that size. The frozen
+`film-v2.0` is the last earlier full-size release. B+ was reviewed at
+preview size. Sampling, antialiasing and encoding differ between the
+preview and delivery pipelines, so use each table for its own comparison.
+
+| Window | Frozen SSIM | C SSIM | Frozen edge px | C edge px |
+| --- | ---: | ---: | ---: | ---: |
+| Story | 0.46474 | 0.50034 | 6.8985 | 6.3123 |
+| Nian | 0.44265 | 0.48107 | 6.9196 | 6.2973 |
+| Ensemble | 0.41117 | 0.48095 | 6.1240 | 5.1836 |
+| Acting | 0.42555 | 0.48100 | 6.4873 | 5.6922 |
+
+The story just clears 0.50. The acting window misses by 0.019.
+The six forehead checks are within 2% on each axis. The largest
+deviation is 1.04% vertically at 1129. Of 108 high-change reference
+events, 62 matched within one frame, up from 37. This check finds the
+nearest three-frame match in a ±3 frame window at 80 × 23. A different
+silhouette can also move the minimum. Look at the drawings around the
+event before shifting an exposure.
+
+The 3342-frame H.264 copy runs 111.4 s at 30 fps. The FFV1 master and
+the WAV share 5,347,200 identical PCM24 samples per channel. The
+48 kHz stereo viewing mix measured −14.22 LUFS and −3.38 dBTP. Six
+five-second downmix comparisons with the score had zero sample lag.
+These are spot checks. A continuous stereo listening pass and an
+independent rebuild remain for D.
+
 ## Priorities for D
 
 Keep the planted contacts and the reverse at 3258. Compare the brush
 breaks at 185–205 and 923–971, the movement of the near locks at
 1643–1666, the fast pose changes at 2366, 2405 and 2462 and the cloud
-edge at 3318. The iris and face are drawn in separate views. Check
+edge at 3318. In the encoded candidate the trailing locks at 2346
+still cross in straight bands and the shoulder at 3252 sits low.
+The iris and face are drawn in separate views. Check
 those transitions and the rise at 3163–3184 alongside the remaining
 [B+ contacts](pass-b-plus.md#review-again-in-c). Allow for the clean
 rebuild, final listening and the maintainer's decision on publication.

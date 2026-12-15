@@ -29,7 +29,35 @@ write code and documentation in English and keep reference material private.
    repeat the final build from a clean checkout with enough space.
    Stop for the maintainer's decision on any misses and publication.
 
-### Pass C · current local review
+### Pass C · full-size candidate and private review
+
+- Open `D:/XCM-Ink-V2-C/output/v2/XCM-Ink-V2.mp4` (355,901,943 bytes).
+  The FFV1 and PCM24 master, WAV, ASS and two SRTs are alongside it.
+  The viewing file SHA-256 is
+  `151e45c9d23d471266084c3dda90bd46f3a490bd4d1ce28872f23ee3267a3dd7`.
+  Do not publish. The build used the project environment and an empty
+  production directory. It took 76 minutes through verification. Peak
+  drawing process memory reported by the renderer was 261 MiB. The D
+  drive had 11.4 GiB left after comparison, C had 9.1 and E had 18.8.
+  Find fresh space for D's independent checkout. Keep this candidate.
+- In that working directory see `.local/v2/verification.json` and
+  `.local/v2/report/index.html`. All thirteen final signatures and
+  digests passed. WAV and subtitle hashes match the frozen cut.
+  All six five-second downmix checks on the MP4 had zero sample lag.
+  Spot listening included Sha, the transformation and the closing light.
+  The full-size Story, Nian, Ensemble and Acting SSIM values are 0.50034,
+  0.48107, 0.48095 and 0.48100. Acting edge distance is 5.6922 px.
+  All six marks passed, and 62 of 108 automatic timing checks matched
+  within one frame. Acting SSIM remains below target. See the
+  [full-size comparison](docs/v2/pass-c.md#full-size-candidate).
+- In the repository, `.local/v2/c/Motion.mp4` shows fifteen silent
+  detail comparisons at half to fifth speed. Reference, B+ and C run
+  left to right for 1914 frames or 63.8 s. All timestamps passed.
+  See `proofs.jpg`, `full-size.jpg`, `full/` (36 encoded stills),
+  `recheck.jpg` (the worst frame of each story unit) and `master.log`.
+  With the preview environment below, run `motion.py` or `master.py`
+  from that folder by path while keeping the repository as the working
+  directory. Both scripts overwrite their own review files.
 
 - The full-size run uses a separate working directory on D at
   `D:/XCM-Ink-V2-C/`. Its `.local/v2/reels/` holds stages for resume.
