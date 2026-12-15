@@ -4,7 +4,7 @@ from math import sin
 from xcm.engine.brush import place
 from .strokes import K, W, wash, mix, mark, hair
 from .portrait import face
-from . import lion, prowl
+from . import lion, prowl, roar
 from .gesture import costume, hands
 
 INK = 0x302B34
@@ -124,13 +124,18 @@ def _locks(c, t, wind, glow, back=False, turn=0, prayer=False):
 FIRE = 0x98EEEE
 
 
-def beast(c,x,y,s=1,*,t=0,tilt=0,side=0,openjaw=0,full=True,lift=0):
-    """The nose bridge is the anchor in both views. Moving torsos use prowl.flank."""
+def beast(c,x,y,s=1,*,t=0,tilt=0,side=0,openjaw=0,full=True,lift=0,
+          upward=False,quarter=False):
+    """Keep the bridge of the nose as the pivot through all four views."""
     with place(c,x,y,s):
         if full:
             prowl.front(c,t,openjaw)
         with place(c,0,0,1,tilt):
-            if abs(side) >= .9:
+            if upward:
+                roar.lifted(c,t,side,openjaw,lift)
+            elif quarter:
+                roar.quarter(c,t,openjaw)
+            elif abs(side) >= .9:
                 with place(c,flip=side<0):
                     lion.profile(c,t,openjaw,lift)
             else:

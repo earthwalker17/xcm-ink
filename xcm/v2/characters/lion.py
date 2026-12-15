@@ -1,14 +1,69 @@
 """Nian's head, from the crouch to the bared teeth and the open roar."""
 
-from math import sin
+from math import cos, sin
+from random import Random
 
-from xcm.engine.brush import place
+from xcm.engine.brush import key, place
+from xcm.engine.canvas import Path
+from .dentition import bite, tooth
 from .strokes import K, W, RED, hair, mark, shape, wash, bloom, oval
 
 DUSK = 0x2B272D
 BRASS = 0xC0A471
 AMBER = 0xFFF8BF
 SLATE = 0x555F63
+
+
+def streaming_mane(c,n):
+    """Keep a loose S in each lock as the long, dry tips follow the reversal."""
+    rng = Random(616)
+    t = (n-2339)*.105
+    drop = key(n,(2332,-596),(2336,-338),(2339,-69),(2343,45),(2348,186))
+    # The locks at the temple run above the brow. The two lowest curls
+    # belong to the underside of the jaw. Their tips lift later.
+    for j,(root,span,weight,bend,tail) in enumerate((
+            (-181,808,31,73,-159),(-123,913,40,46,-77),
+            (-61,967,46,67,-30),(5,794,68,62,48),
+            (58,952,51,81,14),(117,1022,37,71,29),
+            (166,791,54,55,73),(229,685,24,89,122))):
+        if n<2336 and j>4:
+            break
+        width = weight*(1.18+.17*cos(t+j))
+        coords = []
+        for k in range(93):
+            u = k/92
+            phase = 9.7*u+.45*j-1.41*t+1.8
+            x = -46-span*u + 57*u*sin(8*u+j-t)
+            y = root+u*(drop*u+tail)
+            y += bend*(.3+.7*u**.6)*sin(phase)+14*cos(phase*2.3+j)
+            y += 12*sin(j*2.13-7*u+t)+24*cos(j*3.7+u*6)
+            y += 33*u*u*sin(j-u*8-t)
+            d = width*(1-u**1.72)**.92*(.79+.25*sin(phase*1.7+.7*j))
+            coords.append((x,y,d))
+
+        def fibre(shift,twist,rough):
+            return [(x,y+(shift+twist*sin(.089*i-.45*t))*d+rng.uniform(-rough,rough))
+                    for i,(x,y,d) in enumerate(coords)]
+
+        for off,rad,col,a in ((0,1,K,233),(-.18,.54,0x4E484E,186),
+                              (-.42,.19,0x979296,119),(.24,.42,K,202)):
+            points = fibre(off-rad,.12,1.4)+fibre(off+rad,.11,1.7)[::-1]
+            mark(c,Path().addPoly(points,True),col,a=a)
+        for k in range(29):
+            shift = rng.uniform(-1.5,1.39)
+            strand = fibre(shift,rng.uniform(-.43,.45),1.2)
+            end = rng.randrange(53,94)
+            start = rng.randrange(0,39)
+            col = BRASS if k==3 and j in (1,4,6) else W if k%8==0 else K
+            mark(c,Path().addPoly(strand[start:end],False),col,
+                 5.5 if col==BRASS else rng.uniform(.56,2.43),101 if col==W else 174)
+        # A few short strokes lift clear as the brush runs out of pigment.
+        if n>=2339:
+            x,y,_ = coords[64]
+            for i in range(9):
+                delta = i*(3+j%3)
+                hair(c,(x+54,y-delta,x-124,y+63-delta,x-231,y-69,
+                        x-244-i*7,y-157+delta),K,3.1+i*.5,2,136)
 
 
 def _curl(c, t, phase, lift=0):
@@ -78,30 +133,6 @@ def _eye(c, openjaw):
          "M111 -39 Q130 9 99 27 Q144 8 111 -39")
 
 
-def _bite(c,jaw):
-    """Keep the enamel rigid. Lower canines travel with the chin."""
-    y=145+101*jaw
-    width=1+.17*jaw
-    c.scale(width,1)
-    shape(c,f"-96 68 C-59 119 -90 {y+31} -23 {y+17} Q0 {y+13} 32 {y+19} "
-          f"C98 {y+30} 56 134 95 59Z",wash(0,107,0,y+19,SLATE,0xB5B4B6),5)
-    mark(c,f"-96 57 L95 55 Q70 106 68 {y} Q-1 {y-10} -65 {y+2} Q-70 97 -96 57Z")
-    mark(c,f"-64 87 Q-46 {y-111*jaw} -56 {y} L55 {y} Q43 {y-111*jaw} 65 87",
-         wash(0,103,0,y,0x36333B,0x658996,0xCAE9EF))
-    mark(c,f"-51 {y} Q-43 {y-24-49*jaw} 0 {y-23-48*jaw} "
-         f"Q53 {y-31-49*jaw} 53 {y}Z",0xB5D6DE,3)
-    if jaw>.1:
-        mark(c,"-6 98 Q-23 146 0 149 Q21 142 5 98 Q14 131 -3 127Z",K,a=255*jaw)
-    for i in (-1,1):
-        with place(c,flip=i<0):
-            with place(c,0,y):
-                shape(c,"0 -6 L11 -31 L21 -12 L34 -37 L46 -17 L55 -50 "
-                      "Q73 -24 62 4 Q33 -2 0 -2",W,2)
-            shape(c,"1 80 L47 79 L36 117 L22 99 L11 116 L0 91",W,2)
-            shape(c,"43 82 L71 77 Q68 102 48 132 Q53 104 43 82",W,2)
-    shape(c,"-13 83 Q0 76 13 83 L0 111Z",W,1.7)
-
-
 def frontal(c,t,yaw,jaw,lift=0):
     """The nose and teeth have more parallax than the eyes or crown."""
     mane(c,t,yaw,lift)
@@ -128,7 +159,7 @@ def frontal(c,t,yaw,jaw,lift=0):
         mark(c,"0 -71 L11 -57 L0 -42 L-11 -56Z",AMBER)
     with place(c,116*yaw,-12*jaw):
         c.scale(1-.2*abs(yaw),1)
-        _bite(c,jaw)
+        bite(c,jaw)
         shape(c,"-104 37 Q-77 33 -79 54 Q-43 32 -30 32 Q-2 -22 29 28 Q52 47 86 35 "
               "Q93 64 81 79 Q64 96 0 84 Q-77 94 -88 72Z",slate,0)
         mark(c,"-104 27 C-75 12 -109 90 -50 88 Q0 83 57 90 Q92 90 94 48 "
@@ -144,11 +175,11 @@ def frontal(c,t,yaw,jaw,lift=0):
 
 
 def _teeth(c):
-    for i,(x,y,h,w) in enumerate(((58,44,26,17),(78,48,28,19),(98,49,30,18),
-                                  (118,47,33,20),(143,42,69,26),(171,29,57,23))):
-        with place(c,x,y,1,-5*i):
-            shape(c,f"-2 -8 Q{w*.6} 6 -3 {h} Q{w+4} 19 {w} -9",
-                  wash(0,-5,6,h,0xB0AFB5,W),1.9)
+    # Small teeth disappear into the shadow of the hinge. The two long
+    # canines have separate roots, with a gap between the receding tips.
+    for x,y,dx,h,w in ((61,43,-4,23,16),(86,45,-6,30,21),(111,44,-8,34,23),
+                       (142,37,-6,48,25),(173,25,-7,70,26)):
+        tooth(c,x,y,dx,h,w,far=x<70,curl=.5)
 
 
 def profile(c,t,jaw,lift=0):
@@ -162,23 +193,29 @@ def profile(c,t,jaw,lift=0):
     shape(c,"-106 -98 Q23 -171 86 -94 Q136 -40 128 -26 Q80 28 9 49 "
           "L15 134 Q-68 170 -119 44 Q-137 -10 -106 -98Z",coat,4)
     # Stretch the oral membrane between the hinges while the incisors rotate.
-    drop=84+65*jaw
-    shape(c,f"-50 -11 Q56 -15 108 21 C61 49 24 {drop-33} {91-35*jaw} {drop} "
-          f"Q-27 {drop-9} -50 67Z",wash(32,49,63,drop,0x617986,0xCEE7E8),4)
-    with place(c,14,48,1,jaw*33):
-        for x,y,h in ((58,44,22),(80,45,25),(97,49,27),(114,50,32),(141,48,37),(163,40,29)):
-            with place(c,x,y):
-                shape(c,f"-12 5 Q-4 -9 1 -{h} Q14 -12 11 8Z",W,2)
-        shape(c,"-104 65 C-16 63 -17 99 26 72 C46 52 153 91 179 29 "
-              "Q106 57 59 41 Q7 40 0 3 L-26 4",coat,4)
-        hair(c,(32,40,51,24,122,69,177,33),K,8,2)
+    drop=85+64*jaw
+    shape(c,f"-50 -11 Q56 -15 122 5 C84 37 69 {drop-29} {94-16*jaw} {drop} "
+          f"Q-27 {drop+9} -50 67Z",wash(12,31,41,drop,0x383940,0x7E929E,0xD0E4E5),4)
+    hair(c,(119,0,85,41,64,drop-32,86,drop+5),K,7,2)
+    with place(c,14,48,1,jaw*30):
+        shape(c,"16 45 Q39 1 79 25 Q108 42 145 31 L126 65 L24 65Z",
+              wash(25,14,33,65,0x98BFC7,0xEBECE9),2)
+        for x,y,dx,h,w in ((56,44,0,21,15),(79,45,2,24,17),(105,46,4,25,18),
+                           (131,45,5,32,18),(157,38,3,41,21)):
+            tooth(c,x,y,dx-5,-h,w+2,far=x<70,curl=-.46)
+        shape(c,"-104 65 C-16 63 -17 99 27 79 C59 68 154 112 179 31 "
+              "Q143 58 59 41 Q7 37 0 -4 L-32 5",coat,4)
+        hair(c,(32,30,52,45,137,66,177,33),K,8,2)
         hair(c,(-119,25,-62,70,48,111,67,61),K,12,2)
+        hair(c,(71,74,119,89,149,71,166,58),0xF3EDEE,8,1,138)
     with place(c,0,0,1,-13*jaw):
         _teeth(c)
         shape(c,"-83 -44 Q-16 -105 56 -62 Q102 -48 120 -16 C191 -47 215 -30 204 13 "
               "Q181 16 153 37 Q132 58 73 49 Q-5 34 15 87 Q-64 97 -83 -44",
               wash(137,-74,148,50,SLATE,0x73787B,0xB7B3B4),0)
         hair(c,(16,109,-17,-45,118,121,197,8),K,10,2)
+        hair(c,(67,46,132,66,163,29,183,19),K,5,1)
+        hair(c,(119,47,145,31,148,1,201,-14),0xA7ABAD,14,2,117)
         hair(c,(119,-10,124,-17,175,-54,209,-27),K,7,2)
         hair(c,(208,-26,221,-14,200,13,175,25),K,7,1)
         shape(c,"175 -33 Q219 -84 226 -56 Q226 -38 207 -15 Q201 -37 175 -33Z",K,3)
