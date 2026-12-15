@@ -34,9 +34,9 @@ def _plumes(c, n):
     t = (n-140)*.013
     for side in (-1, 1):
         at(c, 613, 250, side, 5*sin(t+side), side)
-        k = ease(n, 157, 286)
-        for j in range(24):
-            off = j/23
+        k = ease(n, 160, 290)
+        for j in range(19):
+            off = j/18
             pts = []
             for i in range(144):
                 u = i/143
@@ -50,12 +50,18 @@ def _plumes(c, n):
                     rot = spin/(1+(dx*dx+dy*dy)/11900)
                     x = cx+dx*cos(rot)-dy*sin(rot)
                     y = cy+dy*cos(rot)+dx*sin(rot)
-                x += 23*sin(y*.031+t)+8*sin(y*.081-.3*t)+2.8*sin(y*.17-t)
-                y += 36*sin(.026*x-t*1.36)+9*cos(.06*x+t)
+                x += 13*sin(y*.031+t)+6*sin(y*.081-.3*t)+2.8*sin(y*.17-t)
+                y += 11*sin(.026*x-t*1.36)+5*cos(.06*x+t)
+                # Draw the slack end back around the lip. As the speed falls
+                # the suspended pigment spreads out along the tangent.
+                turn = 1.45*(u-.44)+.5*sin(off*2.4+u*4+t)
+                near = 320+39*off+22*cos(a*2)+78*cos(4*u+.4*t)
+                x = (1-k)*x+k*near*cos(turn)
+                y = (1-k)*y+k*(near*sin(turn)-66)
                 w = (4+33*(.5+.5*cos(a))**2)*sin(pi*u)**.65
                 pts.append((x, y, w))
-            loaded(c, pts, K, 6+13*(j%5==0), j, 1)
-            line(c, [(x,y) for x,y,_ in pts], .72+(j%6==0)*1.8, K, 40)
+            loaded(c, pts, K, (9+19*(j%5==0))*(1-.51*k), j, 1)
+            line(c, [(x,y) for x,y,_ in pts], .72+(j%6==0)*1.8, K, 49*(1-.68*k))
         for j in range(5):
             blade(c, 255, -53+12*j, 584, -172+73*sin(j+t),
                   708, -33+33*j, 1+j*.42, K, 100)
@@ -66,9 +72,9 @@ def _plumes(c, n):
 def current(n):
     """Return the ink well radius, swirl phase and the fraction drawn into the S."""
     p = phase(n, 124, 338)
-    radius = 96+207*p+7*sin(pi*p)
-    angle = -1.48+2.46*phase(n, 182, 335)+.0037*min(0, n-182)
-    angle -= .31*(1-ease(n, 188, 241))
+    radius = 96+211*p+5*sin(pi*p)
+    angle = -1.53+2.55*phase(n, 182, 335)+.0037*min(0, n-182)
+    angle -= .32*(1-ease(n, 188, 245))
     caught = ease(n, 137, 266)
     return radius, angle, caught
 
@@ -129,7 +135,7 @@ def _channel(c, n, radius, angle):
     t = (n-177)*.042
     clear = ease(n, 165, 222)
     open_water = ease(n, 164, 284)
-    r = radius*(.82+.126*open_water)
+    r = radius*(.66+.279*open_water)
     at(c, 0, 0, 1, angle*180/pi)
     mist(c, 0, 0, r*1.35, r*1.3, K, 250*ease(n, 122, 171))
 
@@ -142,17 +148,17 @@ def _channel(c, n, radius, angle):
         drift = (.36+.15*sin(7*p-t))*(1-clear)
         a += drift*sin(pi*p)
         d = f*(1-p**5)
-        q = .5-side*d
+        q = .5-side*d+.079*open_water*sin(pi*p)
         x, y = side*(.5+cos(a)*q), side*sin(a)*q
-        twist = (1-clear)*(.87-2.46*abs(v)**1.6)
-        twist += .04*sin(v*11-1.6*t+f*2)+.024*sin(v*21+t)+.10*v*v
+        twist = (1-clear)*(.58-2.17*abs(v)**1.6)
+        twist += .021*sin(v*11-1.6*t+f*2)+.012*sin(v*21+t)+.10*v*v
         return (r*(x*cos(twist)-y*sin(twist)), r*(x*sin(twist)+y*cos(twist)))
 
     # Dark pigment gathers before paper shows through. The first light is
     # a narrow crossing of the middle stream, still open at both ends.
     if n>142:
         for i in range(4):
-            mist(c, 0, 0, r*(1.33-i*.07), r*(1.38-i*.08), K, 225*ease(n, 139, 177))
+            mist(c, 0, 0, r*(1.66-i*.14), r*(1.69-i*.14), K, 225*ease(n, 139, 177))
         path = [bank(i/74, 0) for i in range(-74, 75)]
         a = (1-clear)*(-1.59)+.10
         path += [(r*cos(a-i*pi/80), r*sin(a-i*pi/80)) for i in range(81)]
@@ -185,9 +191,9 @@ def _channel(c, n, radius, angle):
         # Pinch off the black droplet first, leaving the glint until later.
         u = ease(n, 175 if side<0 else 192, 213 if side<0 else 222)
         if u:
-            size = radius*(.174 if side<0 else .129)*u**.59
-            x = side*(.48*r+3*sin(t*1.5))
-            y = side*(2*cos(2*t)+29*(1-u))
+            size = radius*(.18 if side<0 else .129)*u**.59
+            x = side*((.31+.17*ease(n,186,238))*r+3*sin(t*1.5))
+            y = side*(2*cos(2*t)-9*(1-u))
             orb(c, x, y, size, size*1.11, W if side>0 else 0x040306)
     c.restore()
 
@@ -198,9 +204,18 @@ def eddy(c, n):
     _scroll(c, n)
     _plumes(c, n)
     r, angle, caught = current(n)
-    at(c, 599+31*caught, 216+47*caught, 1.055, -27, .836)
+    at(c, 599+32*caught, 219+36*caught, 1.055, -25, .864)
     _spiral(c, n, r, caught)
     _channel(c, n, r, angle)
+    # A few outer streamlines retain the lighter, diluted edge of the wash.
+    for j in range(11):
+        pts = []
+        for i in range(92):
+            u = i/91
+            a = 1.63+.27*j+3.5*u+.013*n
+            q = r+33+3*j+8*sin(4*a+n*.011)+3*sin(7*a+.1*j)
+            pts.append((q*cos(a),q*sin(a),(13+6*cos(7*a+j))*sin(pi*u)))
+        loaded(c,pts,W,55*caught,32+j,1)
     for i in range(9):
         a = i*2.21+.007*(n-180)
         q = r+61+29*sin(i*2.35)
