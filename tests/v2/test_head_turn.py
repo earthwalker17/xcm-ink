@@ -37,6 +37,31 @@ def test_jaw_narrows_to_the_chin_and_the_ear_passes_the_pivot():
     assert View(-107, 0).ear(1)[0][0] < 0
 
 
+def test_nose_turns_past_the_cheek_without_switching_contours():
+    views = [View(yaw, 3) for yaw in range(108)]
+    roots, tips = np.array([v.nose() for v in views]).transpose(1, 0, 2)
+    # The root sinks behind the brow as the tip clears the cheek. Once
+    # she looks away the cheek is the leading edge again.
+    projection = tips[:, 0] - roots[:, 0]
+    assert projection[0] < 0 and projection[-1] < 0
+    assert np.all(projection[74:87] > 12)
+    assert np.all(tips[:, 1] > roots[:, 1])
+    assert np.max(np.linalg.norm(np.diff(tips, axis=0), axis=1)) < 2
+    for yaw in (28, 52, 78, 89, 107):
+        left = View(-yaw, 3).nose()
+        np.testing.assert_allclose(left, np.array(views[yaw].nose()) * [-1, 1])
+
+
+def test_nasal_root_stays_in_front_of_the_near_eye():
+    for yaw in range(35, 100):
+        view = View(yaw, 5)
+        x, _, width = view.socket(-1)
+        (root, _), (tip, _) = view.nose()
+        assert x < root
+        if yaw >= 65:
+            assert x + 31*width < tip
+
+
 def test_waking_goes_beyond_profile_and_unmasks_the_near_eye_first():
     def eyes(n):
         view = View(figure._wake_turn(n), 0)
