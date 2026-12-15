@@ -76,6 +76,10 @@ def _coil(c,n):
             d=sin(j*4.91)*(j+2)*2.5
             gold=[(x+cos(i*.14+phase)*d,y+sin(i*.14+phase)*d) for i,(x,y) in enumerate(pts)]
             c.drawPath(sk.Path().addPoly(gold,False),paint(GOLD,115,zoom*(1.4+j%3)))
+    # The small beast runs behind the near coil and emerges as it opens.
+    if 2798<=n<=2862:
+        from xcm.v2.characters.cub import alarm
+        alarm(c,n)
     # The camera dives below one strand and skims its paper cylinders.
     if 2772<=n<2830:
         deck=key(n,(2772,809),(2784,329),(2794,256),(2807,445),(2819,389),(2830,899))
@@ -90,27 +94,6 @@ def _coil(c,n):
             d=sin(15.8*j)*29
             p=sk.Path().moveTo(-100,deck-108+d).cubicTo(490,deck-88+d,843,deck+175+d,1400,deck-27+d)
             c.drawPath(p,paint(GOLD,87,3))
-    if 2794<=n<=2862:
-        from xcm.v2.characters.nian import beast
-        s=key(n,(2794,.09),(2800,.18),(2815,.225),(2834,.112),(2862,.089))
-        x=key(n,(2794,797),(2804,824),(2818,625),(2832,652))
-        y=key(n,(2794,465),(2801,286),(2818,219),(2832,254))+9*sin(n*.91)
-        with place(c,x,y,s,9*sin(n*.29)):
-            if 2805<=n<2826:
-                brush(c,"-119 129/-188 112 -257 200 -344 123/-408 41 -491 198 -397 212/"
-                     "-432 147 -386 158 -356 184/-260 255 -225 116 -113 198",0x776E73,6)
-                dot(c,0,95,164,186,0x665F65,255,0)
-                for side in (-1,1):
-                    dot(c,side*124,230+45*side*sin(n),37,68,INK)
-                    dot(c,side*183,61-55*side*sin(n),53,37,INK)
-                from xcm.v2.characters.prowl import mane
-                mane(c,n/30,.34)
-                for j in range(19):
-                    angle=j*2*pi/19
-                    dot(c,177*cos(angle),-49+142*sin(angle),63,58,0x3B353E)
-                dot(c,0,-40,193,166,wash((0,-174),(0,125),INK,0x7B747A))
-            else:
-                beast(c,0,0,t=n/30,openjaw=.65)
 
 
 def _flash(c,x,y,r,seed):
@@ -131,30 +114,31 @@ def _burst(c,n,start,x,y,r,hue,seed,span=38):
     if not 0<=u<1:
         return
     rng=Random(seed)
-    reach=r*(1-(1-u)**3)
+    reach=r*(1-(1-u)**(2.1 if seed==39 else 3))
     a=min(1,(1-u)*1.85)
     glow(c,x,y,max(1,r*(.35+.4*u)),hue,98*(1-u)**4)
-    for j in range(69):
-        angle=2*pi*(j+rng.uniform(-.33,.33))/69
-        v=rng.uniform(.55,1.04)
+    count = 48 if seed==39 else 36
+    for j in range(count):
+        angle=2*pi*(j+rng.uniform(-.33,.33))/count
+        v=rng.uniform(.66,1.02)
         dx,dy=cos(angle)*reach*v,sin(angle)*reach*v
-        g=r*1.26*u*u
-        w=(2.03+r*.0155)*rng.uniform(.74,1.3)
-        start=1-rng.uniform(.55,1.12)*(1-.56*u)
-        intensity=rng.uniform(.55,1)*a
+        g=r*(1.29 if seed==39 else .74)*u*u
+        w=(1.14+r*.021)*rng.uniform(.46,1.33)
+        tail=1-rng.uniform(.39,.94)*(1-.63*u)
+        intensity=rng.uniform(.53,1)*a*(1 if seed==39 else .68)
         for k in range(5):
-            t=start+(1-start)*k/5
-            q=t+(1-start)*.19
+            t=tail+(1-tail)*k/5
+            q=t+(1-tail)*.2
             xy=(x+dx*t,y+dy*t+g*t*t,x+dx*q,y+dy*q+g*q*q)
             alpha=255*intensity*(k+3)/7
-            line(c,*xy,w*2.9,hue,alpha*.29)
+            line(c,*xy,w*2.3,hue,alpha*.24)
             line(c,*xy,w,hue,alpha)
-        dot(c,x+dx,y+dy+g,w*.48,w*.5,0xFFFFE1,255*intensity)
+        dot(c,x+dx,y+dy+g,w*.53,w*.51,0xFFF3C1 if seed!=39 else 0xFFAC92,255*intensity)
 
 
 def _night(c,n):
     descent=key(n,(2911,-400),(2924,100),(2947,540),(2968,820),(2980,690),(3030,446),(3066,197))
-    box(c,0,0,1280,540,wash((0,descent-300),(0,descent+265),0x08070D,0x332F34,0x989596,MILK))
+    box(c,0,0,1280,540,wash((0,descent-300),(0,descent+265),0x08070D,0x252228,0x989596,MILK))
     # Faint dye clouds and pinpricks travel down as the camera tilts upward.
     rng=Random(1987)
     for j in range(52):
@@ -162,7 +146,7 @@ def _night(c,n):
         y=descent-rng.uniform(-350,748)
         dot(c,x,y,1,1,MILK,rng.uniform(69,224))
         if j<18:
-            glow(c,x,y,168+rng.random()*118,0xACA5A6,23)
+            glow(c,x,y,168+rng.random()*118,0xACA5A6,12)
     if n<2957:
         h=key(n,(2910,700),(2927,196),(2943,255),(2957,246))
         s=key(n,(2911,1.2),(2933,.38),(2950,.11))
@@ -173,10 +157,20 @@ def _night(c,n):
             for i in range(7):
                 with place(c,0,0,.45,(i-3)*28):
                     twig(c,[(0,42),(7,70),(0,96)],17,0xEC4641,i)
-    _burst(c,n,2956,644,211,521,0xFF796B,39,25)
+    _burst(c,n,2956,635,214,483,0xFF796B,39,24)
+    if 2956<n<2976:
+        u=(n-2956)/20
+        pulse=sin(pi*u)**1.45
+        glow(c,635,237,135*pulse,0xFC9655,pulse*118)
+        with place(c,635,237,pulse):
+            for i in range(17):
+                with place(c,0,0,.67+.33*sin(16*i)**2,21*i+7*sin(i)):
+                    brush(c,"0 0/-8 -15 -6 -81 1 -116/8 -95 1 -22 14 -8",
+                          wash((0,0),(0,-113),0xFF946D,MILK),a=pulse*248)
+            dot(c,0,0,12,13,0xFFE580,242*pulse)
     fireworks=[
-        (2973,123,174,164,0xFFC589),(2981,695,271,183,0x89FFE1),
-        (2983,308,411,91,0xFFDD94),(2984,1070,231,192,0xDEA5FF),
+        (2982,123,174,164,0xFFC589),(2991,695,271,183,0x89FFE1),
+        (2983,308,411,91,0xFFDD94),(2991,1070,231,192,0xDEA5FF),
         (2989,835,44,125,0xFFB293),(3004,467,155,132,0xF9979F),
         (3014,1142,78,91,0xFFEDCE),(3015,185,38,192,0x77EAC5),
         (3022,867,197,143,0xFFB1C0),(3040,763,42,198,0xFF8184),(3027,729,235,89,0xFFD17B),
@@ -186,7 +180,20 @@ def _night(c,n):
             line(c,x,y+(start-n)*44,x+5,y+(start-n)*44+27,1.8,rgb,183)
         _burst(c,n,start,x,y,r,rgb,j+21,38)
     if n>=3001:
-        base=key(n,(3001,658),(3031,526),(3066,412))
+        base=key(n,(3001,553),(3031,467),(3066,391))
+        for i in range(12):
+            x=i*119
+            y=base-57+57*sin(i*3.1)
+            with place(c,x,y,1.03+sin(i*4)*.31):
+                brush(c,"-206 179/-120 81 -43 33 -37 18/-24 9 0 -23 17 0/73 36 115 102 187 157",
+                      wash((0,0),(0,112),0x877F85,MILK),a=126)
+            glow(c,x,y+65,156,MILK,134)
+        for j in range(92):
+            px=1260*(j*.618%1)
+            py=base+61*sin(j*13)+13*sin(n*.31+j)
+            dot(c,px,py,1.4,3.2,0xFFA539 if j%2 else 0xE03525,165)
+            if j<20:
+                glow(c,px,py,16,0xFFB948,118)
         for j in range(68):
             x=rng.uniform(-60,1350)
             y=base+rng.randrange(0,110)+42*sin(x*.008)
