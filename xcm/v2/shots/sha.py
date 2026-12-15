@@ -62,7 +62,8 @@ def _plume(c, n, right):
     for j in range(14):
         branch = rng.uniform(-1,1)
         knots = []
-        for k in range(126):
+        # Continue over the ridge so the up-pan never exposes a flat cut.
+        for k in range(180):
             p = k/125
             f = (21 if right else 16)*p - t*(.86 if right else 1) + branch*.8
             lift = min(1,p*7)
@@ -193,12 +194,19 @@ def _maelstrom(c, n):
     if n>938:
         size = .25+1.1*ease(n,944,954)
         drop = key(n,(938,251),(944,416),(947,285),(952,297),(956,131),(959,844))
+        # Follow the receding funnel, then keep the strand above the field.
+        root = max(-45, 308-158*pitch-exit_y)
+        neck = max(355, (drop-root)/size)
+        spread = 22+149*ease(150-root,0,170)
         with place(c, 693+59*ease(n,944,952), drop, size):
             for d in (-1,1):
                 with place(c, flip=d<0):
-                    mark(c,"-22 -692 L171 -621 Q65 -312 112 -169 L141 -123 "
+                    mark(c,f"-22 {-neck} L{spread} {-neck} Q65 -312 112 -169 L141 -123 "
                          "Q108 -126 108 -69 Q132 6 48 0 Q80 -13 61 -64 "
                          "Q34 -110 0 -103Z",0x070509)
+                    if neck>692:
+                        hair(c,(0,-neck,314,-neck*.68,-229,-598,38,-437),
+                             0x793097,39,2,146*ease(neck,692,1110))
                     for j in range(5):
                         hair(c, (77,-17*j-21,76,-2-j*16,48,-4-j*13,43-j*8,-24*j),K,17,2)
                         hair(c, (66,-51-j*22,124,-87,80,-193,188-j*53,-318),K,27,2)

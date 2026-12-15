@@ -25,6 +25,20 @@ def test_smoke_paths_have_different_shapes_and_travel(monkeypatch):
     l_delta = path(817, False) - left
     r_delta = path(817, True) - right
     assert np.mean(np.abs(l_delta-r_delta)) > 6
+    # Even after the up-pan, neither stream should terminate on screen.
+    for right in (False, True):
+        x, y = path(860, right)[-1]
+        assert x > 1280 or y + 44 + 360*sha.ease(860,854,863) < 0
+
+
+def test_the_falling_claws_stay_attached_to_the_funnel():
+    init_cpu()
+    surface = sk.Surface(1280, 540)
+    for n in (944, 945, 946):
+        sha._maelstrom(surface.getCanvas(), n)
+        # Pigment must remain present along the strand above the claws.
+        strip = surface.toarray()[25:210, 645:765, :3]
+        assert np.all(np.min(strip.mean(axis=2), axis=1) < 35)
 
 
 @pytest.mark.parametrize("head", [lion, dragon])
