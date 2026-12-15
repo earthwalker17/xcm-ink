@@ -31,7 +31,8 @@ def signature(unit, quality):
         files.append(HERE/"shots"/(unit.module+".py"))
         if unit.module in ("village", "power", "origins", "festival", "lotus"):
             files.extend(HERE.joinpath("characters").rglob("*.py"))
-        shared = {"origins": ("reed", "battle", "sha", "current", "river"), "lotus": ("reed",)}
+        shared = {"origins": ("reed", "battle", "sha", "current", "river"), "lotus": ("reed",),
+                  "power": ("reed", "daybreak")}
         files.extend(HERE/"shots"/(f+".py") for f in shared.get(unit.module, ()))
     key = hashlib.sha256(encoder_id())
     key.update(repr((quality,unit.start,unit.end,sk.__version__,np.__version__,cv.__version__)).encode())

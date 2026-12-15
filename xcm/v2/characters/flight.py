@@ -1,6 +1,6 @@
 """The dive seen from above, and the reverse as the camera falls behind."""
 
-from math import sin, cos
+from math import sin, cos, radians
 from xcm.engine.brush import place, key
 from .portrait import face
 from .strokes import K, W, RED, mark, shape, wash, hair, oval, bloom
@@ -17,12 +17,15 @@ def _streamers(c,t,twist):
         tip=209*cos(i*.893)+h
         color=PRISM[i%5]
         hair(c,(3,-68,-426,-368+h,-531,167+tip,-1106,tip-125*twist),
-             color,151,2,157)
+             color,141,2,132)
         hair(c,(-97,-57,-380,-232+h,-562,203+tip,-973,tip-225*twist),
              W,18,1,64)
         with place(c,9,-79,1,16*i-140):
-            hair(c,(41,72,159,-283,433,52+h,320,119+h),color,160,2,148)
+            hair(c,(41,72,159,-283,433,52+h,320,119+h),color,151,2,149)
             hair(c,(76,72,153,-281,439,52+h,326,115+h),W,9,1,145)
+        if i%3==0:
+            hair(c,(46,-61,161,-341+h,534,9+tip,237,135+h),color,21,2,214)
+            hair(c,(46,-67,164,-345+h,536,5+tip,242,133+h),W,4,2,205)
     bloom(c,0,-81,246,W,164)
 
 
@@ -48,12 +51,12 @@ def _train(c,t,twist):
 
 
 def _trailing_arm(c,twist):
-    with place(c,-154,-57-25*twist,1,8-12*twist):
+    with place(c,-154,-57-25*twist,1,8-8*twist):
         skin=wash(-116,-34,-107,49,0xE6D6D6,W,SKIN)
         shape(c,"26 -25 Q-83 -23 -217 -2 Q-246 12 -246 53 "
               "Q-88 37 -7 61Z",skin,3)
         hair(c,(-211,0,-171,-11,-44,-16,12,-38),INK,5,2)
-        with place(c,-207,21,1,5-12*twist):
+        with place(c,-207,21,1,5-19*twist):
             shape(c,"27 -28 Q-43 -31 -123 -12 Q-142 -2 -126 31 "
                   "Q-59 18 -32 34 Q-19 -1 27 -28Z",wash(-109,-3,-2,61,INK,0x514D54,K),4)
             hair(c,(-11,-28,-31,2,-43,-6,-49,27),W,4,2,149)
@@ -140,15 +143,19 @@ def _plate(c,t,twist):
 def dive(c,n):
     t=n/30
     twist=key(n,(3239,0),(3245,.08),(3251,1),(3255,.8),(3258,.25))
-    x=key(n,(3228,753),(3232,1001),(3239,956),(3245,939),(3252,872),(3258,1102))
-    y=key(n,(3228,297),(3233,286),(3244,259),(3251,169),(3257,217))
-    s=key(n,(3228,1.79),(3233,1.67),(3238,1.18),(3246,1.06),(3252,.87),(3258,1.19))
-    with place(c,x,y,s):
+    x=key(n,(3228,753),(3232,1001),(3239,918),(3245,900),(3252,888),(3258,1147))
+    y=key(n,(3228,297),(3233,286),(3244,245),(3251,151),(3257,217))
+    s=key(n,(3228,1.79),(3233,1.67),(3238,1.18),(3246,1.06),(3252,1.02),(3258,1.19))
+    with place(c,x,y,s,-1.2*twist):
         _streamers(c,t,twist)
         _train(c,t,twist)
         _trailing_arm(c,twist)
         _leading_arm(c,twist)
         _plate(c,t,twist)
+        hair(c,(-155,-119,-182,-80,-201,11,-163,55),W,9,2,158)
+        hair(c,(-198,30,-176,76,-124,-1,-126,-21),INK,3,1,156)
+        hair(c,(-195,181,-143,223,-162,163,-63,237),INK,4,2,113)
+        hair(c,(124,105,91,92,65,171,39,175),W,9,2,171)
         _forearm(c,twist)
         with place(c,0,0,1,key(n,(3230,12),(3236,16),(3240,19))+3*twist):
             face(c,t,glow=1,fierce=1,wind=.86,yaw=-.1,look=-.25)
@@ -161,16 +168,38 @@ def dive(c,n):
         bloom(c,0,-141,147,W,96)
 
 
+def flight_path(n):
+    """Shared position and attitude of the flyer and the light at her wrist."""
+    t=n/30
+    x=key(n,(3258,201),(3266,142),(3287,352),(3299,389),(3313,400),(3324,439))
+    y=key(n,(3258,439),(3267,486),(3285,395),(3299,369),(3313,338),(3324,316))
+    scale=key(n,(3258,1.13),(3269,.53),(3296,.51),(3313,.54))
+    return x, y, scale, -24+4*sin(7*t)
+
+
+def radiance_origin(n):
+    x,y,s,roll = flight_path(n)
+    a = radians(roll)
+    return x+s*(65*cos(a)-2*sin(a)), y+s*(65*sin(a)+2*cos(a))
+
+
 def departure(c,n):
     """Reverse angle. The arm extends ahead, while the hem still trails behind."""
     t=n/30
-    x=key(n,(3259,212),(3267,174),(3283,289),(3309,524),(3323,853))
-    y=key(n,(3259,449),(3275,455),(3308,328),(3323,173))
-    scale=key(n,(3259,1),(3268,.44),(3295,.53),(3310,.68))
-    hair(c,(x,y,x-123,y+66,x-160,y+158,-148,613),0xFFE6B9,97,3,147)
-    with place(c,x,y,scale,-26):
+    x,y,scale,roll = flight_path(n)
+    for i in range(39):
+        u = i/38
+        xx = x-u*(x+122)
+        yy = y+u*(597-y)+21*u*sin(12*u-5*t)+13*u*sin(19*u-5*t)
+        r = (24+42*u)*(1+.34*sin(14*u+4*t))
+        bloom(c,xx,yy,r,PRISM[i%5],73)
+        bloom(c,xx,yy,r*.78,0xFFE6B9,224)
+    for i in range(5):
+        d = 27*cos(t*6+i)
+        hair(c,(x,y,x-132,y+61+d,x-243,y+142,-151,627+d),PRISM[i],16,2,54)
+    with place(c,x,y,scale,roll):
         bloom(c,0,0,131,0xFFE99B,164)
-        shape(c,"-73 16 Q-189 94 -196 34 L-267 26 Q-276 4 -204 14 "
+        shape(c,"-73 16 Q-145 65 -164 39 L-191 28 Q-182 16 -166 17 "
               "Q-139 -9 -73 16",INK,3)
         shape(c,"-34 16 Q-63 77 -159 33 Q-75 23 -135 -21 Q-129 -61 -82 -24 "
               "Q-60 6 -34 -14Z",wash(-89,-38,-73,36,0xD2D3D0,CLOTH),2)
@@ -186,8 +215,20 @@ def departure(c,n):
         mark(c,"54 -4 Q59 -1 62 2 M63 -5 L63 -1 M60 9 L60 6",K,1.25)
         hair(c,(45,-2,49,1,47,8,44,10),W,2,1)
         oval(c,4,-14,23,16,SKIN)
+        hair(c,(-134,8,-160,-33,-114,-65,-84,-41),K,3,2)
+        hair(c,(-27,19,-61,29,-71,54,-137,26),K,4,2)
+        hair(c,(-83,1,-122,-8,-117,-24,-105,-31),W,6,2,189)
+        with place(c,9,-14,1,9*sin(t*6)):
+            shape(c,"-14 0 Q-6 -29 25 -14 L33 -5 L26 -4 Q31 6 20 13 L1 9Z",SKIN,1.6)
+            mark(c,"17 -7 L27 -4 L21 -2Z",K)
+            oval(c,7,10,2.8,3,RED)
+            shape(c,"8 3 L-12 -13 Q-12 1 5 8",SKIN,1.7)
         for i in range(5):
             d=11*sin(t*8+i*.4)
             hair(c,(13,-18,1,-46,-26,28+d,-76,-42+d),PRISM[i],23-i*2,2)
         hair(c,(25,-18,16,-51,-31,5,-51,-47),INK,2.4,2)
         hair(c,(14,-11,-1,-23,-33,27,-78,-33),INK,3,2)
+        for j in range(6):
+            dy=sin(7*t+j*.47)*11
+            hair(c,(7,-33,-23,-71+dy,-61,dy,-104,-72+dy),PRISM[(j+2)%5],16,2,207)
+            hair(c,(13,-33,-26,-63+dy,-53,dy,-91,-65+dy),INK,1.8,2,147)

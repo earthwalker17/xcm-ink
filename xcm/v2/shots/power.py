@@ -10,11 +10,12 @@ from xcm.engine import canvas as sk
 from xcm.engine.brush import key, place, ease, box
 from xcm.v2.characters.strokes import K, W, RED, GOLD, bloom, mark, oval, shape, hair, wash, mix
 from xcm.v2.characters.nian import girl, beast, INK, FIRE
+from xcm.v2.characters import pounce
 from xcm.v2.characters.portrait import IRIS_R, IRIS_X
 from xcm.v2.characters.gesture import Reach
 from xcm.v2.characters.turn import prayer_turn
 from xcm.v2.characters.figure import ascending
-from xcm.v2.characters.flight import dive, departure
+from .daybreak import finish as _finish
 from xcm.v2.characters.care import kindness
 from xcm.v2.characters.hamlet import activity
 from xcm.v2.characters.fugitives import chase, valley
@@ -86,17 +87,7 @@ def _fall(c,n):
         for j in range(6):
             bloom(c,907-60*j,105*j,141,W,120*lift)
         bloom(c,839,469,277,W,137*lift)
-        x=key(n,(1150,1186),(1154,627),(1157,564),(1191,464),(1201,391),(1210,640),(1217,685))
-        y=key(n,(1150,229),(1156,91),(1186,74),(1203,283),(1212,243),(1217,125))
-        size=key(n,(1151,2.92),(1154,.77),(1157,.695),(1183,.53),(1192,.38),(1202,.17),(1213,.05))
-        tilt=key(n,(1153,0),(1156,16),(1186,9),(1197,-56),(1205,-122),(1217,-324))
-        if n>1156:
-            with place(c,x,y,max(.3,size/.54),tilt):
-                reach = min(1,(n-1156)/21)
-                for i in range(5):
-                    d = (i-2)*11
-                    hair(c,(259,104+d,392,101+d,482,273+d,501+d,747*reach),K,98-i*13,2,135)
-        beast(c,x,y,size,t=n/30,side=-1,tilt=tilt,openjaw=.38,stride=.2)
+        pounce.tumble(c,n)
         box(c,0,0,1280,540,W,255*washout)
         box(c,0,0,1280,540,INK,shade*131)
         return
@@ -415,10 +406,10 @@ def _gather(c,n,front):
 def _impact(c,n):
     """Two ink accents. Rake across the cuff, then open away from the face."""
     rng=Random(213)
-    with place(c,479,448,1,-3):
+    with place(c,479,426,1,-3):
         for side in (-1,1):
             for _ in range(34):
-                y=rng.uniform(-29,27)
+                y=rng.uniform(-26,24)
                 x=rng.uniform(29,124)
                 hair(c,(side*911,y*2,side*508,y*.9,side*275,y,side*x,y*.74),
                      0x050407,rng.uniform(3,19),2)
@@ -426,8 +417,8 @@ def _impact(c,n):
         fans=[(449,415,-36,34),(566,191,-9,69),(677,148,17,83),
               (714,352,42,80),(737,411,72,27),(550,488,91,63)]
     else:
-        fans=[(334,370,-44,88),(395,183,-23,42),(811,63,29,54),
-              (934,212,46,86),(1039,346,67,70),(95,493,-72,62)]
+        fans=[(335,361,-48,81),(398,170,-19,43),(811,63,29,54),
+              (978,212,43,73),(1039,318,67,65),(95,493,-72,62)]
     for x,y,angle,width in fans:
         with place(c,x,y,1,angle):
             for _ in range(43):
@@ -555,33 +546,21 @@ def _change(c,n):
                     hair(c,(7,-7,40,-189,r+68,-78,r,-222),K,34,3)
         return
     if n<2355:
-        # Four cels on the reversal. The middle pose faces the viewer before
-        # the mass of the mane crosses to the opposite side of the head.
-        if n<2336:
-            x,y,side,scale,angle=252,365,-.56,1.09,14
-        elif n<2339:
-            x,y,side,scale,angle=402,349,-.27,1.21,-8
-        elif n<2343:
-            x,y,side,scale,angle=820,259,.64,1.19,-13
-        elif n<2349:
-            x,y,side,scale,angle=930,222,1,1.06,1
+        if n<2349:
+            # The horns emerge on the original beats, with a little follow-through
+            # in the outer brush ends and the hinge of the jaw.
+            x,y,side,scale,angle=pounce._curve(n,
+                (2332,278,360,-.51,1.22,15),(2335,286,363,-.47,1.21,14),
+                (2336,412,357,-.29,1.43,-7),(2338,431,346,-.17,1.42,-7),
+                (2339,824,233,.64,1.27,-18),(2342,841,225,.72,1.29,-18),
+                (2343,962,227,1,1.08,4),(2347,964,204,1,1.08,0),(2348,998,173,1,1.12,-9))
+            drift=1 if n>=2339 else -1
+            with place(c,x,y,1,flip=drift<0):
+                pounce.stream(c,n)
+            beast(c,x,y,scale,t=n/30,full=False,tilt=angle,side=side,lift=.27,
+                  openjaw=key(n,(2335,.02),(2338,.19),(2339,.66),(2343,1)))
         else:
-            x,y,side,scale,angle=1029,256,.24,1.56,11
-        if n<2336 or 2339<=n<2349:
-            drift = 1 if n>=2339 else -1
-            for j in range(9):
-                h=y-229+j*58
-                wave=sin(j*4+n*.05)
-                end = 122*wave if drift>0 else -541+73*wave
-                for i in range(7):
-                    q=11*sin(4*i+j)
-                    color=(K,0x615B62,K,0x868089,GOLD,K,K)[i]
-                    thick=(104,52,29,13,8,5,2)[i]
-                    hair(c,(x-92*drift,h+q,x-417*drift,h-229*wave+q*2,
-                            x-675*drift,h+231*wave+q+end*.73,x-982*drift,h+end+q),
-                         color,thick,2,206 if i!=4 else 138)
-        beast(c,x,y,scale,t=n/30,full=n>=2349,tilt=angle,side=side,
-              openjaw=key(n,(2338,0),(2339,.63),(2343,1),(2348,1),(2349,.1)))
+            pounce.rear(c,n)
         if n>=2347:
             _rake(c,key(n,(2347,.34),(2348,.35),(2349,.94),(2351,1.16),(2354,.43)),
                   key(n,(2347,-266),(2349,-88),(2354,-207)))
@@ -589,14 +568,7 @@ def _change(c,n):
     box(c,0,0,1280,540,wash(0,0,0,489,0x756C68,0xE0D7D2,W,0xC2BDBC))
     for i in range(9):
         _ridge(c,25+162*i,22+73*cos(i*4),1.57+.44*sin(i),67+i)
-    x=key(n,(2355,989),(2363,773),(2371,872),(2380,753),(2397,744),(2404,832),(2412,1831))
-    y=key(n,(2355,204),(2363,297),(2370,172),(2377,92),(2389,84),(2398,290),
-          (2402,311),(2412,-143))
-    s=key(n,(2355,1.41),(2364,.78),(2371,.86),(2381,.56),(2398,.51),(2404,.45))
-    rear = key(n,(2366,0),(2376,1),(2391,1),(2396,0))
-    beast(c,x,y,s,t=n/30,side=key(n,(2365,.65),(2370,1),(2392,1),(2396,.6),(2403,1)),
-          tilt=key(n,(2354,19),(2364,23),(2376,-19),(2394,21),(2410,-24)),rear=rear,
-          stride=ease((n-2397)/6),openjaw=key(n,(2364,0),(2370,1),(2387,.88),(2394,0)))
+    pounce.rear(c,n)
     for j in (-1,1):
         for k in range(3):
             y=432+88*k
@@ -648,14 +620,8 @@ def _ruse(c,n):
     if n<2428:
         u=ease((n-2411)/17)
         hair(c,(256+1022*u,-42+399*u,935,117,582,109,-176,279),K,111,3)
-    if 2420<=n<2470:
-        x=key(n,(2420,1352),(2429,967),(2441,706),(2456,739),(2463,27),(2470,-905))
-        y=key(n,(2420,137),(2428,423),(2441,286),(2457,321),(2464,-65))
-        leap=key(n,(2423,.46),(2433,.78),(2444,1.03),(2455,1.06),(2463,1.33))
-        beast(c,x,y,leap,t=n/30,side=-1,tilt=key(n,(2427,-23),(2441,-24),(2455,2),(2464,22)),
-              stride=ease((n-2445)/10),openjaw=key(n,(2432,0),(2440,1),(2446,1),(2452,.04)))
-        for j in (-1,1):
-            hair(c,(x+737*j,38,x+355*j,212,x+459*j,298,x+239*j,407),W,22,4,198)
+    if 2417<=n<2470:
+        pounce.pursuit(c,n)
     if n<2472:
         chase(c,n)
     if 2508<=n<2548:
@@ -672,31 +638,21 @@ def _ruse(c,n):
             hair(c,(1205,-23,531,360,-42,-475,-296,126),K,15,2,140)
     if 2513<=n<2527:
         u=ease((n-2513)/7)
-        hair(c,(689,-180,788,120,577,330,622,802*u-140),K,202,3)
+        load=1-ease((n-2520)/5)
+        hair(c,(689,-180,788,120,577,330,622,802*u-140),K,202,3,255*load)
         for j in range(28):
             with place(c,645,448,max(.08,u),j*7-97):
-                hair(c,(0,0,17,-76,14,-216,8,-254+88*sin(j)),K if j%3 else W,38,2)
+                hair(c,(0,0,17,-76,14,-216,8,-254+88*sin(j)),K if j%3 else W,38,2,255*load)
         _spatter(c,642,494,314*u+1,W,238,138)
-    if 2520<=n<2539:
-        # A mane of hooks grows out of the impact before the eyes surface.
-        rise=ease((n-2520)/10)
-        with place(c,638,456,1):
-            for side in (-1,1):
-                for j in range(7):
-                    x=side*(51+61*j)
-                    h=(198+638*rise)*(1-.05*j)
-                    y=-h*(.91+.14*sin(2*j))
-                    rgb=INK if j%2 else K
-                    hair(c,(0,88,-x*.3,-306*rise,x*1.51,y*.66,x,y),rgb,169,4,213)
-                    with place(c,x*.89,y*.69,1,side*(27+j*9),flip=side<0):
-                        hair(c,(-24,113,-195,-57,96,-109,13,12),rgb,87,3,208)
-                        hair(c,(-26,119,-148,-40,32,-68,6,-9),0xBAA599,8,3,129)
+    if 2520<=n<2535:
+        pounce.emerge(c,n)
     if n<2520:
         return
     if n>=2535:
-        size=key(n,(2535,2.27),(2539,1.71),(2548,1.02),(2555,.92),(2565,1.43))
-        y=key(n,(2535,745),(2538,352),(2548,208),(2555,202),(2564,119))
-        beast(c,647,y,size,t=n/30,openjaw=ease((n-2556)/6))
+        size=key(n,(2535,2.22),(2538,1.82),(2544,1.04),(2555,.94),(2561,1.23),(2566,1.59))
+        y=key(n,(2535,644),(2537,352),(2544,213),(2555,204),(2561,168),(2566,118))
+        beast(c,639,y,size,t=n/30,openjaw=ease((n-2556)/6),
+              lift=key(n,(2535,.92),(2547,.27),(2557,0),(2564,.72)))
         box(c,0,0,1280,540,0x201F24,49)
         if n>=2548:
             retreat(c,n)
@@ -717,10 +673,10 @@ def _ruse(c,n):
 
 
     if n<2548:
-        dust=key(n,(2518,0),(2524,1),(2529,.6),(2538,.5),(2547,0))
+        dust=key(n,(2518,0),(2524,.83),(2529,.64),(2538,.33),(2547,0))
         for j in range(25):
             x=641+(j-12)*(28+36*ease((n-2518)/12))
-            y=457-143*abs(sin((j-12)*.19))*dust+51*cos(j*4.2)
+            y=457-283*abs(sin((j-12)*.19))*dust+74*cos(j*4.2)
             _spatter(c,x,y,91+76*dust,0xF2EFF0,dust*156,413+j)
         bloom(c,640,591,431,W,dust*211)
 
@@ -842,58 +798,6 @@ def _radiance(c,n):
             with place(c,-372+2322*u,259,1,-14):
                 bloom(c,0,0,538,GOLD,195*a)
                 hair(c,(-537,0,-223,-237,255,239,827,0),SUN,434,1,215*a)
-
-
-def _dragon(c,x,y,s,i,t):
-    # Sha's heads have different wake colours but a common angular profile.
-    rgb=(0xDF9E57,0xEE685C,0xBA76FF,0x55D5F6)[i]
-    black=mix(0x423B40,K,i/3)
-    with place(c,x,y,s,-18):
-        for j in range(13):
-            a=j*58.22
-            h=77*sin(a)+34*sin(j+5*t)
-            hair(c,(102,h-24,202,44+h,383,78*sin(j*2),760,-145+h),
-                 INK if j%3 else black,54,3,197)
-        mark(c,"0 0 Q81 -36 86 -87 L142 -69 Q168 -113 261 -127 L211 -73 "
-             "Q303 -122 378 -147 Q369 -51 331 18 L224 93 L127 105Z",black)
-        mark(c,"-21 14 Q79 2 118 -35 Q268 -11 262 41 L49 77 Q19 45 -21 14",K)
-        mark(c,"59 137 Q234 21 117 -14 Q317 -8 315 20 Q151 193 59 137",black)
-        mark(c,"95 135 Q215 67 158 18 Q256 40 221 53 Q182 107 95 135",rgb,a=79)
-        mark(c,"95 0 L169 -33 L128 -36Z M134 -39 L165 -87 L149 -48Z",rgb)
-        bloom(c,139,-29,76,rgb,131)
-        for j in range(12):
-            xx=j*12
-            d=22 if j%3 else 48
-            mark(c,f"{xx} 34 L{xx+19} {34+d} L{xx+14} 33",K)
-            mark(c,f"{71+xx} {134-j*8} L{68+xx} {119-j*9} L{92+xx} {127-j*8}",INK)
-
-
-def _finish(c,n):
-    t=n/30
-    rng=Random(751)
-    box(c,0,0,1280,540,wash(275,-103,584,598,0x201C23,0x726D70,0xE4DDDE))
-    for j in range(34):
-        x=rng.uniform(-125,1450)+62*sin(j+2*t)
-        y=rng.uniform(-20,596)
-        rgb=K if j%4==0 else W
-        bloom(c,x,y,rng.uniform(111,254),rgb,77)
-        hair(c,(x,y,x-128,y+9,x-310,y+208,x-441,y+157),rgb,118,1,21)
-        bloom(c,x-27,y-4,106,rgb,49)
-    if n<3259:
-        dive(c,n)
-        return
-    departure(c,n)
-    for i in range(4):
-        u=ease((n-3281+i*4)/24)
-        if u:
-            _dragon(c,1610-u*(912-83*i),-117+u*(159+43*i),.64+i*.116,i,t)
-    if n>=3313:
-        w=key(n,(3313,1),(3320,31),(3327,452),(3337,1621))
-        hair(c,(1326,-66,1086,6,648,243,387,386),W,w,4)
-        if n>=3321:
-            for i in range(8):
-                _spatter(c,70+i*177,484-i*71,w*(.52+.11*sin(i)),W,244,i)
-        box(c,0,0,1280,540,W,255*ease((n-3323)/14))
 
 
 def draw(c,n):
