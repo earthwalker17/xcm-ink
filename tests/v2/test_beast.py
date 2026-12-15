@@ -41,6 +41,32 @@ def test_the_roar_crosses_the_camera_before_the_crouch(monkeypatch):
     assert poses[2404]["side"] > 0
 
 
+def test_the_two_wrist_targets_survive_the_turn_over_the_ledge(monkeypatch):
+    init_cpu()
+    stage = Stage(False)
+    contacts = []
+
+    def record(c, t, hip, feet, stretch, fall, neck):
+        for (x, y), (dx, dy) in zip(((-51., 16.), (63., 29.)), feet):
+            contacts.append(c.p.transform().map(x + dx, y + dy))
+
+    monkeypatch.setattr(pounce, "flank", record)
+    for n in (2421, 2422, 2423):
+        contacts.clear()
+        pounce.pursuit(stage.canvas, n)
+        np.testing.assert_allclose(contacts, [(868, 468), (988, 494)], atol=1e-5)
+
+
+def test_wrist_paths_overlap_the_shin_during_the_push_off():
+    from xcm.v2.characters.prowl import _leg
+
+    for n in range(2349, 2411):
+        _, _, _, hip, offsets = pounce._stance(n)
+        for i, offset in enumerate(offsets):
+            shin, toes, _, _ = _leg(0, 0, offset, i >= 2, float(n >= 2405))
+            assert shin.value.intersects(toes.value)
+
+
 def test_seek_across_the_fall_chase_and_miniature(tmp_path, monkeypatch):
     init_cpu()
     monkeypatch.chdir(tmp_path)

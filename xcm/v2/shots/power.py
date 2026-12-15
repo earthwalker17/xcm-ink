@@ -11,6 +11,7 @@ from xcm.engine.brush import key, place, ease, box
 from xcm.v2.characters.strokes import K, W, RED, GOLD, bloom, mark, oval, shape, hair, wash, mix
 from xcm.v2.characters.nian import girl, beast, INK, FIRE
 from xcm.v2.characters import pounce
+from xcm.v2.characters.lion import streaming_mane
 from xcm.v2.characters.portrait import IRIS_R, IRIS_X
 from xcm.v2.characters.gesture import Reach
 from xcm.v2.characters.turn import prayer_turn
@@ -552,16 +553,18 @@ def _change(c,n):
             x,y,side,scale,angle=pounce._curve(n,
                 (2332,278,360,-.51,1.22,-9),(2335,286,363,-.47,1.21,-12),
                 (2336,396,393,-.18,1.48,-7),(2338,403,386,-.13,1.48,-7),
-                (2339,938,245,.94,1.12,-9),(2342,947,234,.99,1.13,-7),
-                (2343,962,227,1,1.08,4),(2347,964,204,1,1.08,0),(2348,998,173,1,1.12,-9))
+                (2339,786,219,.6,1.36,-6),(2341,790,217,.63,1.36,-7),
+                (2342,951,230,1,1.08,4),(2344,955,228,1,1.08,3),
+                (2345,998,190,1,1.12,-5),(2348,1009,177,1,1.12,-6))
             if not 2336<=n<=2338:
                 with place(c,x,y,1,flip=n<2336):
                     if n<2336:
                         c.rotate(17)
                         c.scale(1,.49)
-                    pounce.stream(c,n)
+                    streaming_mane(c,n)
             beast(c,x,y,scale,t=n/30,full=False,tilt=angle,side=side,lift=.27,
-                  openjaw=key(n,(2335,.02),(2338,.19),(2339,.66),(2343,1)))
+                  quarter=2339<=n<2342,
+                  openjaw=key(n,(2335,.02),(2338,.19),(2339,.8),(2342,.93),(2345,1)))
         else:
             pounce.rear(c,n)
         if n>=2347:
@@ -574,7 +577,7 @@ def _change(c,n):
     pounce.rear(c,n)
     for j in (-1,1):
         for k in range(3):
-            y=432+88*k
+            y=432+88*k+92*ease((n-2364)/2)*(1-ease((n-2370)/5))
             hair(c,(642+770*j,y-173,641+483*j,y,563+356*j,y+77,576-j*328,y+14),
                  K,133,4,202)
             if n<2387:
