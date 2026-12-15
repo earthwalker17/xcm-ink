@@ -73,7 +73,13 @@ def _plume(c, n, right):
             else:
                 x = 152 + 874*p - 54*sin(p*6.3) + lift*29*cos(f)
                 y = 392 - 539*p - 89*sin(p*pi) + lift*30*cos(f-.3)
-            ripple = 9*sin(36*p-t*1.23+j*.17+right*4)+5*cos(66*p-t+j*.51)
+            ripple = 12*sin(36*p-t*1.23+j*.17+right*4)+7*cos(66*p-t+j*.51)
+            # Vortices move away from the ground. Their outer edges break
+            # free of the denser stream as they pass over the field.
+            curl = 53*p - t*1.62 + branch*2.3
+            loop = lift*(8+19*abs(branch))*(.55+.45*sin(23*p-t+right*3))
+            x += loop*cos(curl)
+            y += loop*sin(curl)+lift*branch*17*sin(f+p*13)
             offset = (branch*55 + ripple)*(.69+.31*cos(f*1.2))
             x += offset + 7*sin(f*1.38+j*.21)
             y += offset*.91 + 6*sin(49*p-t+j*.18)
@@ -82,7 +88,7 @@ def _plume(c, n, right):
         knots = [(sum(q[0] for q in knots[k:k+5])/5,
                   sum(q[1] for q in knots[k:k+5])/5,r)
                  for k,(_,_,r) in enumerate(knots[:-4])]
-        loaded(c,knots,col if j!=8 else 0x804481,191 if j<8 else 158,12+j,9)
+        loaded(c,knots,col if j!=8 else 0x804481,159 if j<8 else 117,12+j,9)
         if j%2 == 0:
             # Dry breaks are small, off-axis filaments that ride each contour.
             for k in range(6+j,103,13):
@@ -238,6 +244,63 @@ def _guardian(c, n, x, y, scale):
         spray(c,82,29,124,83,69,148,6,W,160)
 
 
+def _first_breath(c,n):
+    """Ink folds back into the tips of the crown before the eyes appear."""
+    strength = ease(n,961,965)*(1-ease(n,973,978))
+    if not strength:
+        return
+    size = key(n,(961,.15),(963,.54),(965,.88),(970,1),(975,1.11))
+    with place(c,716,310-52*ease(n,967,976),size):
+        ink = 0x060408
+        mark(c,"-269 11 Q-308 -88 -207 -118 C-106 -100 -174 -254 4 -223 "
+             "C-29 -172 84 -111 126 -156 Q268 -216 267 -44 "
+             "Q406 50 237 131 C219 222 41 196 24 133 Q-264 171 -269 11Z",
+             ink,a=252*strength)
+        for j,(x,y,r,angle,hand) in enumerate(((-307,-38,134,1,-1),
+                (-166,-142,111,-.78,-1),(15,-196,127,-.66,1),
+                (109,-88,115,-1,1),(212,-41,124,-.49,1),(251,76,113,.89,1),
+                (74,111,89,1.35,-1),(-94,67,103,2.49,1))):
+            advance = .31*(n-967)+1.9*j
+            x += 18*cos(advance)
+            y += 28*sin(advance*.73)
+            path = []
+            for k in range(75):
+                u = k/74
+                a = angle+hand*(4.19*u+.33*sin(advance)*u)
+                d = r*(.19+1.06*u)
+                w = r*(1-u)**1.26*(.65+.14*sin(7*u))*min(1,6*u)
+                path.append((x+d*cos(a),y+d*sin(a),w))
+            loaded(c,path,ink,253*strength,75+j,22)
+            line(c,[(a,b-11) for a,b,w in path[43:]],3,0x938A93,112*strength)
+        # Paper shows through the open curls above the brow.
+        for j,(cx,cy,r) in enumerate(((-306,-179,101),(-139,-201,118),(71,-239,87))):
+            x = cx+27*sin(j*4+n*.21)
+            y = cy-23*sin(j*2.7+n*.29)
+            with place(c,x,y,r/100,32*j-22):
+                hair(c,(-157,-83,97,-225,-131,113,57,59),0xE4DBD7,156,3,221*strength)
+                hair(c,(22,107,-116,21,69,-47,-26,-91),ink,39,2,220*strength)
+                hair(c,(-43,93,94,23,21,-65,2,-73),ink,13,2,155*strength)
+
+
+def _split(c,n):
+    """The lifted brush leaves dark shoulders, opening a gap over the muzzle."""
+    rise = key(n,(973,689),(975,554),(977,410),(980,376),(983,-137),(985,-274))
+    split = ease(n,974,979)
+    for j,(x,dx,w,offset) in enumerate(((499,-177,85,96),(537,-28,62,-55),
+                                       (681,182,57,-59),(796,327,112,27),(838,474,47,76))):
+        tip = x+(1 if dx>0 else -1)*54*split
+        h = rise+offset
+        for b in range(3):
+            knots = []
+            for k in range(46):
+                u = k/45
+                swing = sin(5*u+j)
+                knots.append((tip+dx*u+w*(b-1)*.42+33*swing,
+                              h+54*cos(4*j+b)-714*u, w*(.3+.37*b)*sin(pi*u)**.72))
+            loaded(c,knots,K,202 if b==1 else 161,13*j+b,21)
+        spray(c,31+j,tip,h-118,49,114,178,6,K,205)
+
+
 def _eruption(c,n):
     grad(c,[0x403A3B,0xB1A7A0,0xDBD2CE,0xCFC6C4])
     wash(c,19,0x514A4E,51)
@@ -247,24 +310,14 @@ def _eruption(c,n):
     if n<978:
         mist(c,491,518,795,424,W,194)
         mist(c,1114,421,524,256,W,157)
-    if n>964:
-        z = key(n,(965,.76),(970,2.12),(981,1.93),(1001,1.79),(1015,1.46))
-        y = key(n,(965,696),(970,397),(976,236),(989,205),(997,204),(1015,223))
-        if n<980:
-            depth = key(n,(965,1040),(971,542),(976,154),(980,-364))
-            at(c,669,depth)
-            for d in (-1,1):
-                for j in range(9):
-                    hair(c, (d*11,275,d*(47+j*21),91,d*(213+j*28),-12,
-                             d*(48+j*63),-532-j*39), K, 116-j*10, 2)
-            c.restore()
+    _first_breath(c,n)
+    if n>967:
+        z = key(n,(968,1.62),(970,2.12),(981,1.93),(1001,1.79),(1015,1.46))
+        y = key(n,(968,521),(969,437),(971,402),(975,291),(977,219),(989,205),
+                (997,204),(1015,223))
         _guardian(c,n,531+pan,y,z)
-    if 972<n<987:
-        for j in range(11):
-            x = 405+j*52
-            rise = -39*(n-979)+170*cos(11*j)
-            hair(c, (x+(x-622)*.91,-176,x+12,-141,x-42,125+rise,x-70,369+rise),
-                 K,35+j%4*6,2,241*(1-ease(n,980,987)))
+    if 973<n<985:
+        _split(c,n)
     if n<975:
         t = phase(n,959,975)
         for j in range(11):
@@ -273,7 +326,12 @@ def _eruption(c,n):
                        (46-j*2)*sin(k*.047)**2*(1-t)) for k in range(68)],
                    K,238,5+j,13)
         spray(c,42,646,194,422,221,482,5)
-        mist(c,613,620,734,320,W,226)
+        mist(c,323,559,656,268,W,226)
+        for j in range(6):
+            hair(c,(109*j-267,-341,109*j-169,354,202,498,628+j*77,653),
+                 K,13+6*j,3,202*(1-t))
+            hair(c,(-97+j*12,157,119,76+58*j,235+73*j,439,392+j*51,671),
+                 W,89,3,125*ease(n,960,965))
     for j in range(6):
         x = 59+j*119+pan
         blade(c,x,602,x+49,494,x+82,441+39*sin(j*4),16,K,138)
