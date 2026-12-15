@@ -1,9 +1,10 @@
-# Production handoff · 2026-12-15
+# Production handoff · 2026-12-16
 
 ## Start here next time
 
-**Next session — D, final corrections and review.** Read the
-[C review](docs/v2/pass-c.md) and the [brief](docs/plans/v2-refinement.md).
+**Next session — D, final corrections and review.** Start from the
+[C+ cut](docs/v2/pass-c-plus.md). Read the [C review](docs/v2/pass-c.md)
+and the [brief](docs/plans/v2-refinement.md).
 The maintainer accepts a source-free reconstruction. Publication still
 requires approval. Preserve the tags, approved masters and private inputs.
 The original `film-v2.0` at `e1211c0` remains the baseline. Keep its
@@ -17,17 +18,65 @@ write code and documentation in English and keep reference material private.
    the curling ink. Keep the staggered entrance of the two droplets and
    the independent plumes. Check the wide view and the back of the mane
    at 1077–1123. Keep a short motion test before committing to a retake.
-2. Review the shoulder and face overlap at 1643–1666, fingers at 1785
-   and 1853, the bow at 1930, then the clasp through 2321. The new head
-   projects cross sections in depth. Some hair and profile changes still
-   use hand-drawn view switches. Recheck the beast at 2335–2349, 2366,
-   2404–2405, 2419, 2446, 2461–2462 and 2552–2570. Protect planted paws,
-   both family contacts and the two gusts. Check the ascent, dive,
-   reverse at 3258 and the expanding light from 3313.
+2. Review the eye disappearing about two frames late at 1646–1648,
+   the short hard edge of shadow on the collar, fingers at 1785 and 1853
+   and the bow at 1930. At 2304–2314 lighten the outer locks and vary
+   their curl while retaining the split brush and clear profile. Preserve
+   the two eyes at 2339–2341 and the upward turn at 2366–2391. Check the
+   foreground ink at 2348, the early face at 2419 and the quick changes
+   at 2405 and 2462. Keep the planted paws, both family contacts and
+   both gusts. Check the ascent, dive, reverse at 3258 and the expanding
+   light from 3313.
 3. Use the same measurement windows and crop. Inspect the joins and all
    36 captions, listen through in stereo, verify the deliverables and
    repeat the final build from a clean checkout with enough space.
    Stop for the maintainer's decision on any misses and publication.
+
+### Pass C+ · latest full-size candidate
+
+- Open `E:/XCM-Ink-V2-CP/output/v2/XCM-Ink-V2.mp4` (361,745,275 bytes).
+  Its SHA-256 is
+  `8e044961c70509fba07257565d720f6f551b7cf6478d894070bcd180e5ac909c`.
+  The same folder has the FFV1 and PCM24 master, score and three subtitle
+  files. Preserve this candidate, the previous C directory on D and the
+  original release. The maintainer requested the code on GitHub and
+  reserved film publication for after D.
+- The drawing sources at `ee343ad` produced 3342 frames in an empty
+  working directory on E. The build through verification took 74 minutes
+  with a peak reported drawing process of 253 MiB. It used the project
+  environment. D still needs a clean checkout. Allow a fresh volume with
+  at least 17 GiB free before the full run. Free space after C+ was
+  roughly 8.6 GiB on C, 11.4 on D and 10.6 on E.
+- In the production directory see `.local/v2/verification.json`,
+  `.local/v2/report/index.html` and `.local/v2/reels/`. All thirteen
+  reel signatures and hashes passed. The score and subtitle hashes
+  match the frozen cut. All files in the two earlier export sets passed
+  their checksum checks. Six five-second AAC downmix comparisons had
+  zero sample lag. The 48 kHz stereo viewing mix measured −14.22 LUFS
+  and −3.38 dBTP. Full stereo listening remains for D.
+- The [encoded comparison](docs/v2/pass-c-plus.md#compare-the-encoded-cuts)
+  includes the unfavorable clasp result. Story SSIM slipped to 0.49958,
+  acting to 0.47959. Their edge distances improved to 6.2919 and 5.6550
+  source pixels. All six forehead checks were within 2% on each axis.
+  Of 108 peak timing events, 63 matched within a frame.
+- From the repository root, `.local/v2/cp/production.ps1` resumes and
+  replaces the C+ builds on E. Keep that script for recovery only.
+  `.local/v2/cp/verify.ps1` reads the three movies and rebuilds the
+  private checks and comparisons. The optional lettering check needs
+  the local V1 cues in the repository. Neither the source study nor
+  private files are required to draw and score the film.
+- In `.local/v2/cp/` see `Keyframes.jpg`, `full/` (44 encoded stills),
+  `master.log`, `windows.log`, `check-metrics.log`, `cam.jpg`, `eff.jpg`
+  and `trio.jpg`. The 84-frame E study passed preview render and resume.
+  Frozen sync, doctor, the isolated demo and all 125 tests passed.
+- In that same folder, `Motion.mp4` has 15 silent details in three
+  columns, 1561 frames at 30 fps. `Changes.mp4` has seven full-field
+  excerpts at normal speed with the score, 730 frames. Read the latter
+  from top to bottom as reference, C and C+. Check `motion.log` and
+  `check.log` for presentation times and audio offsets. The full cut
+  passed the frame count and timestamp checks. The first paced decode
+  with thumbnail analysis took 116.9 s on this machine. A second
+  video-only decode without thumbnail analysis ran in 111.401 s.
 
 ### Pass C · full-size candidate and private review
 
