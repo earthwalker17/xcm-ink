@@ -1,10 +1,10 @@
 """The held exposures between the last breath and the reverse of the head."""
 
-from math import pi, sin
+from math import sin
 
 from xcm.engine.brush import place, key
 from .gesture import _prayer
-from .portrait import face
+from .village_head import View, portrait
 from .strokes import K, W, hair, mark, wash, shape
 
 BLACK = 0x07060B
@@ -155,9 +155,16 @@ def prayer_turn(c,n):
             for i in range(6):
                 hair(c,(91+6*i,11,95,92,143,122+i*6,181+i*4,119+i*8),shadow,7,2,167)
         _shoulders(c,yaw)
-        with place(c,-5*yaw**2,-5*yaw**3,1,16*yaw+2*yaw**4):
-            c.scale(1+.062*sin(yaw*pi),1-.045*yaw)
-            face(c,n/30,yaw=yaw,blink=1,wind=.38,pitch=.75,brow=.11 if yaw else -.44,prayer=True)
+        if yaw>.5:
+            # Pass over the shoulder but leave the near ear in front.
+            for i in range(3):
+                with place(c,flip=True):
+                    _wave(c,(69,14+i*8),(210,100+i*26,47,-9),
+                          (324,37+i*66,382,183+i*79),54,0x837980,n*.19+i)
+        with place(c,16*yaw**2,-12*yaw**3,1,14*yaw+11*yaw**4):
+            angle = key(n,(2310,0),(2311,22),(2314,25),(2315,38),(2318,43),(2319,78))
+            portrait(c,n/30,View(angle,3),angle-13*yaw,blink=1,gaze=0,look=0,
+                     smile=0,mouth=0,wound=False,surprise=0,prayer=True)
             for i in range(8):
                 v=sin(i*2.5)
                 hair(c,(57*yaw-7,-151+i,-3,-220+41*v,-133,-113+29*v,-149,-74+9*i),
@@ -166,12 +173,6 @@ def prayer_turn(c,n):
                 hair(c,(57*yaw,-146,121,-163,181,-46,141,15),K,11,2)
                 hair(c,(57*yaw,-144,96,-153,172,-33,125,27),0x7A7781,9,2,134)
                 hair(c,(-48+45*yaw,-112,-14,-172,82,-107,51,-182),K,8,2)
-        if yaw>.5:
-            # The near tresses now sweep in front of the lifted shoulder.
-            for i in range(3):
-                with place(c,flip=True):
-                    _wave(c,(69,14+i*8),(210,100+i*26,47,-9),
-                          (324,37+i*66,382,183+i*79),54,0x837980,n*.19+i)
         with place(c,78*yaw**1.8,259+39*yaw,1,15*yaw):
             for side in (-1,1):
                 with place(c,flip=side<0):
