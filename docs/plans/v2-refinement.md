@@ -7,7 +7,7 @@ wants the people, animals and calligraphy to hold up in close-up before
 publishing the movie. Keep the approved V1
 production, current cut and their tags intact.
 
-## Progress · 2026-12-15
+## Progress · 2026-12-16
 
 [Pass B](../v2/pass-b.md) covers the supporting performances, village
 groups, inscriptions and all 36 bilingual cues. Compare its preview to
@@ -16,9 +16,11 @@ title and stamp, the first crowd, the pond and hand gestures through
 the dive. [C](../v2/pass-c.md) uses B+ as its comparison cut. It covers
 the opening currents, skeletons, vegetation, Sha, the ruined city,
 Nian's beast forms, the profile from waking through the gifts and the
-flight into the final light. The remaining session is D. Check the
-specific misses in the C review before the final listening and clean
-rebuild. Keep the original checklists below for continuity.
+flight into the final light. [C+](../v2/pass-c-plus.md) revisits the
+profile and hair, the change of view at 2339, the raised muzzle and the
+legs from the fall through the chase. Use C+ as the starting cut for D.
+Check the remaining issues in both reviews before the final listening
+and clean rebuild. Keep the original checklists below for continuity.
 
 ## Scope update · 2026-12-14
 

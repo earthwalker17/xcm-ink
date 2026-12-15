@@ -28,7 +28,9 @@ Chinese caption. See [the B+ review](docs/v2/pass-b-plus.md) for the
 pond poses, hand animation and the new closing calligraphy.
 [Pass C](docs/v2/pass-c.md) follows the ink into the opening symbol,
 builds a turning face from cross sections and stages the beasts in
-the ruined city and the final charge. The [final review](docs/plans/v2-refinement.md)
+the ruined city and the final charge. [Pass C+](docs/v2/pass-c-plus.md)
+shows how the profile catches the light, how the teeth turn in depth
+and how the paws bear weight. The [final review](docs/plans/v2-refinement.md)
 and approval for publication are still ahead.
 
 Install [uv](https://docs.astral.sh/uv/) and put FFmpeg and ffprobe on PATH.
