@@ -1,255 +1,372 @@
-"""Moving currents of purple ink and the ink-wash bestiary."""
+"""The violet currents, guardian and gathering of monsters."""
 from math import sin, cos, pi
 from random import Random
-from .reed import (K, W, at, blade, ease, fill, grad, line, loaded, mist, orb,
-                   phase, shape, sheet, spray, wash)
-from ..characters.nian import beast
+from xcm.engine.brush import key, place
+from ..characters import bestiary
+from ..characters.chimera import lion
+from ..characters.strokes import mark, shape, hair, mix, wash as tint
+from .reed import (K, W, at, blade, ease, grad, line, loaded, mist, orb,
+                   phase, sheet, spray, wash)
 
 
-def _pagoda(c,x,y,s,color,angle=0):
-    at(c,x,y,s,angle)
-    for i in range(4):
-        r = 72-i*13
-        h = -i*27
-        line(c,[(-.6*r,h),(-.6*r,h-26),(.6*r,h-26),(.6*r,h)],6,color)
-        line(c,[(-.55*r,h-14),(.55*r,h-14)],17,color,183)
-        shape(c,(-r,h-36,-r,h-30,-r*.62,h-28,0,h-55,.62*r,h-28,r,h-30,r,h-36,
-                 r,h-14,-r,h-14,-r,h-36),color)
-        line(c,[(-.8*r,h+2),(.8*r,h+2)],4,color)
-    line(c,[(0,-120),(0,-171)],3,color)
-    c.restore()
+def _pagoda(c, x, y, s, color, angle=0):
+    with place(c, x, y, s, angle):
+        for i in range(4):
+            r = 72-i*13
+            h = -i*27
+            line(c,[(-.6*r,h),(-.6*r,h-26),(.6*r,h-26),(.6*r,h)],5,color,210)
+            for post in (-.24, .05, .29):
+                line(c,[(post*r,h),(post*r,h-20)],4,color,176)
+            line(c,[(-.55*r,h-14),(.55*r,h-14)],17,color,126)
+            blade(c,-r,h-32,3,h-49,r,h-35,29,color,238)
+            line(c,[(-r,h-39),(-r*.83,h-25),(r*.72,h-24),(r,h-39)],5,color)
+            blade(c,-r,h-34,-8,h-47,-2,h-59,9,color)
+            blade(c,r,h-34,2,h-46,-2,h-59,12,color)
+            line(c,[(-.8*r,h+2),(.8*r,h+2)],4,color)
+        line(c,[(0,-120),(0,-164)],3,color)
+        spray(c,61,-39,-70,44,41,92,5,color)
 
 
-def _aftermath(c,n):
-    grad(c,[0xf1edea,0xa59c9d,0x342f37])
-    wash(c, 7, K, 74)
-    delta = (n-788)*2.1
-    rng = Random(188)
-    for i in range(6):
-        _pagoda(c, 80+225*i-delta,335,.47,0x5d595b,rng.uniform(-42,42))
-    for i in range(67):
-        x = rng.uniform(-90,1560)-delta
-        y = rng.uniform(273,482)
-        s = (y-245)*.004
-        at(c,x,y,s,rng.uniform(-40,40))
-        blade(c,-5,32,1,-43,2,-179,12)
-        line(c,[(-22,-125),(24,-122)],5)
-        blade(c,-142,39,-70,-25,77,-5,28,K,147)
-        c.restore()
-    for i in range(12):
-        x = 730+rng.uniform(-280,280)-delta
-        blade(c,x-186,405+i*7,x,421+i*7,x+322,418+i*8,13,0x991525,163)
-    at(c,784-delta,396)
-    shape(c,(-178,18,-135,-27,-107,-32,-61,-38,23,-116,44,8,169,9,
-             114,22,-28,35,-178,18),0x302f36,255,3)
-    shape(c,(-65,-39,22,-53,79,42,218,36,104,65,15,46,-65,-39),0x951720)
-    line(c,[(-120,19),(-104,-3),(-73,-14),(-48,-39)],5)
-    c.restore()
-    for i in (0,1):
-        at(c,1016+157*i-1.6*delta,542,1.15-i*.43,18)
-        line(c,[(0,54),(0,-356)],27)
-        line(c,[(0,-200),(0,-355)],12,0x302e34)
-        line(c,[(-54,-224),(54,-255)],27)
-        for j in range(7):
-            line(c,[(-11,-266-j*10),(10,-280-j*10)],2,0x6b6868)
-        spray(c,4,2,-104,22,54,66,4)
-        c.restore()
-    mist(c,130,526,333,263,K,250)
-    spray(c,8,649,374,429,79,521,5)
-    # Flow along broad, uneven S curves, each filament with a different phase.
-    for i in range(2):
-        for j in range(6):
-            path = []
-            for k in range(56):
-                u=k/55
-                f=16*u-n*.172+i*2+j*.21
-                x=89+581*i+640*u+60*sin(f)-delta+j*19
-                y=464-u*(587+i*211)+56*sin(f*1.45)+10*cos(f*4+u*11)
-                path.append((x,y,13+7*sin(f*1.3)))
-            loaded(c,path,0x453041 if j%2 else K,159-j*13,6+j,16)
-        spray(c,52+i,371+i*576,147,119,119,510,4,K,132)
-    wash(c,15,W,46,-220-delta,-95)
-    if n>853:
-        sheet(c,0x524b48,int(188*ease(n,853,861)))
-
-
-def _maelstrom(c,n):
-    u = ease(n,862,920)
-    fall = ease(n,930,950)
-    grad(c,[0x242227,0x59504f,0xb3a8a0])
-    wash(c, 12, K, 57)
-    at(c,677,287-241*fall,1.19,-34+46*(1-u),1-.26*u-.57*fall)
-    for i in range(5):
-        for j in range(3):
-            path = []
-            for k in range(104):
-                p = k/103
-                r = (1-p)**1.15*821+(1-u)*114
-                a = i*2*pi/5+(n-898)*.027 - p*(1+10*u) + .046*sin(p*21+j*.21+n*.031)
-                wiggle = (1-u)*61*cos(p*37+j*.15-n*.29)+8*sin(p*71+i*2+n*.12)+6*cos(p*44+j*.4)
-                q = r+wiggle+j*19+7*sin(p*59+i*2.1+n*.04)
-                path.append((q*cos(a),q*sin(a),10+28*sin(p*14+j)**2+10*(1-p)))
-            if j==2:
-                path = [(x,y,5+6*sin(k*.26)**2) for k,(x,y,w) in enumerate(path)]
-            loaded(c,path,0x591886 if j==2 else 0x050305,107 if j==2 else 227,4+i+j,16)
-            spray(c,21+i+j,path[53][0],path[53][1],98,81,239,6)
-    spray(c,45,0,0,490,248,677,5)
-    c.restore()
-    if n>941:
-        at(c,734,-120+387*phase(n,941,959),1.6)
-        for d in (-1,1):
-            shape(c,(0,-464,d*123,-252,d*104,-147,d*59,-13,
-                     d*19,6,d*0,-6,0,-464),K)
-            for j in range(4):
-                blade(c,d*(33+j*17),-34,d*(59+j*26),33,d*(17+j*13),66-j*8,19)
-        c.restore()
-
-
-def _lion(c,t,reveal):
-    shape(c,(-33,36,-74,75,-40,217,-140,259,-89,267,-5,194,22,178,
-             72,202,67,229,157,271,221,222,152,166,146,92,
-             123,36,73,12,41,-4),0x564b4a,255,5)
-    shape(c,(64,3,253,88,238,-149,125,-107,
-             250,-175,278,118,54,32),0x494143,177)
-    for j in range(5):
-        blade(c,35,45,-14,97+j*9,-79,138+j*10,6,0xe7c5b2,134)
-    spray(c,32,0,124,65,49,123,5,W,169)
-    at(c,0,0,1,11*cos(t))
-    for k in range(11):
-        angle = k*26-137
-        at(c,17,0,1,angle)
-        shape(c,(-79,-68,-88,-132,23,-83,37,-166,98,-132,87,-17,0,-16,
-                 24,-79,-57,-17,-79,-68),K)
-        blade(c,-68,-64,-15,-57,45,-130,41,0xae7266 if reveal else 0x38333a,186)
-        blade(c,-53,-54,-12,-48,36,-110,6,W,130 if reveal else 30)
-        if reveal:
-            shape(c,(-42,-69,12,-37,27,-118,-4,-93,-32,-74,34,-69,42,-134),
-                  0xc88e81,203,-8)
-            blade(c,33,-66,58,-83,42,-128,7,W,198)
-        spray(c,24+k,0,-106,28,25,58,4,K,236)
-        c.restore()
-    shape(c,(-90,3,-122,-67,-57,-105,-9,-80,49,-101,55,8,19,37,
-             -26,69,-74,65,-90,3),0x383236 if reveal else K)
-    for side in (-1,1):
-        x=-39+29*side
-        blade(c,x-18*side,-4,x-6*side,-63,x+41*side,-82,29,0x958d8d)
-        blade(c,x-21*side,5,x,-6,x+29*side,-29,12,0xf2382c)
-        orb(c,x,-7,3,5,0xffc968)
-        blade(c,x-16*side,-4,x-5*side,-30,x+36*side,-34,8)
-    orb(c,-46,14,24,11)
-    orb(c,-53,11,5,2,0xdfcfc6)
-    h=54+28*cos(t)
-    shape(c,(-93,16,-60,48,-22,18,23,12,2,27,-29,h+16,-80,h,
-             -96,55,-72,41,-93,16),0x261419,255,4)
-    for i in range(8):
-        x = -87+i*13
-        y = 24+9*sin(i*.58)
-        fill(c,[(x,y),(x+10,y-2),(x+4,y+(23 if i%5==0 else 13))],W,238)
-    shape(c,(-85,h,-54,h+6,-27,h-29,10,h-42,-8,h+7,-76,h+25,-85,h),0xc5b8b4)
-    c.restore()
-
-
-def _calamity(c,n):
-    wide = ease(n,995,1048)
-    x=625+346*ease(n,993,1014)-469*ease(n,1014,1085)
-    y=213+178*wide
-    grad(c,[0x302e32,0xbbb1ab,0xebe5e1,0xb5aeaf])
-    wash(c,19,0x4d474b,101)
-    for j in range(5):
-        _pagoda(c,118+j*311-186*wide,558-53*sin(j),1.22-.62*wide,0x514b4e,25*sin(j-1))
-    if n<970:
-        t = phase(n,957,970)
+def _fallen(c, x, y, s, angle, red):
+    with place(c,x,y,s,angle):
+        mist(c,32,9,278,32,K,179)
+        shape(c, "-97 2 Q-97 -11 -64 -13 L4 -28 Q46 -72 94 -55 Q148 -59 184 -12 "
+              "L223 3 Q129 5 95 -3 L85 12 Q68 24 36 6 L-48 3Z",
+              tint(0,-56,0,7,0x82888A,0x3A3F43,0x1E2028), 2)
         for j in range(4):
-            loaded(c,[(660+664*cos(k*.04+j*1.41+3*t),
-                       51+458*sin(k*.04+j*1.41+3*t),58*sin(k*.041)**2) for k in range(74)],K,238,8)
-        spray(c,42,646,194,422,221,315,5)
-        mist(c,697,352,734,558,W,170)
+            u = 50+j*20
+            hair(c, (u,-47,u+17,-42,u+30,-27,u+34,-5), K, 4, 1)
+        if red:
+            mark(c, "14 -31 Q54 -76 112 -48 L171 -24 Q155 -15 122 -22 "
+                 "L181 -4 Q212 25 318 13 Q267 38 192 24 L231 44 "
+                 "Q110 16 99 -13 Q83 -53 14 -31",0x89131D)
+            hair(c,(236,24,267,75,396,-11,467,35),0x8B1220,12,2,192)
+        shape(c, "47 8 Q43 -15 66 -16 Q94 -28 128 -15 L143 -5 "
+              "Q122 11 82 9 Q50 32 47 8Z",0x303539,2)
+        for j in range(6):
+            u = 57+j*12
+            blade(c,u,-11,u+8,-5,u+7,10,3)
+        shape(c, "-33 1 Q-29 -50 17 -45 Q51 -31 46 3 Q36 18 4 15 Q2 1 -33 1Z",
+              tint(-31,-41,28,10,0x97A0A2,0x343F47,0x20202A), 2.7)
+        hair(c, (-32,-11,14,-77,60,-36,46,0), K, 6, 2)
+        hair(c, (-1,-31,24,-57,55,-16,54,1), 0x9D9695, 3, 2)
+        blade(c,-173,-19,-14,7,56,32,8,0x7D7776)
+        blade(c,-164,-17,-14,11,56,32,3)
+
+
+def _plume(c, n, right):
+    """Distinct paths. Ripples travel upward through a planted lower end."""
+    t = (n-789)*.146
+    rng = Random(445+right)
+    col = 0x362A35 if right else 0x19121B
+    for j in range(14):
+        branch = rng.uniform(-1,1)
+        knots = []
+        for k in range(126):
+            p = k/125
+            f = (21 if right else 16)*p - t*(.86 if right else 1) + branch*.8
+            lift = min(1,p*7)
+            if right:
+                x = 680 + 768*p - 78*sin(pi*p) + lift*(24*sin(f)+18*cos(8*p))
+                y = 390 - 509*p - 42*sin(p*6) + lift*26*sin(f+.27)
+            else:
+                x = 152 + 874*p - 54*sin(p*6.3) + lift*29*cos(f)
+                y = 392 - 539*p - 89*sin(p*pi) + lift*30*cos(f-.3)
+            ripple = 9*sin(36*p-t*1.23+j*.17+right*4)+5*cos(66*p-t+j*.51)
+            offset = (branch*55 + ripple)*(.69+.31*cos(f*1.2))
+            x += offset + 7*sin(f*1.38+j*.21)
+            y += offset*.91 + 6*sin(49*p-t+j*.18)
+            width = .7+(.22+.78*sin(11*p+branch*3-t*.61)**2)*(5 if j>7 else 13)
+            knots.append((x,y,width))
+        knots = [(sum(q[0] for q in knots[k:k+5])/5,
+                  sum(q[1] for q in knots[k:k+5])/5,r)
+                 for k,(_,_,r) in enumerate(knots[:-4])]
+        loaded(c,knots,col if j!=8 else 0x804481,191 if j<8 else 158,12+j,9)
+        if j%2 == 0:
+            # Dry breaks are small, off-axis filaments that ride each contour.
+            for k in range(6+j,103,13):
+                a,b,d,e = [knots[k+i] for i in (0,5,10,17)]
+                hair(c, (a[0]+9,a[1]-7,b[0]+21,b[1]-3,d[0]+4,d[1]+3,
+                         e[0]-4,e[1]-8), col,3,2,192)
+                spray(c,70+k+j,b[0],b[1],22,18,72,3,col,166)
+
+
+def _aftermath(c, n):
+    pan = 360*ease(n,854,863)
+    grad(c,[0xF5F0EA,0xD7CDD2,0x877E80,0x241E26],540+pan)
+    with place(c,0,pan):
+        wash(c, 7, K, 97)
+        rng = Random(188)
+        for j in range(7):
+            blade(c,17+j*16,209,129,54+j*17,245+j*23,147,31,0x706467,58)
+        _pagoda(c,135,113,.33,0x877F80)
+        for i in range(43):
+            x,y = rng.uniform(-190,1460), rng.uniform(76,366)
+            blade(c,x-211,y+30,x,y-54,x+161,y-6,48,0x5F585E,35)
+            mist(c,x,y+18,223,63,W,83)
+        with place(c,0,44*phase(n,789,854)):
+            for i in range(39):
+                x = rng.uniform(84,1390)
+                y = rng.uniform(277,399)
+                with place(c,x,y,rng.uniform(.32,.86),rng.uniform(-40,40)):
+                    blade(c,-5,32,1,-43,2,-139,5,K,145)
+                    line(c,[(-16,-110),(18,-106)],4,K,137)
+                    blade(c,-192,17,-60,-18,65,9,13,K,97)
+            for x,a in ((331,-18),(1196,23)):
+                with place(c,x,354,1,a):
+                    for h in (-26,0):
+                        line(c,[(-51,h),(41,h-8)],24,0x52484A,171)
+                        line(c,[(-51,h+8),(41,h+1)],2,K,161)
+                    for u in (-32,27):
+                        line(c,[(u,39),(u,-66)],4,K,113)
+                        orb(c,u,12,22,22,K,154,3)
+                    for j in range(6):
+                        blade(c,j*6,-12,j*10,-58,j*12,-148+j*9,3,K,167)
+            for x,y,s,a in ((954,409,.79,-5),(512,369,.67,3),(1140,420,.89,-6)):
+                _fallen(c,x,y,s,a,False)
+            mist(c,686,361,938,142,0xCDC2C2,62)
+            spray(c,8,649,377,439,58,842,4)
+            for j in range(48):
+                x,y = rng.uniform(5,1188),rng.uniform(371,535)
+                blade(c,x-166,y+6,x+21,y-9,x+141,y,6+j%15,W if j%3 else K,54)
+            for j in range(6):
+                hair(c,(370+j*89,427+j*16,520+j*12,438+j*8,519+j*93,385+j*28,
+                        687+j*51,431+j*20),0x891622,7,2,153)
+            _plume(c,n,False)
+            _plume(c,n,True)
+            hair(c, (456,369,493,277,703,258,803,142), W, 9, 2, 159)
+            _fallen(c,635,443,1.08,2,True)
+            spray(c,196,257,386,147,41,379,3)
+            spray(c,103,903,412,203,39,579,3)
+            mist(c,89,533,386,197,K,224)
+            with place(c,-42,292,1,-16):
+                shape(c,"-74 39 Q105 6 132 132 Q217 193 182 319 L-123 361Z",
+                      tint(176,130,83,241,0x645E60,0x141117),5)
+                for i in range(4):
+                    for j in range(4-i):
+                        orb(c,j*38,81+i*30,24,24,0x232025,235,5)
+            for i in (0,1):
+                with place(c,1061+184*i,486,1.09-i*.37,20):
+                    mark(c,"-25 176 L-21 -229 L-8 -363 L7 -384 L21 -364 L27 165Z")
+                    hair(c,(-14,-201,-15,-83,1,77,-26,139),0x443F46,13,2)
+                    line(c,[(-66,-181),(54,-233)],26)
+                    line(c,[(-53,-182),(34,-221)],6,0x61575F)
+                    for j in range(7):
+                        blade(c,-14,-226-j*17,2,-233-j*17,13,-250-j*17,7,0x6D6669,148)
+                    spray(c,4,2,-104,22,91,156,4)
+    wash(c,15,W,38,-210,-110+pan)
+    sheet(c,0xB6ACA5,174*ease(n,857,861))
+
+
+def _maelstrom(c, n):
+    u = ease(n,875,917)
+    pitch = ease(n,927,943)
+    dark = ease(n,859,878)
+    grad(c,[mix(0xABA099,0x3A3537,dark),mix(0xFFF7F2,0x716966,dark)])
+    wash(c,12,K,40)
+    exit_y = 963*ease(n,941,950)
+    if n < 950:
+        at(c, 698, 308-158*pitch-exit_y, 1.13, -2-19*u,
+           1.13-.41*u-.39*pitch)
+        for i in range(6):
+            for j in range(3):
+                path = []
+                for k in range(104):
+                    p = k/103
+                    r = (1-p)**1.19*949+(1-u)*132
+                    a = ((i//3)*pi + (i%3)*(.23+.78*u) + .21*sin(i*7) + (n-897)*.055
+                         - p*(2.1+7*u) - .15*sin(p*12+i+.21*j))
+                    wave = (1-u)*43*sin(p*19+i+j*.23-n*.16)
+                    q = r+wave+8*sin(p*38+i*2+n*.14)+j*16+7*sin(j*9+p*59+n*.12)
+                    w = 12 if j==2 else 27+i*3
+                    w *= (.06+.94*sin(p*pi)**.6)*(.12+.95*sin(p*14+i+j*.9-n*.08)**2)
+                    path.append((q*cos(a),q*sin(a),w))
+                loaded(c,path,0x8133AB if j==2 else 0x060408,147 if j==2 else 239,4+i+j,12)
+                for k in (24,42,71):
+                    spray(c,21+i+k+j,*path[k][:2],67,59,179,4)
+                if j==1:
+                    dry=[(x+23*sin(f*.18),y+12,r*.29) for f,(x,y,r) in enumerate(path)]
+                    loaded(c,dry,0x100A12,217,27+i,10)
+        c.restore()
+    if n<866:
+        sheet(c,0xB6ACA5,148*(1-ease(n,861,866)))
+    if n>938:
+        size = .25+1.1*ease(n,944,954)
+        drop = key(n,(938,251),(944,416),(947,285),(952,297),(956,131),(959,844))
+        with place(c, 693+59*ease(n,944,952), drop, size):
+            for d in (-1,1):
+                with place(c, flip=d<0):
+                    mark(c,"-22 -692 L171 -621 Q65 -312 112 -169 L141 -123 "
+                         "Q108 -126 108 -69 Q132 6 48 0 Q80 -13 61 -64 "
+                         "Q34 -110 0 -103Z",0x070509)
+                    for j in range(5):
+                        hair(c, (77,-17*j-21,76,-2-j*16,48,-4-j*13,43-j*8,-24*j),K,17,2)
+                        hair(c, (66,-51-j*22,124,-87,80,-193,188-j*53,-318),K,27,2)
+                    hair(c,(19,-116,66,-203,-70,-310,-22,-479),0x723187,26,2,161)
+                    hair(c,(245,-527,86,-401,437,-297,175,-49),W,24,2,93)
+        spray(c,95,721,85,185,124,307,4,W)
+
+
+def _guardian(c, n, x, y, scale):
+    shadow = 1-ease(n,975,980)
+    roar = key(n,(974,.13),(980,.49),(989,.51),(997,1),(1015,1),
+               (1033,.3),(1049,.42),(1087,.83),(1116,.96))
+    with place(c,x,y,scale):
+        # The lit flank faces the viewer. Two extended forepaws sink into the dust.
+        col = mix(0x564D50, K, shadow)
+        fur = tint(114,28,126,199,mix(W,K,shadow),col,col,mix(0xA7A19E,K,shadow))
+        shape(c, "36 134 Q9 99 94 41 Q139 14 192 43 Q246 42 233 115 "
+              "Q239 136 254 106 Q271 103 283 178 L235 179 L249 148 "
+              "Q204 166 190 102 Q171 144 151 148 L99 193 L45 176 L102 124 L26 177Z",
+              fur, 2.2, col)
+        hair(c, (201,63,324,89,292,-68,231,-42), col, 6, 2)
+        hair(c, (238,-44,172,-28,238,-99,164,-91), 0xAB7569, 10, 2, 170*(1-shadow))
+        for i in range(4):
+            hair(c, (150,91,80,108,21,104+i*9,1,145+i*9), col, 17, 2)
+            blade(c, 281-10*i,157,267-10*i,162,266-10*i,177,5,col)
+        hair(c,(54,128,109,181,126,123,100,186),col,29,2)
+        hair(c,(91,125,99,85,228,132,198,58),0xDD846E,11,2,211*(1-shadow))
+        lion(c,0,0,1,jaw=roar,angle=-5*roar+3*sin(n*.12),shadow=shadow)
+        spray(c,82,29,124,83,69,148,6,W,160)
+
+
+def _eruption(c,n):
+    grad(c,[0x403A3B,0xB1A7A0,0xDBD2CE,0xCFC6C4])
+    wash(c,19,0x514A4E,51)
+    pan = 405*ease(n,992,1017)
+    _pagoda(c,112+pan,665,2.23,0x62595C,21)
+    _pagoda(c,1238+pan*.6,604,2.11,0x443D40,-6)
+    if n<978:
+        mist(c,491,518,795,424,W,194)
+        mist(c,1114,421,524,256,W,157)
     if n>964:
-        z = .51+.98*ease(n,966,977)-.91*wide
-        at(c,x,y,z)
-        _lion(c,(n-981)*.148,n>977)
-        spray(c,82,-35,124,166,109,108,16,K,132)
-        c.restore()
-    if 1011<n<1044:
-        q=phase(n,1011,1044)
-        x2=-800+2967*q
-        mist(c,x2,260,1164,789,0x918887,231)
-        _pagoda(c,x2,1021,9,0x736e70,-17)
-        mist(c,x2,270,1056,800,0xb2a7a6,234)
-    if n>1031:
-        _bestiary(c,n)
-    mist(c,640,656,970,372,W,188)
-    if n>1080:
-        at(c,894,433,.45)
-        beast(c,0,64+439*ease(n,1086,1107),1,
-              t=n/30,tilt=-12,side=-1,openjaw=.4)
-        c.restore()
+        z = key(n,(965,.76),(970,2.12),(981,1.93),(1001,1.79),(1015,1.46))
+        y = key(n,(965,696),(970,397),(976,236),(989,205),(997,204),(1015,223))
+        if n<980:
+            depth = key(n,(965,1040),(971,542),(976,154),(980,-364))
+            at(c,669,depth)
+            for d in (-1,1):
+                for j in range(9):
+                    hair(c, (d*11,275,d*(47+j*21),91,d*(213+j*28),-12,
+                             d*(48+j*63),-532-j*39), K, 116-j*10, 2)
+            c.restore()
+        _guardian(c,n,531+pan,y,z)
+    if 972<n<987:
+        for j in range(11):
+            x = 405+j*52
+            rise = -39*(n-979)+170*cos(11*j)
+            hair(c, (x+(x-622)*.91,-176,x+12,-141,x-42,125+rise,x-70,369+rise),
+                 K,35+j%4*6,2,241*(1-ease(n,980,987)))
+    if n<975:
+        t = phase(n,959,975)
+        for j in range(11):
+            loaded(c,[(656+(419+j*24)*cos(k*.024+j*1.67+1.2*t),
+                       44+(521+j*9)*sin(k*.024+j*1.67+1.2*t)-318*t,
+                       (46-j*2)*sin(k*.047)**2*(1-t)) for k in range(68)],
+                   K,238,5+j,13)
+        spray(c,42,646,194,422,221,482,5)
+        mist(c,613,620,734,320,W,226)
+    for j in range(6):
+        x = 59+j*119+pan
+        blade(c,x,602,x+49,494,x+82,441+39*sin(j*4),16,K,138)
+        blade(c,x,503,x+76,539,x+99,555,12,K,144)
+    rng=Random(528)
+    for j in range(49):
+        x = rng.uniform(-175,1240)+pan
+        y = rng.uniform(290,598)+.21*(n-982)**2
+        with place(c,x,y,rng.uniform(.2,1.1),j*43+n*1.3):
+            mark(c,"-12 5 L-7 -9 L3 -6 L13 11Z",0x2C2629,a=130)
+    mist(c,643,613,1039,191,0xF3EEEB,187)
+
+
+def _camera(n):
+    """Quadratic dolly out, aiming at the nose instead of the centre of frame."""
+    q = 1-phase(n,1024,1128)
+    return (442 + 617*q**4.6 - 23*sin(q*pi),
+            322 + 94*q + 75*ease(n,1034,1049)*(1-ease(n,1052,1064)),
+            1+2.32*q**2.53)
+
+
+def _wreckage(c,n):
+    # Two rows of timbers cross the lens before the distant skyline settles.
+    for x,y,angle in ((101,461,26),(338,513,-12),(1108,479,19),(1197,503,-17)):
+        with place(c,x,y,1,angle):
+            for j in range(3):
+                u=65*j-56
+                loaded(c,[(u+i*5,34-i*6,4) for i in range(17)], K, 255, 53+j)
+            loaded(c,[(i*12-62,4-i*1.7,5) for i in range(15)], K,255,15)
+    for j in range(18):
+        u = j*77-58
+        blade(c,u-141,513,u+13,428+95*sin(j),u+165,567,48,0x3D3536,81)
+        mist(c,u,493,165,87,0x817B7A,81)
+    if n<1061:
+        for start, end, x, angle in ((1022,1046,168,27),(1045,1061,1124,-14)):
+            u = phase(n,start,end)
+            if 0<u<1:
+                with place(c, x, -96+351*u, 2.2-.8*u,angle):
+                    for j in (-1,0,1):
+                        loaded(c,[(j*71+i*2,61-i*7,4) for i in range(19)], K, 246, 44+j)
+                    loaded(c,[(i*11-118,11-2*i,4) for i in range(25)], K,255,5)
+                    spray(c,92,0,11,72,34,134,1.6)
 
 
 def _bestiary(c,n):
-    # Three red-eyed shadows behind the temple and the dragon.
-    u = ease(n,1045,1093)
-    for j in range(3):
-        x=514+j*224
-        at(c,x,-59+151*u,1,-20*(j-1))
-        a=int(222*u)
-        for d in (-1,1):
-            blade(c,0,70,121*d,15,103*d,-218,118,0x28252a,a)
-            blade(c,0,38,d*71,-29,d*195,-49,28,0x28252a,a)
-            blade(c,d*8,21,d*25,1,d*50,-9,10,0xb22c20,a)
-        line(c,[(-28,45),(-15,58),(-10,47),(0,62),(9,49),(16,58),(25,47)],6,0x242125,a)
-        for j2 in (-1,1):
-            for i in range(6):
-                blade(c,0,65,61*j2,-6,i*27*j2,-91,27,K,a*.58)
-        c.restore()
-    at(c,271,241,2.84-2.08*ease(n,1031,1061))
-    # Colossus and a crown of skulls.
-    shape(c,(-51,42,-183,71,-88,126,-125,161,-185,198,-173,208,-175,261,
-             -78,285,-64,191,0,178,61,190,3,246,99,269,
-             157,264,138,147,63,103,82,58,31,42,-51,42),0x353035)
-    orb(c,-24,21,38,46,K)
-    orb(c,-20,33,20,25,0xb59871)
-    for s in (-1,1):
-        x=s*128
-        line(c,[(s*43,86),(x,78),(x*1.48,-72)],44,K)
-        orb(c,x,78,38,33,0x242024)
-        for i in range(3):
-            from .origins import _skull
-            _skull(c,x*1.44+i*7,-74-i*52,1.1+i*.35,23*s,
-                   0x3c3539 if s<0 else 0xd0c7c6)
-        blade(c,-20,72,56*s,34,47*s,-32,23)
-    c.restore()
-    wash(c,8,0x272327,72,-245,-237)
-    mist(c,462,491,746,340,W,145)
-    at(c,778,260,.77)
-    for s in (-1,1):
-        bend = sin((n-1051)*.067)*68
-        for i in range(13):
-            blade(c,s*7,-22,s*(84+i*4),-89+bend,
-                  s*(107+i*14),16-i*9+bend,23,0x28252a,int(210*u))
-    orb(c,0,-6,19,33,K,int(242*u))
-    c.restore()
-    if n>=1060:
-        x = 1286-295*ease(n,1060,1092)
-        at(c,x,219+17*sin(n*.13),1)
-        shape(c,(-5,5,98,-197,158,177,234,72,270,12,343,16,283,159,
-                 289,54,258,218,156,149,70,88,126,-100,8,34),K)
-        blade(c,19,-58,111,-77,163,155,26,0xb2ceca)
-        for j in range(6):
-            blade(c,30,-5,21+j*11,-76,-60+22*j,-119,14)
-        shape(c,(34,-32,-31,-46,-32,32,-73,25,-52,71,21,21,64,-20),K)
-        blade(c,6,-14,-22,-13,-31,-2,10,0x7cd5cd)
-        for j in range(9):
-            blade(c,46+5*j,-62+j*16,91+3*j,-60+j*15,
-                  94+j*5,-32+j*14,5,0xc6d5cf,131)
-        c.restore()
-    for j in range(9):
-        x = (j*143+64)%1280
-        y = 490+27*sin(j*3.4)
-        _pagoda(c,x,y,.38+.19*cos(j*33),0x2d272b,-28*sin(j))
-        for k in range(4):
-            blade(c,x-94+k*22,y+129,x+24,y-33,x+143-k*23,y+124,32,K,148)
-        spray(c,101+j,x,y-11,93,47,155,5)
+    x,y,z = _camera(n)
+    grad(c,[0x211E21,0x615958,0xB3A9A2,0xE7E1DF,0xA09A9A])
+    with place(c,x-442*z,y-322*z,z):
+        bestiary.hydra(c)
+        mist(c,656,285,599,279,0xE9DED7,106)
+        mist(c,615,44,744,99,0x19171A,163)
+        if n<1064:
+            sheet(c,0x554E4C,244*(1-ease(n,1042,1066)))
+        bestiary.wyvern(c,n)
+        bestiary.wing(c,n)
+        mist(c,797,381,513,164,0xDDDBDA,139)
+        with place(c,66*(1-ease(n,1034,1053)),-188*(1-ease(n,1029,1051))):
+            bestiary.titan(c,n)
+        bestiary.serpent(c,n)
+        wash(c,8,0x272327,65,-245,-237)
+        mist(c,462,491,746,184,W,145)
+        _guardian(c,n,442,322,.454)
+        for j in range(16):
+            u = (j*307+15)%1280
+            v = 462+28*sin(j*3.7)-.00021*(u-640)**2
+            _pagoda(c,u,v,.42+.12*cos(j*33),0x474044,-28*sin(j))
+            spray(c,101+j,u,v-11,67,24,85,4)
+        for j in range(5):
+            mist(c,50+j*221,432,204,83,W,128)
+        for j,(u,v,s,a) in enumerate(((53,443,.83,12),(158,436,.5,-8),
+                                    (556,443,.56,3),(839,479,.74,-13),
+                                    (973,459,.64,-31),(1120,440,.78,-19))):
+            _pagoda(c,u,v,s,0x171319,a)
+            spray(c,55+j,u,v-60,52,36,127,6)
+        for j in range(24):
+            u = j*56
+            v = 531-92*cos(.121*j)**2
+            blade(c,u-112,v+34,u,v-48,u+121,v,32,0x473D41,72)
+            blade(c,u-99,v+61,u+26,v-56,u+94,v+75,41,0x322E30,54)
+            for post in (-24,-11,11,24):
+                blade(c,u+post,v-4,u+post-7,v+9,u+post-16,v+46,7,K,99)
+        mist(c,535,494,516,149,0xF8F3F0,204)
+        _wreckage(c,n)
+        wash(c,13,0x443D45,43,-43,298,1330,280)
+        for u in (318,591,746,910):
+            mist(c,u,466,153,57,W,128)
+    if n<1046:
+        sheet(c,0xE4DDDD,255*(1-ease(n,1019,1045)))
+        if n>1021:
+            with place(c,56,1229-333*ease(n,1022,1031)+876*ease(n,1031,1045),1):
+                _pagoda(c,0,0,7,0x282327)
+            if n<1033:
+                with place(c,668,217+697*phase(n,1021,1032),1,-21):
+                    for d in (-1,0,1):
+                        loaded(c,[(d*316,-507+i*73,42) for i in range(15)],K,219,6+d)
+                    loaded(c,[(-731+i*109,-153,32) for i in range(15)],K,180,23)
+            mist(c,870,516,809,243,W,203*(1-ease(n,1031,1046)))
+    if n>=1077:
+        q = (1-phase(n,1077,1110))**4.5
+        with place(c,641+1066*q,481-291*q,.85+2.8*q):
+            bestiary.back_view(c,n)
 
 
 def disaster(c,n):
@@ -257,5 +374,11 @@ def disaster(c,n):
         _aftermath(c,n)
     elif n<959:
         _maelstrom(c,n)
+    elif n<1016:
+        _eruption(c,n)
     else:
-        _calamity(c,n)
+        _bestiary(c,n)
+    if n>=978:
+        wash(c,17,0x998A83,28*ease(n,978,986),224,41,842,507)
+    for d in (-1,1):
+        mist(c,640+733*d,502,294,697,K,119 if n>966 else 45)
