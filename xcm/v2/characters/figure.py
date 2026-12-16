@@ -8,7 +8,7 @@ from .parcels import stack
 from .nian import _locks
 from .portrait import face
 from .village_head import View, mane, portrait
-from .strokes import K, W, hair, mark, shape, oval, wash
+from .strokes import K, W, bloom, hair, mark, shape, oval, wash
 
 INK = 0x28252E
 SKIN = 0xFFFAF6
@@ -142,7 +142,15 @@ def _segment(c,a,b,upper,wrap=False,braced=False):
             hair(c,(-9,length-6,1,length-1,7,length-8,10,length-14),W,1.8,1,185)
 
 
-def _ascent_hand(c):
+def _ascent_hand(c, closed):
+    if closed:
+        shape(c,"-7 -2 C-11 9 -27 9 -19 16 Q-15 18 -10 14 "
+              "C-15 27 -8 30 -4 26 Q2 30 6 26 Q12 25 11 17 L7 -2",
+              SKIN,1.5,INK)
+        hair(c,(-19,13,-11,17,-9,7,-3,10),INK,2)
+        hair(c,(-5,27,-7,22,-5,18,-2,17),INK,1.6)
+        hair(c,(4,26,2,23,3,21,6,17),K,1.6)
+        return
     shape(c,"-7 -2 Q-16 14 -13 27 Q-9 30 -6 16 L-5 37 Q-4 47 0 39 "
           "Q4 49 6 36 Q10 41 11 26 Q14 17 7 -1Z",SKIN,1.35)
     hair(c,(0,42,-2,38,-1,24,-1,18),K,1.25)
@@ -285,10 +293,12 @@ def _actor(c,n,pose,*,tilt=0,yaw=0,blink=0,gaze=0,look=.35,smile=0,mouth=0,
             _locks(c,t,wind,glow,True,yaw)
         else:
             mane(c,t,yaw,lag,wound)
-    if not wound:
+    if glow:
+        _wind_lift(c,n,pose)
+    elif not wound:
         _skirt(c,pose)
     for side,elbow in zip((-1,1),pose.elbows):
-        _segment(c,pose.socket(side),elbow,True,side<0)
+        _segment(c,pose.socket(side),elbow,True,side<0 and not glow)
     if not glow:
         # Join the nape under the ear to the collar, even in full profile.
         turn = sin(radians(yaw))
@@ -317,8 +327,12 @@ def _actor(c,n,pose,*,tilt=0,yaw=0,blink=0,gaze=0,look=.35,smile=0,mouth=0,
                 _take(c,n)
             elif glow:
                 a = -degrees(atan2(wrist[0]-elbow[0],wrist[1]-elbow[1]))
-                with place(c,0,0,1,a*.76,flip=i==0):
-                    _ascent_hand(c)
+                if i==0:
+                    with place(c,angle=24+3*sin(.19*n)):
+                        hair(c,(0,11,-4,58,2,114,-9,218),0x7D4038,17,2)
+                        hair(c,(-5,16,-5,84,-3,137,-12,211),0xCA745D,5,2)
+                with place(c,0,0,1,a*(.61 if i==0 else 1.24),flip=i==0):
+                    _ascent_hand(c,i==0)
             else:
                 _gesture(c,n,elbow,wrist,i==0,stop)
     if load:
@@ -475,9 +489,54 @@ def procession(c,n):
                load=load,stop=n>=1834)
 
 
+def _wind_lift(c,n,pose):
+    """The lining turns over first. Both shoes stay below the trailing skirt."""
+    with place(c,*pose.hips):
+        phase = (n-3122)*.19
+        sweep = pose.hem
+        shape(c, f"-26 -3 C-30 63 {-74+sweep} 99 {-76+sweep} 183 "
+              f"Q{sweep} 219 {96+sweep} 184 Q67 112 27 2",
+              wash(29,40,42,187,0x6F676E,0x392F3A,0x594F55),2.6)
+        for side in (-1,1):
+            # Hips hold level while the knees separate under the lifted silk.
+            with place(c,flip=side<0):
+                knee = 71+7*side+4*sin(phase+side)
+                toe = 119+5*side+7*sin(phase-.91+side)
+                h = 277+6*side+7*sin(phase-1.4+side)
+                shape(c,f"2 22 Q{knee-14} 92 {knee+15} 156 Q{knee+16} 190 "
+                      f"{knee-18} 183 L-27 66",wash(0,61,knee,181,0x918A90,W),2.1)
+                shape(c,f"{knee-17} 173 Q{knee} 181 {knee+16} 166 "
+                      f"L{toe+1} {h-26} Q{toe+32} {h-2} {toe+22} {h+1} "
+                      f"L{toe-18} {h}Z",wash(knee,170,toe,h,0x493E47,K),2.8)
+                hair(c,(knee+11,181,knee+15,208,toe-5,h-42,toe-3,h-21),CLOUD,7,2)
+                hair(c,(toe+17,h-6,toe+9,h-2,toe+1,h-1,toe-12,h-7),W,9,2)
+                # Follow the gust out from the belt, then fold the reverse edge over.
+                z = 258+20*sin(phase+side)
+                curl = 57+32*sin(phase-1.02+side)
+                shape(c,f"18 -4 Q104 121 192 {curl} Q235 {curl-17} {z} {curl+8} "
+                      f"Q{z-22} {curl+24} {z-16} {curl+75} "
+                      f"Q131 {curl+53} 75 123 L14 58Z",
+                      wash(21,28,z,137,0x57545E,0xB9B8BC,0x808E90),2.3)
+                hair(c,(23,2,123,146,172,curl-22,z,curl+8),K,5,2)
+                hair(c,(z-10,curl+28,159,curl+43,99,114,51,62),W,8,2,138)
+        shape(c,f"-29 2 Q-35 73 {-98+sweep} 173 "
+              f"C{-23+sweep} 135 {35+sweep} 224 {62+sweep} 203 "
+              f"C{97+sweep} 139 57 81 24 1Z",
+              wash(-31,62,19,198,0x443C44,0xACA6AB,0x4D444F),2.7)
+        hair(c,(-32,4,-27,77,-91+sweep,103,-98+sweep,171),W,7,2,155)
+        hair(c,(17,8,13,57,71+sweep,123,47+sweep,187),K,6,2,158)
+
+
 def ascending(c,n,x,y,scale):
-    lift = ease((n-3161)/22)
-    pose = Stance((0,60),(4,172),-4*lift,((-94,159),(96,157)),
-                  ((-129-23*lift,248),(132+18*lift,243)),72*sin(n*.19))
-    with place(c,x,y,scale):
+    lift = ease((n-3158)/22)
+    drift = sin((n-3122)*.19)
+    pose = Stance((0,60),(4,172),-4*lift,((-94,139),(88,136-6*lift)),
+                  ((-137-10*lift,222+4*drift),(127+8*lift,201-12*lift)),31*drift)
+    with place(c,x-9,y-6,scale*.88):
+        bloom(c,0,-5,196,0xDC83FC,235)
+        for i in range(11):
+            with place(c,angle=-126+i*24):
+                curl=32*sin(i*2.7+n*.17)
+                hair(c,(0,0,-55,-77,70+curl,-133,curl,-202+27*sin(i*.89)),
+                     0xD876F2 if i%3 else 0xF693C7,76,2,161)
         _actor(c,n,pose,glow=1,blink=1,wind=1)
