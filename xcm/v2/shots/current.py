@@ -2,8 +2,8 @@
 from math import cos, sin, pi
 from random import Random
 
-from .reed import (K, W, at, blade, ease, fill, line, loaded, mist, orb, phase,
-                   sheet, spray, wash)
+from .reed import (K, W, at, blade, drag, ease, fill, line, loaded, mist, orb,
+                   phase, sheet, spray, wash)
 
 
 def _scroll(c, n):
@@ -62,9 +62,22 @@ def _plumes(c, n):
                 pts.append((x, y, w))
             loaded(c, pts, K, (9+19*(j%5==0))*(1-.51*k), j, 1)
             line(c, [(x,y) for x,y,_ in pts], .72+(j%6==0)*1.8, K, 49*(1-.68*k))
+        # A few heavy tributaries run under the filmy ends. Their narrow
+        # crests collect pigment as they fold over and turn back to the lip.
+        for j in range(4):
+            pts=[]
+            for i in range(72):
+                u=i/71
+                bend=8*u+side*2.1+.61*j-1.8*t
+                x=297+(401-296*k)*u+73*sin(bend)+33*sin(2*bend)
+                y=side*78-36*j+91*sin(6*u+.29*j+t)+32*cos(bend*2)
+                y+=17*sin(3*bend+u)+7*cos(29*u+t)
+                w=(7+32*sin(bend+.36*j)**4)*sin(pi*u)**.68
+                pts.append((x,y,w))
+            drag(c,pts,K,(112 if j==2 else 35)*(1-.89*k),202+side*7+j)
         for j in range(5):
             blade(c, 255, -53+12*j, 584, -172+73*sin(j+t),
-                  708, -33+33*j, 1+j*.42, K, 100)
+                  708, -33+33*j, 1+j*.42, K, 79*(1-k))
         spray(c, 71+side, 420-105*k, -132+88*sin(t), 152, 141, 138, 7, K, 180)
         c.restore()
 
@@ -100,7 +113,10 @@ def _spiral(c, n, radius, caught):
             w *= sin(pi*u)**.63*(1+.39*sin(i*3.5))
             pts.append((r*cos(a), r*sin(a), w))
         thick = j in (4, 9, 11, 17)
-        loaded(c, pts, K, (238 if j!=17 else 138) if thick else 19, j, 3 if thick else 1)
+        if thick:
+            drag(c,pts,K,248 if j!=17 else 138,j)
+        else:
+            loaded(c,pts,K,16,j,1)
         line(c, [(x,y) for x,y,w in pts], .68, K, 82)
     # Pull a second tongue of ink along the open bottom of the spiral.
     for j in range(9):
@@ -135,7 +151,8 @@ def _channel(c, n, radius, angle):
     t = (n-177)*.042
     clear = ease(n, 165, 222)
     open_water = ease(n, 164, 284)
-    r = radius*(.66+.279*open_water)
+    bloom = ease(n,160,183)*(1-ease(n,204,240))
+    r = radius*(.66+.279*open_water-.041*bloom)
     at(c, 0, 0, 1, angle*180/pi)
     mist(c, 0, 0, r*1.35, r*1.3, K, 250*ease(n, 122, 171))
 
@@ -152,6 +169,7 @@ def _channel(c, n, radius, angle):
         x, y = side*(.5+cos(a)*q), side*sin(a)*q
         twist = (1-clear)*(.58-2.17*abs(v)**1.6)
         twist += .021*sin(v*11-1.6*t+f*2)+.012*sin(v*21+t)+.10*v*v
+        twist += bloom*(.044*sin(v*19+t)+.014*sin(v*51-1.4*t))
         return (r*(x*cos(twist)-y*sin(twist)), r*(x*sin(twist)+y*cos(twist)))
 
     # Dark pigment gathers before paper shows through. The first light is
@@ -165,7 +183,7 @@ def _channel(c, n, radius, angle):
         fill(c, path, K, 252*ease(n, 144, 182))
     if n>170:
         pts = [bank(i/74, 0) for i in range(-74, 75)]
-        width = .013+.99*ease(n, 173, 225)
+        width = .013+.99*ease(n, 178, 229)
         # A wash can only spread from the original stream. Its far edge
         # rolls out first on the right and lags on the left.
         for i in range(74, -75, -1):
@@ -174,7 +192,7 @@ def _channel(c, n, radius, angle):
             a = (.5-.5*v)*pi+(1-clear)*(-1.59)+.10
             g = min(1, width*(1-1.01*(1-clear)*sin(pi*v))+clear*.23)
             pts.append((x+(r*cos(a)-x)*g, y+(r*sin(a)-y)*g))
-        fill(c, pts, 0xf8f6f3, 252*ease(n, 172, 196))
+        fill(c, pts, 0xf8f6f3, 252*ease(n, 173, 200))
 
     for j in range(19):
         f = (j-5)*.021
@@ -185,14 +203,18 @@ def _channel(c, n, radius, angle):
             w = (.013+.065*(.5+.5*cos(11*v-t+j*.52))**2)*r
             pts.append((x, y, w*(1-v*v)))
         col = K if j<5 or j%5==0 else W
-        loaded(c, pts, col, (28 if j<5 else 32)*ease(n, 141, 190), j, 1)
+        opacity = (32 if j<5 else 23)*ease(n, 141, 190)
+        if j in (3,7,10,14):
+            drag(c,pts,col,opacity+45*bloom,j+37)
+        else:
+            loaded(c,pts,col,opacity,j,1)
 
     for side in (-1, 1):
         # Pinch off the black droplet first, leaving the glint until later.
         u = ease(n, 175 if side<0 else 192, 213 if side<0 else 222)
         if u:
-            size = radius*(.18 if side<0 else .129)*u**.59
-            x = side*((.31+.17*ease(n,186,238))*r+3*sin(t*1.5))
+            size = radius*(.18 if side<0 else .129)*u**.66
+            x = side*((.31+.17*ease(n,186,238)-.046*bloom)*r+3*sin(t*1.5))
             y = side*(2*cos(2*t)-9*(1-u))
             orb(c, x, y, size, size*1.11, W if side>0 else 0x040306)
     c.restore()
@@ -206,7 +228,7 @@ def eddy(c, n):
     r, angle, caught = current(n)
     at(c, 599+32*caught, 219+36*caught, 1.055, -25, .864)
     _spiral(c, n, r, caught)
-    _channel(c, n, r, angle)
+    _channel(c,n,r,angle+.26*ease(n,158,192)*(1-ease(n,201,229)))
     # A few outer streamlines retain the lighter, diluted edge of the wash.
     for j in range(11):
         pts = []
@@ -227,6 +249,6 @@ def eddy(c, n):
     mist(c,0,0,236,224,K,93*(1-ease(n,160,203)))
     c.restore()
     if n<180:
-        sheet(c, 0x07040a, 249-249*phase(n, 100, 179)**1.85)
+        sheet(c, 0x07040a, 249-249*phase(n, 100, 179)**1.44)
     if n>315:
         sheet(c, W, 238*ease(n, 315, 354))
