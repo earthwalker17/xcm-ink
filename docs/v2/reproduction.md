@@ -59,6 +59,31 @@ machine when testing a rebuild. Muxer identifiers can change the file hash
 even when the streams match. Rasterization and floating point can differ
 between systems.
 
+## film-v2.1
+
+The [final cut](final.md) came from an independent local clone of
+`580e9a9`. Only documentation changed between that commit and the tag.
+The offline build started without private assets, a reference film or
+reels. Setup, 143 tests, the demo, the render and verification took about
+95 minutes. The drawing process reported a peak of 339 MiB excluding the
+encoder. A separate comparison used the local reference after export.
+
+| File or stream | SHA-256 on the production machine |
+| --- | --- |
+| Viewing MP4 · 384,120,458 bytes | `7b06139ae10e67ace84a36ba9a998424ef9833fe9963556f50a63882c8840f9b` |
+| Master MKV · 4,539,232,948 bytes | `e3610f8aaf276fa7f213de66808c60ac8307699e241adb1e1e4b4f0aae02cd7c` |
+| Master FFV1 packets | `504a0e28cd5836c91ffd6773c733a40c4ea599fe55f0cc747da520b320170ee4` |
+| PCM from master and WAV | `bb26e303a6402878f4497cb99aa6117934b96b0b352ddae7c7c38d5bb0dd2637` |
+
+For the FFV1 calculation, prepend each packet's size as a four-byte
+little-endian integer and hash the resulting sequence in stream order.
+Only U07, U08, U09 and U12 changed against D. The other nine units,
+all 5223 AAC packets, the WAV and the three subtitle files matched D.
+The viewing copy measured −14.22 LUFS and −3.38 dBTP. Comparing the
+decoded AAC with the score in 112 blocks per channel found the strongest
+correlation at zero lag throughout. The score has 5,347,200 samples per
+channel at 48 kHz.
+
 ## Independent build of the D candidate
 
 A fresh local clone of `4b668d7` used the locked packages from the local
@@ -137,7 +162,7 @@ Use the visual evidence to review timing and framing. The score can be low
 for hand-authored differences in texture or high for a blank flash. The V1
 score used a different edit, crop, resolution and drawing method.
 
-## What changed after the first encode
+## What changed after the first encode in film-v2.0
 
 The second pass tipped the violet vortex into perspective and let a second
 skull cross the foreground. A white river now keeps the brush pressure in

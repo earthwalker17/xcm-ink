@@ -73,3 +73,44 @@ The locally supplied study guided the timing, relative widths, direction
 and weight of the curls. The public renderer uses only authored geometry,
 colour and seeds. The reference, comparison images and encoded movie stay
 outside the repository.
+
+## Checking the encoded film
+
+The [comparison](reproduction.md) uses the same crop and source frame
+numbers as D. Each row measures the whole cropped picture, including the
+set, costume and moving hair. Smaller edge distances mean closer edges.
+The figures cannot tell how heavy a short line under the chin looks.
+
+| Source frames | D SSIM | Final SSIM | D edge px | Final edge px |
+| --- | ---: | ---: | ---: | ---: |
+| 1598–2009 · village | 0.46231 | 0.46222 | 5.042 | 5.044 |
+| 2259–2303 · hands rising | 0.53714 | 0.53924 | 4.705 | 4.694 |
+| 2304–2314 · clasp | 0.37575 | 0.38052 | 3.484 | 3.570 |
+| 2315–2321 · profile | 0.38847 | 0.38263 | 3.661 | 4.212 |
+| 2322–2331 · reverse | 0.48669 | 0.56156 | 5.490 | 3.771 |
+
+The village changes occupy very little of the frame. The largest single
+loss of structural similarity occurs at 2314, on the last hold before the
+profile. The following seven frames also lose ground as a group. We kept
+the lighter chin through this cut for continuity with the clasp. All three
+reverse poses gain on both measures. The largest gain comes at 2326 as
+the weight shifts from the nape to the right.
+
+| Fixed interval | Frames | Final SSIM | Final edge px |
+| --- | ---: | ---: | ---: |
+| Story | 3240 | 0.50419 | 6.1092 |
+| Nian | 801 | 0.49213 | 6.1170 |
+| Ensemble | 953 | 0.48034 | 5.0950 |
+| Acting | 1754 | 0.48572 | 5.5617 |
+
+The acting average rose from 0.48526 and remains below the 0.50 study
+goal. The thumbnail timing search matched 66 of 108 changes within a
+frame. The forehead mark landed within two percent on each axis in all
+six close-ups. The largest displacement was 1.04% of frame height at 1129.
+
+The final review paired 38 exposures with the study and D, sampled both
+sides of all 12 joins and checked the lowest scoring frame of each story
+unit. It also checked ink and shadow contrast at the middle of each of
+the 36 cues. All 3342 frames decoded in order. A separate real-time
+decode finished without a dropped frame. The [build record](reproduction.md#film-v21)
+identifies the two files and the streams used for these checks.
