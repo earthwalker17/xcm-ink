@@ -22,8 +22,10 @@ legs from the fall through the chase. [D](../v2/pass-d.md) carries a
 pressure-sensitive brush through the cut, revisits the exchanges and
 chase, and checks the mist, fire and light against C+. The story reaches
 0.50394 SSIM. The acting window reaches 0.48526 against a goal of 0.50.
-The candidate awaits a decision on that gap and distribution. The
-checklists below describe the original brief.
+The maintainer accepted the overall direction and asked for a final
+adjustment to the face and the reverse of the head. See the
+[final cut](../v2/final.md) for the results. The checklists below
+describe the original brief.
 
 ## Scope update · 2026-12-14
 

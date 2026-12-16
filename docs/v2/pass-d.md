@@ -153,5 +153,6 @@ and 4.9% in ink fraction. Those measurements describe the silhouettes.
 They cannot detect a wrong character.
 
 The [independent build](reproduction.md#independent-build-of-the-d-candidate)
-reproduced the viewing copy byte for byte. Publication and acceptance of
-the acting result remain with the maintainer.
+reproduced the viewing copy byte for byte. After reviewing D, the
+maintainer requested one last correction to Nian's cheeks, chin and hair.
+See [the final cut](final.md) for the release.

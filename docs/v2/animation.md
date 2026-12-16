@@ -95,9 +95,11 @@ See the [A review](pass-a.md) for timing and framing observations.
 
 Step through 1634–1644 and back out of profile at 1656–1666. The
 [village portrait](../../xcm/v2/characters/village_head.py) assigns a depth
-to each landmark. Yaw rotates the tip of the nose at radius 115, the bridge
-at 102 and the chin at 65. Pitch uses the rotated depth to lower the nose
-relative to the cheeks. These are drawing coordinates chosen by eye. The
+to each landmark. The cheek at height 39 has a half-width of 81. It
+extends from −42 to 96 along the depth axis. Yaw moves the silhouette
+to a new tangent on this ellipse. The nose starts on the silhouette and
+projects past it in profile. The chin turns at a radius of 58. Pitch
+uses depth to lower the nose relative to the cheeks. The
 two eyes have separate tangents, each turned outward by 28 degrees. A lid
 narrows as its tangent turns away. The iris moves inside the clipped opening.
 The cheek and jaw are ink curves that wrap around the projected landmarks.
@@ -106,8 +108,8 @@ the ends of the hair follow the turn four frames later.
 
 In [the standing figure](../../xcm/v2/characters/figure.py), measure from the
 bridge to the waist and wrist before scaling the whole actor. At 1746 the
-head is drawn at 0.356 scale. The belt sits 174 field units below the bridge
-and the wrists hang another 99 units down. Moving the hips sideways while
+head is drawn at 0.39 scale. The belt sits about 174 field units below the
+bridge. Moving the hips sideways while
 the shoulders tip gives a curve to the waist. At 1776 the near hand is
 already moving away from the proffered sweet.
 
@@ -126,6 +128,10 @@ holds the head while the ends of the hair keep moving. In the portrait the
 near ear covers the jaw, the far eyelid shortens and the tip of the nose
 eventually breaks the outline. The hands follow a shorter arc. The turn
 crosses a unit boundary, so both units call the same drawing function.
+At 2322 [the reverse](../../xcm/v2/characters/reverse.py) takes over.
+Follow the part as the head turns away, the forelocks rise and the ink
+leaves the bottom of the picture. The [final review](final.md) describes
+the holds and how to check the contour without the study.
 
 For larger changes of view, [the beast](../../xcm/v2/characters/prowl.py)
 and [the dive](../../xcm/v2/characters/flight.py) have separate drawings.

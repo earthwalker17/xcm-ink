@@ -20,7 +20,12 @@ as Python instructions, the animation, 36 bilingual cues, the lettering
 and a complete instrumental score. The build requires no reference movie,
 production cache, installed typefaces, music samples or web service.
 
-The current cut is a reproducible work in progress. Follow Nian from
+**[The final cut · film-v2.1](docs/v2/final.md)** shows how a change to the
+cheek carries from a distant handoff into a close-up, then how three
+drawings turn a head of hair into a sweep of ink. The release tag fixes
+the drawing and score used to make the upload copy.
+
+Follow Nian from
 [the pupil to the closed fist](docs/v2/pass-a.md), through
 [her other appearances](docs/v2/pass-a-plus.md) and into
 [the village](docs/v2/pass-b.md). The same running hand now covers every
@@ -33,8 +38,7 @@ shows how the profile catches the light, how the teeth turn in depth
 and how the paws bear weight. [Pass D](docs/v2/pass-d.md) follows a brush
 from a dry cheek line to the edge of a glowing cloud. Try the
 [short drawing example](docs/v2/animation.md#from-a-centre-line-to-a-brush-mark)
-to see how pressure, pigment and split hairs work together. The viewing
-copy is awaiting approval for publication.
+to see how pressure, pigment and split hairs work together.
 
 Install [uv](https://docs.astral.sh/uv/) and put FFmpeg and ffprobe on PATH.
 Use an FFmpeg build with FFV1, libx264 and AAC. The locked environment uses
@@ -43,6 +47,7 @@ CPython 3.11. Windows 11 is the production platform.
 ```sh
 git clone https://github.com/earthwalker17/xcm-ink.git
 cd xcm-ink
+git switch --detach film-v2.1
 uv sync --frozen
 uv run xcm doctor
 uv run xcm v2 build --resume
