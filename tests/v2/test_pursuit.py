@@ -68,3 +68,11 @@ def test_brush_holds_across_the_eye_then_turns():
     np.testing.assert_array_equal(slash, brush(2347))
     assert brush(2349).mean() < slash.mean()
 
+
+def test_roof_and_dry_brush_can_be_redrawn_out_of_order():
+    init_cpu()
+    stage = Stage(False)
+    near = stage.frame(2481, subtitles=False)
+    distant = stage.frame(2494, subtitles=False)
+    assert not np.array_equal(near, distant)
+    np.testing.assert_array_equal(near, stage.frame(2481, subtitles=False))
