@@ -42,7 +42,7 @@ def _drag(c, knots, weight, ink, seed, alpha=255, load=.8):
         mark(c,Path().addPoly(pts,True),ink,a=alpha*opacity)
     for j in range(14):
         sign = (-1)**j
-        strand = edge(sign*rng.uniform(.54,1.4),.049)
+        strand = edge(sign*rng.uniform(.54,1.4),.095)
         end = rng.randint(38,73)
         mark(c,Path().addPoly(strand[rng.randrange(19):end],False),ink,
              rng.uniform(.6,3.6),alpha*rng.uniform(.29,.87))
@@ -63,13 +63,18 @@ def curtain(c,n):
         return
     # After the cut the brush runs in the opposite direction. The outside
     # bundles lift first while one heavy stroke still covers the shoulder.
-    retreat = key(n,(2349,0),(2351,1),(2353,.84),(2354,0))
+    retreat = key(n,(2350,0),(2351,1),(2353,.84),(2354,0))
     release = n>=2354
+    if not release:
+        _drag(c,(503,-170,387,-27,178,138,-261,428),93,SOOT,417)
+        _drag(c,(557,-223,301,-10,257,216,-311,572),54,SOOT,418)
     for i,(x,y,end,w) in enumerate(((593,-179,-321,108),(822,-138,-205,109),
             (1001,-79,-242,208),(1065,-131,101,175),(1410,-92,506,206))):
         if release and i in (0,1):
             continue
         shift = 95*retreat*(1 if i%2 else -1) - (132 if release else 0)
+        if i==4:
+            shift -= 78*retreat
         target = end+shift+(166 if release else 0)
         width = w*(1+.19*retreat)*(.68 if release else 1)
         _drag(c,(x+shift,y,x-141,109,target+325,375,target,677),
@@ -234,13 +239,21 @@ def _ravine(c,n):
                                 (443,89,1.34),(342,239,.85),(716,111,1.41),
                                 (984,42,1.82),(1226,-53,1.23))):
         _peak(c,x+327*opening,y,s,211+i,219 if i<5 else 101)
+    for x,y,r in ((146,-96,2.2),(215,-24,1.85),(370,264,.88)):
+        with place(c,x+352*opening,y,r):
+            side=wash(-55,0,-9,204,0x29262D,0x615C5F,0xC7C0BE)
+            for j in range(6):
+                with place(c,13*cos(j*2.1),21*sin(j*1.17),1,8*sin(j*2.5)):
+                    mark(c,"-164 236 Q-86 164 -42 57 L-12 -4 Q6 36 13 39 L18 38 "
+                         "Q30 66 51 91 L66 99 Q88 157 198 215 Q-41 201 -164 236",side,a=37)
+            hair(c,(-1,-8,19,42,45,123,166,179),side,21,2,67)
     _mist(c,645,384,392,0xFAF7F4,78,208)
     _mist(c,846,323,316,0xFAF7F4,95,209)
     size = key(n,(2411,3.8),(2414,2.57),(2418,1.36),(2424,1.19),(2463,1.19),(2468,2.5))
     rise = key(n,(2411,150),(2417,381),(2420,381),(2424,268),(2464,268),(2468,441))
     if n<2469:
-        _house(c,237,rise,size, 18-24*opening,.29)
-    _mist(c,217,467,271,0xD5CFCC,97,88)
+        _house(c,271,rise,size, 21-24*opening,.29)
+    _mist(c,217,467,271,0xD5CFCC,166,88)
     mark(c,"-48 428 Q423 641 1367 385 L1382 588 L-55 578Z",
          wash(0,395,0,555,0xBBB2B1,0x837A7B,0x211D23))
     for j in range(5):
@@ -258,16 +271,17 @@ def _ravine(c,n):
 
 def _gusts(c,n):
     # Sweep in front of the face, then peel away above the mother and child.
-    lift = ease((n-2448)/6)
+    lift = ease((n-2448)/3)
     drift = 442*ease((n-2453)/10)
     pinch = 47*ease((n-2439)/6)
-    a = 245*ease((n-2438)/5)*(1-ease((n-2458)/5))
+    a = 202*ease((n-2438)/5)*(1-ease((n-2458)/5))
     with place(c,-drift,0):
         x,y = 93+256*lift,318-61*lift
         _drag(c,(-87,53+pinch+281*lift,26,89+pinch+376*lift,44+329*lift,192+168*lift,
                  x,y),31,W,312,a)
-        _drag(c,(x-7,y-14,95+132*lift,413-380*lift,
-                 280+180*lift,401-286*lift,495,478),22,W,315,a)
+        clear = 1-.51*ease((n-2445)/2)*(1-ease((n-2449)/3))
+        _drag(c,(x-3,y-2,95+132*lift,413-346*lift,
+                 280+180*lift,401-189*lift,495,478),22,W,315,a*clear)
         _drag(c,(-63,357,81,469,86,498,421,593),37,W,321,a*.87)
     with place(c,175*lift-132*ease((n-2459)/5),0):
         _drag(c,(1252,-97,1147,78,1278,210,817,435),32,W,369,a)
@@ -333,7 +347,7 @@ def _street(c,n):
     if 2476<=n<2487:
         # The eaves pass close enough to fill the field before the street opens.
         x,y,s = pounce._curve(n,(2476,1378,352,1.31),(2478,920,158,1.89),
-                              (2481,532,-119,4.33),(2484,-42,-52,2.7),
+                              (2481,641,3,4.33),(2484,-42,-52,2.7),
                               (2486,-473,69,2.26))
         _house(c,x,y,s,roll,.09,True)
     box(c,0,0,1280,540,K,69)
