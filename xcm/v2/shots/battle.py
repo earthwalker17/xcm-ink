@@ -295,12 +295,32 @@ def _rider(c, x, y, s, n, side, seed):
         hair(c, (26,29, -68,36, -66,61, -134,50), K, 20, 2, 78)
 
 
+def _shutter(c, draw, n, blur):
+    """Expose one moving plane. Average its premultiplied colours and coverage."""
+    import cv2 as cv
+    import numpy as np
+
+    scale = 1 if c.image.width() <= 1280 else 2
+    board = sk.Surface(1280*scale,540*scale)
+    plane = board.getCanvas()
+    plane.scale(scale,scale)
+    draw(plane,n)
+    frame = board.makeImageSnapshot()
+    dst = np.frombuffer(frame.bits(),np.uint8).reshape(540*scale,1280*scale,4)
+    cv.blur(board.pixels(),(2*round(scale*blur/2)+1,2*scale+1),dst=dst)
+    c.drawImageRect(frame,sk.Rect.MakeXYWH(0,0,1280,540))
+
+
 def _horsemen(c, n):
     grad(c, [0x827e80, 0xcfcacd, 0x454145])
     for i in range(19):
         x = i*105-286
         hair(c, (x,-120, x+32,58, (x+640)*.5,118, 640,270), K, 97, 2, 24)
     mist(c, 634, 274, 657, 299, W, 207)
+    rng = Random(482)
+    for j in range(29):
+        x,y = rng.uniform(-168,1169),rng.uniform(303,521)
+        mist(c,x,y,rng.uniform(81,353),rng.uniform(9,37),W if j%3 else K,119)
     for j in range(11):
         x = 119*j-58
         hair(c,(x,553,x-32,346,511+53*j,378,641,298),SHADOW,76,2,48)
@@ -323,12 +343,14 @@ def _horsemen(c, n):
         for j in range(13):
             p = (j+.45)/12
             advance = 83*ease(n,551,586)*p*p
-            _rider(c, 635-sign*(43+733*p*p-26*sin(j*18+sign)-advance),
-                   267+87*p*p+19*cos(j*27+sign), .17+2.1*p*p, n, sign, j+sign)
-    wash(c, 75, 0xe8e1df, 61)
-    wash(c, 6, W, 83, -249, 257, 1770, 202)
+            crowd = (1+.21*sin(5*j+sign))*(.95+.04*sign)
+            _rider(c, 635-sign*(43+733*p*p-52*sin(j*18+sign)-advance),
+                   267+87*p*p+26*cos(j*27+sign), (.17+2.16*p*p)*crowd, n, sign, j+sign)
+    wash(c, 75, 0x736A6B, 62)
+    wash(c, 6, W, 64, -249, 257, 1770, 202)
     spray(c, 22, 668, 351, 392, 50, 346, 4, W, 197)
-    mist(c, 650, 310, 655, 131, W, 115)
+    mist(c, 650, 310, 655, 131, W, 91)
+    mist(c, 640, 315, 446, 144, W, 119)
     for i in range(8):
         x = 212*i-89
         y = 354+27*cos(i*13)
@@ -453,14 +475,20 @@ def _middle_pair(c, n):
 
 
 def _meeting(c, n):
-    _horsemen(c, min(n, 583))
+    _shutter(c,_horsemen,min(n,583),11-5*ease(n,565,585))
     if n >= 571:
-        _far_pair(c, n)
+        if n < 582:
+            _shutter(c,_far_pair,n,18-14*ease(n,575,582))
+        else:
+            _far_pair(c,n)
     if n >= 584:
-        _middle_pair(c, n)
-    wash(c, 33, 0x292329, 55 if n<603 else 109)
+        _shutter(c,_middle_pair,n,16-13*ease(n,590,607))
+    wash(c, 33, 0x292329, 61+46*ease(n,599,604))
     if n >= 603:
-        _lock(c, n)
+        if n < 614:
+            _shutter(c,_lock,n,19-14*ease(n,606,614))
+        else:
+            _lock(c,n)
 
 
 
@@ -522,9 +550,9 @@ def _green_body(c):
 
 def _lock(c, n):
     # Unequal approaches, then a small leftward settle after the bright strike.
-    left = key(n, (605,-605), (606,-393), (607,-393), (608,-116), (610,-116),
+    left = key(n, (605,-605), (606,-426), (607,-426), (608,-116), (610,-116),
                (611,-43), (613,-43), (614,-28), (621,0), (626,4), (631,8))
-    right = key(n, (603,606), (605,606), (606,443), (607,443), (608,113), (610,113),
+    right = key(n, (603,606), (605,606), (606,499), (607,499), (608,113), (610,113),
                 (611,51), (613,51), (614,27), (621,0), (631,-8))
     shake = 7*sin((n-614)*1.68)*(1-ease(n,614,631)) if n >= 614 else 0
     with place(c, left+shake, shake):
@@ -648,8 +676,8 @@ def _turn(c, n):
     wash(c, 33, W, 91)
     if n < 646:
         with place(c, 0, 102):
-            _horsemen(c, 583)
-            wash(c, 33, W, 129)
+            _shutter(c,_horsemen,583,15)
+            wash(c, 33, K, 83)
         if n >= 636:
             ink(c, '1015 340 C774 107 394 272 355 61 C352 -33 493 -111 602 -150 '
                 'L1320 -162 L1307 310 Q1097 154 1015 340Z',
