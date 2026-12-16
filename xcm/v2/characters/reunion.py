@@ -386,9 +386,12 @@ def _scrolls(c,n):
     # Hold the preparation across four exposures, then snap open together.
     rolled=n<2701
     unfurl=key(n,(2700,0),(2701,.87),(2703,1),(2706,.985),(2711,1))
-    zoom=key(n,(2697,.74),(2700,.75),(2701,1.08),(2704,1.20),(2707,1.11),(2737,1.11),(2746,1.24))
-    lift=key(n,(2697,24),(2704,2),(2736,0),(2742,93),(2747,176))
-    pan=key(n,(2697,329),(2700,329),(2704,351),(2707,343),(2737,342),(2746,349))
+    # The scrolls are already open for two exposures when the camera punches
+    # in. Let the lantern and feet leave the field, then settle back wider.
+    zoom=key(n,(2697,.74),(2700,.75),(2701,.85),(2702,.91),(2703,1.31),
+             (2704,1.26),(2705,1.13),(2707,1.075),(2737,1.075),(2746,1.24))
+    lift=key(n,(2697,24),(2702,20),(2703,-10),(2704,-4),(2706,3),(2736,0),(2742,93),(2747,176))
+    pan=key(n,(2697,325),(2700,325),(2702,318),(2703,305),(2705,312),(2737,313),(2746,331))
     with place(c,pan,140+lift,.956*zoom):
         c.translate(-300,-141)
         for j in range(28):
