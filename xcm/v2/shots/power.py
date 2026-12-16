@@ -17,6 +17,7 @@ from xcm.v2.characters.gesture import Reach
 from xcm.v2.characters.turn import prayer_turn
 from xcm.v2.characters.figure import ascending
 from .daybreak import finish as _finish
+from .reed import loaded, mist, spray, wash as cloud
 from xcm.v2.characters.care import kindness
 from xcm.v2.characters.hamlet import activity
 from . import pursuit
@@ -60,10 +61,15 @@ def _fall(c,n):
         bloom(c,90,22,191,INK,128*ease((n-1135)/6))
         beast(c,638,263,1.12,t=n/30,openjaw=.03)
         for i in (-1,1):
-            for j in range(2):
-                y = 7*n%100+178*j
-                x=640+540*i
-                hair(c,(x,y+120,x+110,y-84,x-71,y-103,x+12,y-224),FIRE,48,1,143)
+            # Loose, fading flame outside each shoulder. Gold flecks climb
+            # inside the blue wash while the shoulders hold their pose.
+            for j in range(52):
+                u=j/51
+                x=640+i*(556+58*sin(13*u+.11*n+i))
+                y=584-650*u
+                r=13+18*sin(8*u+.12*n+i)**2
+                bloom(c,x,y,r*1.7,FIRE,68)
+                oval(c,x+9*sin(12*j),y,2+j%3,3,GOLD,147)
         if n>=1140:
             bloom(c,1037,481,621,K,199)
             if n>=1142:
@@ -81,6 +87,16 @@ def _fall(c,n):
             _spatter(c,x,y,r,INK,117+j%2*18+shade*98,j+827)
         # Light catches the edge of the wash as she falls across it.
         lift=1-ease((n-1179)/20)
+        cloud(c,171,0x221F23,139,55-1.7*(n-1151),-156,1440,926)
+        # A broken diagonal shore of pale paper against the tumbling brush.
+        for side in (-1,1):
+            with place(c,575,324,1,18,side<0):
+                for j in range(26):
+                    x=316+69*sin(j*3.89+side)+53*cos(j*.22+n*.049)
+                    y=j*39-513+29*sin(j*2.83)
+                    mist(c,x+91,y,199,117,W,146)
+                    mist(c,x-59,y+13,114,26+22*sin(j),W,143)
+                spray(c,92,317,9,48,251,210,9,K,126)
         for i in range(7):
             bloom(c,183+16*i,39+76*i,151,W,102*lift)
             hair(c,(178+12*i,56*i,183,33*i,326+11*i,127+48*i,363,184+i*57),W,
@@ -89,6 +105,11 @@ def _fall(c,n):
             bloom(c,907-60*j,105*j,141,W,120*lift)
         bloom(c,839,469,277,W,137*lift)
         pounce.tumble(c,n)
+        cloud(c,66,0x514B51,159*ease((n-1183)/13),-70,-107,1392,871)
+        if n>=1198:
+            turn=ease((n-1198)/14)
+            hair(c,(643,275,369,285,348,218-270*turn,748,-201),K,65,2,225*turn)
+            spray(c,354,535,183,72,86,192,6,K,137*turn)
         box(c,0,0,1280,540,W,255*washout)
         box(c,0,0,1280,540,INK,shade*131)
         return
@@ -110,9 +131,25 @@ def _fall(c,n):
                 mark(c,"0 -661 L1024 -661 L984 -98 Q835 -347 533 -202 "
                      "C398 -102 143 -161 0 83Z")
                 hair(c,(667,-281,380,-311,179,-222,0,140),INK,90,3,234)
+                for k in range(21):
+                    d=sin(k*4.1)*54
+                    hair(c,(609+d,-287,359,-184+d,147+d,-167,19,63+d),
+                         W if k%4==1 else K,13+k%7,2,91)
+                    mist(c,151+12*k,-95+d,125,91,K,51)
     low=key(n,(1221,-7),(1231,93),(1237,1100),(1260,845),(1276,331))
     for i in (-1,1):
         hair(c,(640+15*i,-155,640+23*i,163,640+8*i,low*.57,640,low),K,62,3)
+        for j in range(13):
+            d=i*(16+9*sin(j*2.3+n*.074))
+            hair(c,(640+d,-108,640+d*1.6,80,640+d,low*.64,640+d*.6,low),
+                 K if j%5 else W,2+j%3,2,197 if j%5 else 43)
+        for j in range(5):
+            x=640+i*(124+j*99+54*sin(j*3.67+i))
+            for k in range(12):
+                u=k/11
+                y=edge+u*(371+177*cos(j*2.5))
+                y-=j*23
+                mist(c,x+48*sin(j+i+u*6.8),y,54+13*sin(j),61,0x514E54,50*(1-u))
     if n<1225:
         return
     y=key(n,(1225,0),(1240,226),(1260,302),(1277,321))
@@ -549,15 +586,25 @@ def _ruse(c,n):
 
 def _stream(c, start, end, tangent, tail, width, color, alpha=225):
     points=(*start,*tangent,*tail,*end)
-    hair(c,points,color,width*1.65,0,alpha*.18)
-    hair(c,points,color,width,3,alpha)
-    hair(c,points,0xFFF1CD,width*.26,1,alpha*.61)
+    hair(c,points,color,width*1.49,0,alpha*.11)
+    # The same brush runs along both the main spiral and the near corona.
+    # Start light, load on the outside of the arc and run dry at the tip.
+    knots=[]
+    for i in range(35):
+        u=i/34
+        q=1-u
+        weights=(q**3,3*q*q*u,3*q*u*u,u**3)
+        x,y=(sum(v*w for v,w in zip(points[j::2],weights)) for j in (0,1))
+        r=width*(.23+.36*sin(pi*u)**.7)*q**.41
+        knots.append((x,y,r))
+    loaded(c,knots,color,alpha,117,10)
+    hair(c,points,0xFFF1CD,width*.29,1,alpha*.61)
 
 
 def _orbit(c,n):
     t=n/30
     rng=Random(2244)
-    box(c,0,0,1280,540,wash(150,21,94,617,0x1B191F,0x483F43,0xAFA8AC))
+    box(c,0,0,1280,540,wash(150,21,94,617,0x302C2E,0x524F4E,0x989392))
     for j in range(13):
         y=439+107*sin(j+t*.4)
         bloom(c,rng.uniform(-70,1360),y,223,0xD4D1D0,86)
@@ -582,16 +629,15 @@ def _orbit(c,n):
                 (-173,-208,(17,157),(153,211),(712,246),127),
                 (647,722,(1053,353),(821,94),(472,351),128)]):
             w*=.43
-            t=min(1,max(0,(n-3066-i*3)/(18+i)))
-            if t<=0:
+            advance=min(1,max(0,(n-3066-i*3)/(18+i)))
+            if advance<=0:
                 continue
-            u=1-t
             swing=ease((n-3080)/33)
             tip=(tip[0]+135*swing,tip[1]-89*swing)
             tail=(tail[0]+78*swing,tail[1]+86*swing*sin(.19*n+i))
             start=(x,y)
             def blend(a,b):
-                return tuple(u*f+t*g for f,g in zip(a,b))
+                return tuple((1-advance)*f+advance*g for f,g in zip(a,b))
             a,b,d=blend(start,mid),blend(mid,tail),blend(tail,tip)
             m=blend(a,b)
             end=blend(m,blend(b,d))
@@ -611,11 +657,11 @@ def _orbit(c,n):
             e=(12+(1-mag)*r, -66-73*u)
             mid=(435+120*cos(i*1.7),-417+h)
             tail=(mag*57+(1-mag)*465,249+h)
-            width=(94+45*sin(i))*(1-u*.93)
+            width=(57+22*sin(i))*(1-u*.74)
             # The outside end also comes to a point as the corona contracts.
             if n>=3120:
-                _stream(c,p,(p[0]+325,p[1]-106),(p[0]+77,p[1]+17),
-                        (p[0]+181,p[1]-96),width,GOLD)
+                _stream(c,p,(p[0]+210,p[1]-271),(p[0]+223,p[1]+113),
+                        (p[0]+311,p[1]-134),width*2.3,GOLD)
             _stream(c,p,e,mid,tail,width,SUN if n<3104 else GOLD)
             for k in range(27):
                 v=(k*.037+t*.45)%1
@@ -629,15 +675,18 @@ def _orbit(c,n):
     bloom(c,cx,cy,230,SUN,185*power)
     if n>=3122:
         ascending(c,n,cx,cy-55,.35+.07*u)
-        bloom(c,cx,cy-55,78,LILAC,145)
+        bloom(c,cx,cy-55,78,LILAC,56)
     for i in range(6):
         a=t*3.5+i*1.07
-        with place(c,cx,cy,.4+.66*power,32*sin(a)):
+        clear=ease((n-3131)/23)
+        with place(c,cx,cy,.4+.62*power,(32-21*clear)*sin(a)):
             r=170+55*cos(a)
             h=67*sin(3*a)
             for j in (-1,1):
-                _stream(c,(r,0),(-r,h),(r,j*127-34),(26-r,j*97+h),
-                        23+17*cos(i),SUN if i%3 else ROSE,power*174)
+                # Part the near rings above and below the eyes at the crest.
+                level = j*(122+36*clear)-7*clear
+                _stream(c,(r,0),(-r,h),(r,level-34),(26-r,level+h),
+                        31+16*cos(i),SUN if i%3 else ROSE,power*216)
 
 
 def _radiant_pose(n):

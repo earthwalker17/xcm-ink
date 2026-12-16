@@ -51,7 +51,7 @@ def _train(c,t,twist):
 
 
 def _trailing_arm(c,twist):
-    with place(c,-154,-57-25*twist,1,8-8*twist):
+    with place(c,-154,-56-34*twist,1,8-5*twist):
         skin=wash(-116,-34,-107,49,0xE6D6D6,W,SKIN)
         shape(c,"26 -25 Q-83 -23 -217 -2 Q-246 12 -246 53 "
               "Q-88 37 -7 61Z",skin,3)
@@ -70,7 +70,7 @@ def _trailing_arm(c,twist):
             hair(c,(-117,-10,-120,4,-118,12,-112,21),W,2.4,1,164)
             hair(c,(-153,-18,-155,-12,-150,-9,-148,-6),K,2.9,1)
             hair(c,(-169,-14,-168,-9,-164,-7,-165,-1),K,3.5,1)
-            with place(c,-194,11,1,-8+17*twist):
+            with place(c,-194,11,1,-8+10*twist):
                 shape(c,"29 9 L-5 20 L-50 16 Q-156 9 -525 2 L-56 -14 "
                       "Q-45 -35 -17 -24 L33 -16Z",wash(0,-13,0,19,0x321F24,0x78444A,K),4)
                 hair(c,(-61,-13,-165,-9,-311,-8,-501,0),W,4,2,161)
@@ -119,9 +119,12 @@ def _plate(c,t,twist):
     steel=wash(-53,-115,-238,246,W,0xD9DCDD,0x969FA2,0x777D82)
     shape(c,"-114 -76 Q-285 -66 -225 205 Q-167 277 -73 223 "
           "Q57 168 97 89 L-34 21Z",steel,3)
-    shape(c,"-98 -31 Q-66 49 11 93 Q108 60 164 113 Q128 103 86 158 "
+    peak = 106-21*twist
+    shape(c,f"-98 -31 Q-66 49 11 93 Q117 {peak-57} 182 {peak+9} Q142 {peak-4} 86 158 "
           "Q-1 253 -136 143",steel,2,0x6E686E)
-    hair(c,(161,126,157,47,43,265,-126,151),K,12,2)
+    hair(c,(181,peak+19,169,peak-77,43,265,-126,151),K,15,2)
+    hair(c,(180,peak+10,147,peak-43,94,151,41,151),K,6,2,201)
+    hair(c,(166,peak,134,peak-11,107,105,48,127),W,8,2,186)
     hair(c,(100,90,1,75,77,168,-63,170),0x69666E,6,2)
     shape(c,"-94 -17 Q-201 84 -178 111 Q-262 15 -199 -104 "
           "Q-173 -152 -141 -136 Q-148 -64 -94 -17",steel,3,0x4B474D)
@@ -146,17 +149,19 @@ def dive(c,n):
     x=key(n,(3228,753),(3232,1001),(3239,918),(3245,900),(3252,888),(3258,1147))
     y=key(n,(3228,297),(3233,286),(3244,245),(3251,151),(3257,217))
     s=key(n,(3228,1.79),(3233,1.67),(3238,1.18),(3246,1.06),(3252,1.02),(3258,1.19))
-    with place(c,x,y,s,-1.2*twist):
+    with place(c,x+33*twist,y,s,-1.2*twist):
         _streamers(c,t,twist)
         _train(c,t,twist)
         _trailing_arm(c,twist)
-        _leading_arm(c,twist)
-        _plate(c,t,twist)
+        with place(c,0,-25*twist):
+            _leading_arm(c,twist)
+            _plate(c,t,twist)
         hair(c,(-155,-119,-182,-80,-201,11,-163,55),W,9,2,158)
         hair(c,(-198,30,-176,76,-124,-1,-126,-21),INK,3,1,156)
         hair(c,(-195,181,-143,223,-162,163,-63,237),INK,4,2,113)
         hair(c,(124,105,91,92,65,171,39,175),W,9,2,171)
-        _forearm(c,twist)
+        with place(c,0,-25*twist):
+            _forearm(c,twist)
         with place(c,0,0,1,key(n,(3230,12),(3236,16),(3240,19))+3*twist):
             face(c,t,glow=1,fierce=1,wind=.86,yaw=-.1,look=-.25)
         for j in range(8):
@@ -190,7 +195,7 @@ def departure(c,n):
     for i in range(39):
         u = i/38
         xx = x-u*(x+122)
-        yy = y+u*(597-y)+21*u*sin(12*u-5*t)+13*u*sin(19*u-5*t)
+        yy = y+u*(597-y)+41*u*sin(12*u-5*t)+26*u*sin(19*u-5*t)
         r = (24+42*u)*(1+.34*sin(14*u+4*t))
         bloom(c,xx,yy,r,PRISM[i%5],73)
         bloom(c,xx,yy,r*.78,0xFFE6B9,224)

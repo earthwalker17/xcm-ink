@@ -8,8 +8,8 @@ from xcm.engine import canvas as sk
 from xcm.engine.brush import key, ease, place, box
 from ..characters.chimera import dragon, lion
 from ..characters.flight import departure, dive, radiance_origin
-from ..characters.strokes import K, W, bloom, hair, mark, wash
-from .reed import loaded, mist, spray, wash as cloud
+from ..characters.strokes import K, W, hair, mark, wash
+from .reed import fill, loaded, mist, spray, wash as cloud
 
 
 def _sky(c, n):
@@ -34,6 +34,19 @@ def _sky(c, n):
                 hair(c,(14+j,1,11-j,24,31+j*3,46,21+j*12,72),K,3+j*3,1,24)
         mist(c,x,y+36,198*size,84*size,W,134)
     cloud(c,47,0xE6E2E2,73,-423+31*t,-272+32*t,1933,933)
+    if n>=3258:
+        # Wind shears narrow banks across the more distant, slow mountain wash.
+        # The near valley clears first, leaving a dark bank above the pursuers.
+        for j in range(13):
+            x = 182+126*j-340*t
+            y = 78+241*sin(j*2.1)+102*t
+            with place(c,x,y,1,-24):
+                mist(c,0,0,310,51+17*cos(j),W,134)
+                for k in range(6):
+                    d=16*sin(j+.9*k)
+                    mist(c,-243+81*k,19*cos(k+j)+d,117,28+9*cos(k),W,75)
+        mist(c,517,-92,984,456,0x0A080B,183)
+        cloud(c,118,0x18141A,109,451-111*t,-634+74*t,1698,978)
     if u<1:
         box(c,0,0,1280,540,0xA9A2A0,226*(1-u))
     # A gust crosses above the valley. Break the leading edge with smaller curls.
@@ -97,23 +110,57 @@ def _heads(c, n):
             dy = 282+86*cos(i*4.56+.08*t)
             hair(c, (dx+608,dy-65,dx+394,dy-88,dx+297,dy-97,dx,dy+169), W,82,2,27*u)
             mist(c, dx+78,dy+110,102,65,W,69*u)
-        cloud(c,22,0x645F62,74,361-7*t,-144+2*t,1377,856)
+        cloud(c,22,0x171419,90,361-7*t,-144+2*t,1377,856)
         spray(c,69,1244-4*t,416,118,69,383,8,K,170*ease((n-3280)/13))
+
+
+def _front(c,n,w):
+    """A bright wet centre pushes an uneven tide line through the black cloud."""
+    for layer, (scale, opacity) in enumerate(((1.22,57),(1.08,105),(1,255))):
+        edge = []
+        for side in (-1,1):
+            for i in range(-156, 378):
+                x = (i if side<0 else 221-i)*4
+                f = x*.013+side*5.3+.08*(n-3322)
+                billow = (.132*sin(f)+.067*cos(2.74*f)+.043*sin(f*5.61)
+                          +.039*cos(8.8*f+layer*.51)+.017*sin(17.6*f))
+                radius = w*scale*(1+billow)*(.89+side*.13+.00018*x)
+                # Roll the rear edge back round the hand.
+                if x<0:
+                    radius *= max(0,1-(x/(1.13*w))**2)**.5
+                edge.append((x+min(w*.21,14)*cos(f*4),side*radius))
+                if not layer and i%4==0 and radius>9:
+                    r = min(54,radius*.23)
+                    mist(c,x,side*radius*.84,r*1.83,r*1.37,W,156)
+        fill(c,edge,W,opacity)
 
 
 def _light(c, n):
     # Light reaches the far edge in two exposures. It breaks down the ink
     # along its path, then bleeds sideways in overlapping pools.
-    extent = ease((n-3312)/2)
-    w = key(n,(3312,1),(3316,4),(3319,14),(3321,38),(3324,124),(3328,401),(3337,938))
+    extent = key(n,(3312,0),(3313,.84),(3314,1))
+    w = key(n,(3312,1),(3316,3),(3319,14),(3321,32),(3324,156),(3328,323),(3337,712))
     rng = Random(688)
     with place(c,*radiance_origin(n),1,-23.6):
         if n>=3314:
-            for i in range(46):
+            for i in range(39):
                 x = rng.uniform(143,998)
                 r = rng.uniform(38,102)*ease((n-3313)/7)
-                mist(c,x,rng.uniform(-41,33),r*1.8,r,0x241F26,197)
+                y = rng.uniform(-60,44)
+                mist(c,x,y,r*1.5,r,0x17151A,143)
+                for k in range(3):
+                    d = (k-1)*.7*r
+                    mist(c,x+d,y+sin(i+k+n*.27)*r*.68,r*.38,r*.43,K,183)
+                    hair(c,(x+d,y,x-r,y+d,x+r,y-r,x+d-r,y+d-r),K,r*.38,2,96)
                 spray(c, 67+i, x,0,36,23,27,r*.08,K,194)
+        if n>=3320:
+            _front(c,n,w)
+        if n>=3324:
+            return
+        for i in range(14):
+            y = w*sin(i*3.65)
+            x = i*38
+            hair(c,(x,0,x+51,y,627,y*1.7,1084*extent,y*2.3),W,1.6+i%2,1,180)
         for j in range(9):
             curve = []
             for i in range(42):
@@ -121,15 +168,12 @@ def _light(c, n):
                 y = w*(.16*sin(11*u+j)+.13*cos(26*u+j*.78+(n-3314)*.34))
                 curve.append((u*1152*extent-w*.87,y,w*(.11+u*.84)))
             loaded(c,curve,W,93 if j else 252,j,3)
-        for i in range(48):
-            x = i*23*extent-w*.61
-            r = w*rng.uniform(.49,1.63)
+        for i in range(36):
+            x = i*31*extent-w*.61
+            r = w*rng.uniform(.32,1.02)
             y = r*(.5-rng.random())
-            mist(c,x,y,r*1.15+21,r*1.39+7,W,146)
-            if n>=3321:
-                for j in range(4):
-                    bloom(c,x+8*j,y+r*sin(i+j)*.72,r*.68,W,153)
-    box(c,0,0,1280,540,W,255*ease((n-3325)/10))
+            mist(c,x,y,r*1.15+21,r*1.39+7,W,79)
+            spray(c,230+i,x,y,37,r+1,18,1.7,W,196)
 
 
 def finish(c, n):
@@ -155,3 +199,4 @@ def finish(c, n):
         _heads(c,n)
         if n>=3313:
             _light(c,n)
+            box(c,0,0,1280,540,W,255*ease((n-3325)/10))
