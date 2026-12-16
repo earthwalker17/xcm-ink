@@ -2,9 +2,9 @@
 
 ## Start here next time
 
-**Next session — D, final corrections and review.** Start from the
-[C+ cut](docs/v2/pass-c-plus.md). Read the [C review](docs/v2/pass-c.md)
-and the [brief](docs/plans/v2-refinement.md).
+**The D candidate is ready for the maintainer's decision.** Read the
+[D review](docs/v2/pass-d.md), [C+ comparison](docs/v2/pass-c-plus.md)
+and [brief](docs/plans/v2-refinement.md). No automatic extra pass is planned.
 The maintainer accepts a source-free reconstruction. Publication still
 requires approval. Preserve the tags, approved masters and private inputs.
 The original `film-v2.0` at `e1211c0` remains the baseline. Keep its
@@ -12,27 +12,42 @@ The original `film-v2.0` at `e1211c0` remains the baseline. Keep its
 Use another working directory for production commands. Report in Chinese,
 write code and documentation in English and keep reference material private.
 
-1. Compare by source frame. Subtract 100 and divide by 30 for the viewing
-   clock. Prioritize the uniform ink edge at 185–205, the violet funnel at
-   928 and the early dark mass at 963–971. Look for the red eyes through
-   the curling ink. Keep the staggered entrance of the two droplets and
-   the independent plumes. Check the wide view and the back of the mane
-   at 1077–1123. Keep a short motion test before committing to a retake.
-2. Review the eye disappearing about two frames late at 1646–1648,
-   the short hard edge of shadow on the collar, fingers at 1785 and 1853
-   and the bow at 1930. At 2304–2314 lighten the outer locks and vary
-   their curl while retaining the split brush and clear profile. Preserve
-   the two eyes at 2339–2341 and the upward turn at 2366–2391. Check the
-   foreground ink at 2348, the early face at 2419 and the quick changes
-   at 2405 and 2462. Keep the planted paws, both family contacts and
-   both gusts. Check the ascent, dive, reverse at 3258 and the expanding
-   light from 3313.
-3. Use the same measurement windows and crop. Inspect the joins and all
-   36 captions, listen through in stereo, verify the deliverables and
-   repeat the final build from a clean checkout with enough space.
-   Stop for the maintainer's decision on any misses and publication.
+### Pass D · viewing copy and recovery
 
-### Pass C+ · latest full-size candidate
+- Open `D:/XCM-Ink-V2-D/output/v2/XCM-Ink-V2.mp4` (383,983,305 bytes).
+  SHA-256 `1eb57a7c60f9caa07c54442027b224bec92ff7b7ce11197e9919bba8ad97537b`.
+  The same folder contains the FFV1 and PCM24 master (4,537,745,673 bytes),
+  WAV and three subtitle files. The MP4 has 3342 frames at 30 fps,
+  2560 × 1080 and 48 kHz stereo. The AAC measured −14.22 LUFS and
+  −3.38 dBTP. The score retained the original 5,347,200 samples per channel.
+- The D drawing code ends at `b7f776b`. `0a2d539` introduces the nib.
+  Check 622, 1644, 2154 and 3252 at full size. Subtract 100 from a source
+  frame and divide by 30 to find the corresponding time in the cut.
+  The local pilots are in `.local/v2/d/` under `first/`, `second/`, `wash/`,
+  `beast/`, `people/` and `pilot.mp4`. Keep all reference comparisons private.
+- The working directory is `.local/v2/d/production/`. Its `output/`
+  junction points to `D:/XCM-Ink-V2-D/output/`. Its `.local/v2/reels/`
+  junction points to `E:/XCM-Ink-V2-D/.local/v2/reels/`. Verify the targets
+  before using the local `.local/v2/d/production.ps1` from the project root.
+  Running this script again replaces the D exports. Retain both drives.
+  See `production/.local/v2/verification.json` and `production.log` under
+  `.local/v2/d/`. The first build took 175 minutes through verification
+  including a long pause in U12. Reported peak drawing memory was 228 MiB.
+- See `Ink.jpg` for C+ and D at the same scale, `Changes.mp4` for 22
+  excerpts at speed with music and `Motion.mp4` for 21 slower checks
+  under `.local/v2/d/`. The study, C+ and D appear in that order.
+  `joins.jpg`, `worst.jpg`, `cues-1.jpg` and `cues-2.jpg` cover all cuts,
+  the weakest frame per story unit and all 36 bilingual cue midpoints.
+  See `inspect.log`, `master.log`, `windows.log` and
+  `production/.local/v2/report/index.html` for the underlying checks.
+- The story reached 0.50394, Nian 0.49107 and ensemble 0.48037.
+  **Acting reached 0.48526, short of the 0.50 goal.** Its mean edge
+  distance is 5.5653 px. All six forehead marks are within 2%.
+  D gains most at the dive and street reversal. Compare the regular
+  opening currents, donor framing, scroll spacing and early paper rolls
+  at 195, 1853, 2703 and 2760. Keep C+ available for that comparison.
+
+### Pass C+ · previous full-size candidate
 
 - Open `E:/XCM-Ink-V2-CP/output/v2/XCM-Ink-V2.mp4` (361,745,275 bytes).
   Its SHA-256 is
@@ -339,11 +354,9 @@ write code and documentation in English and keep reference material private.
 
 ### Remaining production budget
 
-Plan for **one final review**. C covered the opening, environments,
-animals, profile and charge. D retains the last 15% of the planned
-creative effort. Allow separate machine time for the final encode and
-independent reproduction. Do one bounded correction pass on the largest
-remaining defects and report both improvements and misses.
+The planned A through D drawing passes are complete. Keep the earlier
+editions and the current candidate available for comparison. Any further
+art direction or distribution depends on the maintainer's decision.
 
 ### Acceptance targets
 

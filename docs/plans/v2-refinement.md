@@ -18,9 +18,12 @@ the opening currents, skeletons, vegetation, Sha, the ruined city,
 Nian's beast forms, the profile from waking through the gifts and the
 flight into the final light. [C+](../v2/pass-c-plus.md) revisits the
 profile and hair, the change of view at 2339, the raised muzzle and the
-legs from the fall through the chase. Use C+ as the starting cut for D.
-Check the remaining issues in both reviews before the final listening
-and clean rebuild. Keep the original checklists below for continuity.
+legs from the fall through the chase. [D](../v2/pass-d.md) carries a
+pressure-sensitive brush through the cut, revisits the exchanges and
+chase, and checks the mist, fire and light against C+. The story reaches
+0.50394 SSIM. The acting window reaches 0.48526 against a goal of 0.50.
+The candidate awaits a decision on that gap and distribution. The
+checklists below describe the original brief.
 
 ## Scope update · 2026-12-14
 

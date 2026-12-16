@@ -30,8 +30,11 @@ pond poses, hand animation and the new closing calligraphy.
 builds a turning face from cross sections and stages the beasts in
 the ruined city and the final charge. [Pass C+](docs/v2/pass-c-plus.md)
 shows how the profile catches the light, how the teeth turn in depth
-and how the paws bear weight. The [final review](docs/plans/v2-refinement.md)
-and approval for publication are still ahead.
+and how the paws bear weight. [Pass D](docs/v2/pass-d.md) follows a brush
+from a dry cheek line to the edge of a glowing cloud. Try the
+[short drawing example](docs/v2/animation.md#from-a-centre-line-to-a-brush-mark)
+to see how pressure, pigment and split hairs work together. The viewing
+copy is awaiting approval for publication.
 
 Install [uv](https://docs.astral.sh/uv/) and put FFmpeg and ffprobe on PATH.
 Use an FFmpeg build with FFV1, libx264 and AAC. The locked environment uses
