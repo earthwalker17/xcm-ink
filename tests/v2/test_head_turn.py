@@ -8,7 +8,7 @@ import pytest
 from xcm.engine import canvas
 from xcm.timeline import init_cpu
 from xcm.v2.characters import figure, turn
-from xcm.v2.characters.village_head import View
+from xcm.v2.characters.village_head import View, _head
 
 
 @pytest.mark.parametrize("yaw", [0, 42, 83, 90, 107])
@@ -35,6 +35,33 @@ def test_jaw_narrows_to_the_chin_and_the_ear_passes_the_pivot():
         assert 19 < width[-1] < 25
     assert View(-60, 0).ear(1)[0][0] > 0
     assert View(-107, 0).ear(1)[0][0] < 0
+
+
+@pytest.mark.parametrize("yaw", [0, 22, 40])
+def test_painted_cheeks_taper_under_the_eye(yaw):
+    from PySide6.QtCore import QPointF
+
+    init_cpu()
+    surface = canvas.Surface(512, 512)
+    c = surface.getCanvas()
+    c.clear(0xFFFFFFFF)
+    c.translate(256, 256)
+    c.scale(2, 2)
+    outline = _head(c, View(yaw, 0), 0xFFFFFF, 1)
+
+    def span(height):
+        return sum(outline.value.contains(QPointF(x, height)) for x in range(-128, 129))
+
+    # Measure the actual painted path, including the pad by the lips.
+    assert 147 < span(39) < 166
+    assert 111 < span(72) < 128
+    assert 44 < span(104) < 58
+    assert 7 < span(115) < 16
+    # At the clasp the pen lifts before returning for a short chin accent.
+    if yaw < 25:
+        ink = surface.toarray()[:, :, 1]
+        assert ink[256+202:256+206].min() > 145
+        assert ink[256+226:256+232].min() < 110
 
 
 def test_nose_turns_past_the_cheek_without_switching_contours():

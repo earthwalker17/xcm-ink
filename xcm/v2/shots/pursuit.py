@@ -81,50 +81,6 @@ def curtain(c,n):
               width,SOOT,232+i,111 if n==2355 else 255)
 
 
-def unravel(c,n):
-    """Three held arrangements turn a dark knot into windblown curls."""
-    if n<2326:
-        position = 733,295,1,0,False
-    elif n<2328:
-        position = 622,216,1,-17,True
-    else:
-        position = 593,135,1,-48,True
-    with place(c,*position):
-        bloom(c,0,20,240,0x28232C,252)
-        # The roots share a half tone. Separate each lock once it leaves
-        # the crown, with longer pulls through the shadow under the jaw.
-        for j,(x,y,u,v,r,s,m,h,w) in enumerate((
-                (0,15,20,-184,-80,-216,-188,-141,24),
-                (-12,15,-88,-220,-211,-110,-300,27,46),
-                (33,11,-57,-228,115,-198,143,-135,35),
-                (7,-23,178,-151,105,96,239,162,63),
-                (87,-38,276,62,47,215,209,289,101),
-                (9,-57,214,82,-14,193,98,463,171),
-                (26,-59,46,163,-137,360,-46,514,194),
-                (-22,-74,-86,131,-72,348,-429,446,177),
-                (-57,-51,-273,137,-96,411,-626,327,160),
-                (-88,-31,-223,238,-585,283,-864,35,135),
-                (-114,-61,-282,175,-479,-84,-617,84,40),
-                (-71,-23,-387,250,-540,44,-487,-8,31))):
-            if n>=2326 and j>=4:
-                m -= 60*j
-                u -= 20*j
-                r -= 43*j
-                h += 225*cos(j*3)
-                v += 194*sin(2*j)
-                s -= 182*sin(2*j)
-                w *= .6
-            points = (x,y,u,v,r,s,m,h)
-            if w>90:
-                _drag(c,points,w,0x4B444D,419+j)
-            _drag(c,(x,y,u-37,v+17,r+23,s+13,m,h),w*.49,K,22+j,244,.26)
-            hair(c,(x,y,u+41,v,r+5,s,m+42,h-50),K,12,2,170)
-        _drag(c,(0,-62,-14,-113,45,-159,24,-211),21,K,4)
-        _drag(c,(-32,-64,-166,-157,-149,123,-372,32),19,K,5)
-        _drag(c,(107,-52,202,-75,217,133,285,45),21,K,6)
-
-
-
 def ridge(c,x,y,size,seed):
     # A dry left edge and a wet foot let the cliff dissolve into the valley.
     rng=Random(seed)

@@ -15,6 +15,7 @@ from xcm.v2.characters.lion import streaming_mane
 from xcm.v2.characters.portrait import IRIS_R, IRIS_X
 from xcm.v2.characters.gesture import Reach
 from xcm.v2.characters.turn import prayer_turn
+from xcm.v2.characters.reverse import unravel
 from xcm.v2.characters.figure import ascending
 from .daybreak import finish as _finish
 from .reed import loaded, mist, spray, wash as cloud
@@ -515,7 +516,7 @@ def _change(c,n):
         prayer_turn(c,n)
         return
     if n<2332:
-        pursuit.unravel(c,n)
+        unravel(c,n)
         return
     if n<2355:
         if n<2349:
