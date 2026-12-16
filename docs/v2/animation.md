@@ -2,6 +2,46 @@
 
 [Timeline](production.md) · [Canvas](../../xcm/engine/canvas.py) · [Paper](../../xcm/engine/paper.py)
 
+## From a centre line to a brush mark
+
+At 1644, follow the stroke over the near shoulder. The collar darkens at
+the turn and thins towards the cheek. To inspect this alone, draw one
+open curve and one closed outline before paper and lettering.
+
+```python
+import cv2
+from xcm.engine.canvas import Surface
+from xcm.v2.characters.strokes import K, mark, shape
+
+board = Surface(900, 340)
+c = board.getCanvas()
+c.clear(0xFFFFFCF6)
+mark(c, "40 110 C260 -47 504 212 850 56", K, 25)
+shape(c, "56 240 Q300 91 830 208 Q244 370 56 240Z", 0xDBD6CE, 17)
+cv2.imwrite("strokes.png", board.pixels())
+```
+
+The [nib](../../xcm/engine/contour.py) follows each subpath in its own
+coordinates. The incoming and outgoing directions give a local normal.
+Their angle to the flat of the brush and the distance travelled determine
+the radius. The hand presses twice, with shorter variations riding on
+that motion. On an open path the heel starts small and the tip lifts.
+On a loop the periodic pressure meets itself. The two sides of the loop
+wind in opposite directions so that its centre remains open.
+
+Three deposits share this guide. A pale fringe spreads furthest. A few
+thin filaments separate from the body. A darker ribbon crosses a gradient
+of wet and dry pigment anchored to the drawing. Translate a shoulder and
+the pressure and dry gaps travel with it. The grain of the paper stays
+still. Fine hatching and distant hairlines retain a single stroke.
+
+Some [drawings](../../xcm/v2/characters/strokes.py) already specify the
+two sides of a brush mark. For a dark brow or curl, vary the pigment
+inside the silhouette and drag a narrow brush along its edge. For a
+tapered cubic, separate the tufts at the belly and bring them together
+at the tip. These choices leave the lettering, stamp and coloured light
+with their own drawing tools. See the [D review](pass-d.md).
+
 ## An expression in three coordinates
 
 In [Nian's drawing](../../xcm/v2/characters/nian.py), the origin is the bridge
