@@ -31,6 +31,7 @@ def brush(color, alpha=255, w=0):
         p.setShader(color)
         p.setAlpha(max(0, min(int(alpha), 255)))
     if w:
+        p.pressure = True
         p.setStyle(sk.Paint.kStroke_Style)
         p.setStrokeWidth(w)
         p.setStrokeCap(sk.Paint.kRound_Cap)
@@ -59,7 +60,20 @@ def path(spec):
 
 
 def mark(c, spec, color=K, w=0, a=255):
-    c.drawPath(path(spec) if isinstance(spec, str) else spec, brush(color, a, w))
+    outline = path(spec) if isinstance(spec, str) else spec
+    # Many brows, curls and folds are already silhouettes. Let the wash
+    # show through the middle and catch a few loose hairs round the edge.
+    if not w and isinstance(spec, str) and color == K and a > 0:
+        bounds = outline.value.controlPointRect()
+        span = max(bounds.width(), bounds.height())
+        if span > 18:
+            load = sk.GradientShader.MakeLinear(
+                [bounds.topLeft().toTuple(), bounds.bottomRight().toTuple()],
+                [argb(K, a*f) for f in (.98, .81, 1, .90, .76, .97)])
+            c.drawPath(outline, brush(load))
+            c.drawPath(outline, brush(K, .66*a, min(3.1, span*.019)))
+            return
+    c.drawPath(outline, brush(color, a, w))
 
 
 def shape(c, spec, color, w=3, edge=K, a=255):
@@ -95,6 +109,30 @@ def hair(c, knots, color, width, dry=0, a=255):
                   x+ax*right, y+ay*right).close()
 
     strokes = sk.Path()
+    if dry and isinstance(color, int) and max(color >> 16, color >> 8 & 255, color & 255) < 126:
+        # Keep a continuous backbone. Tufts share the root and splay
+        # independently, exposing narrow strips of the underlying wash.
+        def tuft(heel, belly, tip, weight):
+            strokes.moveTo(x+ax*heel, y+ay*heel)
+            strokes.cubicTo(u+bx*(belly-weight), v+by*(belly-weight),
+                            j+gx*(tip-weight), k+gy*(tip-weight), m, n)
+            strokes.cubicTo(j+gx*(tip+weight), k+gy*(tip+weight),
+                            u+bx*(belly+weight), v+by*(belly+weight),
+                            x+ax*heel, y+ay*heel)
+
+        band(strokes, -.72, .82)
+        tuft(-.82, -.88, -1.11, .13)
+        tuft(.58, .98, 1.28, .10)
+        if dry > 1:
+            tuft(-.99, -1.18, -.61, .047)
+            tuft(.94, 1.27, .46, .045)
+        if hypot(m-x, n-y) > width:
+            dye = sk.GradientShader.MakeLinear([(x,y),(m,n)],
+                    [argb(color, a*f) for f in (.62, .98, .94, .67, .87, .38)])
+            c.drawPath(strokes, brush(dye))
+        else:
+            c.drawPath(strokes, brush(color, a))
+        return
     band(strokes, -1, 1)
     for i in range(min(2,dry)):
         h = (-1 if i%2 else 1)*(1.055+.012*sin(width))

@@ -48,6 +48,7 @@ def paint(rgb, a=255, w=0):
         p.setShader(rgb)
         p.setAlpha(int(max(0, min(a, 255))))
     if w:
+        p.pressure = True
         p.setStyle(sk.Paint.kStroke_Style)
         p.setStrokeWidth(w)
         p.setStrokeJoin(sk.Paint.kRound_Join)

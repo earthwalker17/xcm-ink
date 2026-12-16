@@ -11,6 +11,7 @@ from PySide6 import __version__
 from PySide6.QtCore import QPointF, QRectF, Qt, QLineF
 from PySide6.QtGui import (QBrush, QColor, QImage, QLinearGradient, QPainter,
                            QPainterPath, QPen, QRadialGradient, QTransform)
+from . import contour
 
 ColorBLACK, ColorWHITE, ColorTRANSPARENT = 0xff000000, 0xffffffff, 0
 kRGBA_8888_ColorType = QImage.Format_RGBA8888
@@ -114,6 +115,7 @@ class GradientShader:
 
 
 class Paint:
+    pressure = False
     kRound_Cap, kRound_Join = Qt.RoundCap, Qt.RoundJoin
     kStroke_Style, kStrokeAndFill_Style = 1, 2
 
@@ -216,7 +218,7 @@ class Canvas:
             p.setOpacity(ink.opacity)
         if ink.mode!=1:
             p.fillPath(path.value,ink.brush)
-        if ink.mode:
+        if ink.mode and not (ink.pressure and contour.stroke(p, path.value, ink.width, ink.brush)):
             p.strokePath(path.value,ink.pen())
         if ink.opacity!=1:
             p.setOpacity(1.)
@@ -227,6 +229,10 @@ class Canvas:
         self.p.setBrush(ink.brush if ink.mode!=1 else Qt.NoBrush)
 
     def drawOval(self,rect,ink):
+        if ink.mode == 1 and ink.pressure:
+            path = Path()
+            path.value.addEllipse(rect)
+            return self.drawPath(path, ink)
         self._apply(ink)
         self.p.drawEllipse(rect)
         self.p.setOpacity(1.)
@@ -240,6 +246,8 @@ class Canvas:
         self.p.setOpacity(1.)
 
     def drawLine(self,x,y,u,v,ink):
+        if ink.pressure and ink.width >= 1:
+            return self.drawPath(Path().moveTo(x,y).lineTo(u,v), ink)
         self.p.setPen(ink.pen())
         self.p.drawLine(QLineF(x,y,u,v))
 
