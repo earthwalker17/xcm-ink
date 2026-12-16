@@ -24,9 +24,10 @@ def rgba(rgb, a=255):
 
 
 @lru_cache(2048)
-def wet(rgb, a=255, w=0):
+def wet(rgb, a=255, w=0, pressure=True):
     p = sk.Paint(Color=rgba(rgb, a), AntiAlias=True)
     if w > 0:
+        p.pressure = pressure
         p.setStyle(sk.Paint.kStroke_Style)
         p.setStrokeCap(sk.Paint.kRound_Cap)
         p.setStrokeJoin(sk.Paint.kRound_Join)
@@ -60,6 +61,12 @@ def mist(c, x, y, rx, ry, color=W, a=255):
 
 def line(c, points, w=1, col=K, a=255):
     c.drawPath(sk.Path().addPoly(points, False), wet(col, a, w))
+
+
+def _filament(c, points, w, col, a):
+    # The bundle already carries its pressure envelope. Each individual
+    # split bristle lays down one narrow line inside it.
+    c.drawPath(sk.Path().addPoly(points, False), wet(col, a, w, pressure=False))
 
 
 def fill(c, points, col=K, a=255):
@@ -123,7 +130,64 @@ def loaded(c, knots, col=K, a=240, seed=1, dry=9):
     for j in range(dry):
         start, end = rng.randint(0, len(knots)//3), rng.randint(2*len(knots)//3, len(knots))
         shift = (-1 if j%2 else 1)*rng.uniform(.71, 1.26)
-        line(c, fibre(shift, normal[start:end]), rng.uniform(.5, 3), col, int(a*rng.uniform(.18, .91)))
+        _filament(c, fibre(shift, normal[start:end]), rng.uniform(.5, 3), col,
+                  int(a*rng.uniform(.18, .91)))
+
+
+def drag(c, knots, col, a, seed):
+    """Pull a drying brush along a stroke with a changing half-width.
+
+    Keep the wet heart narrow. Tufts part company as the pressure falls.
+    Short, torn filaments and small pools share the motion of the guide.
+    """
+    if a < 1:
+        return
+    rng = Random(seed)
+    guide = []
+    last = len(knots)-1
+    for i, (x, y, r) in enumerate(knots):
+        dx, dy, _ = knots[min(i+1,last)]
+        u, v, _ = knots[max(0,i-1)]
+        dx, dy = dx-u, dy-v
+        scale = max(.01, (dx*dx+dy*dy)**.5)
+        guide.append((x,y,-dy/scale,dx/scale,r))
+    for band, (side, width, opacity) in enumerate(((0,.51,.94), (-.48,.26,.67),
+                                                     (.51,.24,.78), (.15,.6,.32))):
+        left, right = [], []
+        for i,(x,y,nx,ny,r) in enumerate(guide):
+            centre = r*(side+.061*sin(i*.37+band+seed))
+            spread = width*r*(rng.uniform(.86,1.1)+.089*sin(.65*i+band))
+            left.append((x+nx*(centre-spread),y+ny*(centre-spread)))
+            right.append((x+nx*(centre+spread),y+ny*(centre+spread)))
+        fill(c, left+right[::-1], col, a*opacity)
+    for j in range(24):
+        start = rng.randrange(last-2)
+        end = min(last, start+rng.randrange(5, max(6,last//2)))
+        side = (1 if j%2 else -1)*rng.uniform(.71,1.22)
+        _filament(c, [(x+nx*d,y+ny*d) for x,y,nx,ny,r in guide[start:end+1]
+                      for d in (r*(side+rng.uniform(-.024,.024)),)],
+                  rng.uniform(.47,2.45), col, a*rng.uniform(.28,.84))
+    dots = sk.Path()
+    for j in range(last*2):
+        x,y,nx,ny,r = rng.choice(guide)
+        d = (1 if j%2 else -1)*r*rng.uniform(.68,1.46)
+        slide = rng.uniform(-4,4)
+        dots.addCircle(x+nx*d-ny*slide,y+ny*d+nx*slide,
+                       .26+min(2.1,.12*r)*rng.random()**2)
+    c.drawPath(dots,wet(col,a*.72))
+
+
+def sweep(c, curve, width, col, a, seed):
+    """Load a cubic at the heel, then flick out to a point."""
+    x,y,u,v,s,t,h,k = curve
+    knots = []
+    for j in range(49):
+        p = j/48
+        q = 1-p
+        r = width*(.33+.67*sin(pi*p)**.54)*q**.48
+        knots.append((x*q**3+3*u*q*q*p+3*s*q*p*p+h*p**3,
+                      y*q**3+3*v*q*q*p+3*t*q*p*p+k*p**3, r))
+    drag(c, knots, col, a, seed)
 
 
 @lru_cache(5)
