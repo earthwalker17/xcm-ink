@@ -71,8 +71,8 @@ def curtain(c,n):
             continue
         shift = 95*retreat*(1 if i%2 else -1) - (132 if release else 0)
         target = end+shift+(166 if release else 0)
-        width = w*(1+.24*retreat)*(.68 if release else 1)
-        _drag(c,(x+shift,y,x-110,109,target+404,375,target,677),
+        width = w*(1+.19*retreat)*(.68 if release else 1)
+        _drag(c,(x+shift,y,x-141,109,target+325,375,target,677),
               width,SOOT,232+i,111 if n==2355 else 255)
 
 
@@ -120,31 +120,6 @@ def unravel(c,n):
 
 
 
-def _hills(c,n,night=0):
-    rng=Random(721)
-    cloud = 0x5F585D
-    floor = mix(0xF3EBE2,0x353139,night)
-    box(c,0,0,1280,540,wash(0,43,0,464,floor,W,floor))
-    for i in range(11):
-        x=rng.uniform(-40,1340)
-        y=rng.uniform(15,271)
-        r=rng.uniform(98,208)
-        with place(c,x,y,r*.01):
-            mark(c,"-127 135 Q-100 84 -73 75 Q-65 71 -58 38 L-49 43 Q-46 49 -18 1 "
-                 "Q-7 -17 17 14 L38 45 L45 36 L59 74 L111 121Z",
-                 wash(0,0,0,155,cloud,0xABA4A6,W),a=55+9*i)
-            hair(c,(-8,-3,-24,52,-45,38,-109,125),cloud,13,2,51)
-    for i in range(9):
-        x=i*162-14
-        y=295+41*sin(i)
-        with place(c,x,y,1+.21*sin(i*5)):
-            mark(c,"-71 15 L-34 -25 L38 -24 L73 8 L34 9 L3 -14 L-23 13Z", K, a=157)
-            mark(c,"-42 18 L23 12 L23 68 L-42 57Z",W,a=130)
-            mark(c,"-11 14 L2 13 L3 46 L-10 48Z",INK,a=110)
-    for i in range(3):
-        hair(c,(-17,408+i*53,523,284+i*54,739,490+i*71,1420,311+i*67),INK,32+i*13,2,93)
-
-
 def ridge(c,x,y,size,seed):
     # A dry left edge and a wet foot let the cliff dissolve into the valley.
     rng=Random(seed)
@@ -161,82 +136,270 @@ def ridge(c,x,y,size,seed):
             hair(c,(v,51+3*i,v-19,58,v-22,125,v-72,202),shade,13,2,33)
 
 
+def _mist(c,x,y,r,ink,alpha,seed):
+    rng = Random(seed)
+    bloom(c,x,y,r,ink,alpha)
+    for i in range(12):
+        u = x+r*rng.uniform(-.81,.81)
+        v = y+r*rng.uniform(-.58,.58)
+        bloom(c,u,v,r*rng.uniform(.24,.53),ink,alpha*.47)
+
+
+def _peak(c,x,y,size,seed,alpha=90):
+    """Broken upper ridge, ragged near wall and a foot lost in the mist."""
+    rng = Random(seed)
+    with place(c,x,y,size):
+        c.scale(rng.uniform(.64,1.28),1)
+        for j in range(6):
+            with place(c,rng.uniform(-9,7),rng.uniform(-5,9),1,rng.uniform(-6,6)):
+                ink = wash(0,0,17,241,0x39343A,0x797473,0xD3CCCA,0xEBE5E4)
+                mark(c,"-172 253 Q-85 133 -67 127 L-57 119 Q-57 84 -35 73 "
+                     "L-31 46 Q-22 31 -21 18 Q-4 -12 7 3 Q26 23 45 95 "
+                     "L60 87 Q83 79 102 151 L194 243Z",ink,a=.21*alpha)
+                hair(c,(-3,8,-37,71,-4,83,-36,171),ink,18,2,alpha*.26)
+        _mist(c,-43,147,123,0xE6DFDD,72,seed)
+
+
 def roar(c,n):
-    box(c,0,0,1280,540,wash(0,0,0,489,0x756C68,0xE0D7D2,W,0xC2BDBC))
-    for i in range(9):
-        ridge(c,25+162*i,22+73*cos(i*4),1.57+.44*sin(i),67+i)
+    box(c,0,0,1280,540,wash(0,0,0,473,0x897E79,0xE6DFD9,W,0xCEC8C9))
+    bloom(c,591,210,533,W,196)
+    for i,(x,y,s) in enumerate(((38,-58,2),(262,65,1.31),(312,120,1.21),(423,193,.69),
+                                (563,145,.86),(890,167,.72),(1035,115,1),(1269,54,1.66))):
+        _peak(c,x,y,s,301+i,135 if i in (0,1,6) else 74)
+    for j in (0,1,2):
+        _mist(c,123+42*j,61+89*j,103,0x453C42,109,81+j)
+    _mist(c,791,393,341,W,178,17)
     pounce.rear(c,n)
-    for j in (-1,1):
-        for k in range(3):
-            y=432+88*k+92*ease((n-2364)/2)*(1-ease((n-2370)/5))
-            hair(c,(642+770*j,y-173,641+483*j,y,563+356*j,y+77,576-j*328,y+14),
-                 K,133,4,202)
-            if n<2387:
-                h=k*212
-                hair(c,(642+j*710,h,561+j*530,h+128,724+j*339,h-58,668+j*256,h+86),
-                     W,63,4,196)
-    if n<2359:
-        return
-    if n<2390:
-        bloom(c,658,433,282,W,104)
+    _mist(c,603,479,180,0xF9F5F3,188,15)
+    if n==2355:
+        curtain(c,n)
+    # The rim of the ravine dips under the lifted forepaw.
+    dip = 105*(1-ease((n-2362)/15))
+    with place(c,0,dip):
+        mark(c,"-44 254 C180 572 831 555 1326 252 L1330 629 L-47 641Z",0x352F36)
+        for i in range(11):
+            lift = 49*sin(3*i)
+            _drag(c,(-67,223+i*24,237,557+7*i+lift,897,567+13*i-lift,1407,208+21*i),
+                  47+26*sin(i*.91),SOOT if i%3 else 0x665E63,17+i,210,.2)
+        for i in (-1,1):
+            with place(c,640,0,flip=i<0):
+                for k in range(9):
+                    y = 250+23*k
+                    _drag(c,(690,y,505,y-92*sin(k*5),487,467,217,528),
+                          35+13*sin(k*.91),SOOT,22+k,187,.68)
     valley(c,n)
+    # The two sheets of wind open at different rates and dry out at the tips.
+    strength = (1-ease((n-2378)/10))*ease((n-2355)/3)
+    if strength>0:
+        for i in (-1,1):
+            with place(c,640,0,flip=i<0):
+                rise = 63*sin((n-2358)*.29+2*i)
+                _drag(c,(734,29+rise,520,-77,498,97+rise,226,128+rise),
+                      51,W,109+i,234*strength)
+                _drag(c,(728,381,439,592+rise,511,276,231,323+rise),
+                      31,W,119+i,222*strength)
+                _drag(c,(780,458,635,617+rise,448,409,366,489+rise),
+                      17,W,127+i,185*strength)
     if n>=2406:
-        box(c,0,0,1280,540,INK,64*ease((n-2406)/4))
+        box(c,0,0,1280,540,INK,47*ease((n-2406)/4))
+
+
+def _house(c,x,y,s,angle,light=0,flip=False):
+    """Broken ridge tiles and a few uprights under an upturned eave."""
+    with place(c,x,y,s,angle,flip):
+        wall = mix(0x726B69,0xE6DEDB,light)
+        roof = mix(K,0x888284,light)
+        mark(c,"-113 45 L-56 0 L112 51 L115 159 L-108 153Z",
+             wash(-42,33,33,154,0x625B60,wall,wall))
+        mark(c,"-148 74 Q-77 39 -67 -11 Q-24 -1 85 -5 Q108 47 142 66 "
+             "Q42 57 9 66 Q-44 44 -67 4 Q-88 47 -148 74Z",
+             wash(-13,12,-34,65,roof,0x484045,roof))
+        hair(c,(-92,-19,-46,-5,75,-7,108,-9),roof,8,2)
+        hair(c,(-66,-31,-47,34,-16,56,56,74),roof,12,2)
+        for i in range(13):
+            u=-60+12*i
+            hair(c,(u,1,u+12,23,u+26,53,u+54,74+5*cos(i)),roof,
+                 21 if i%4 else 5,2,160)
+        for u in (-106,-76,-38,-1,37,79,110):
+            hair(c,(u,34,u,69,u+3,140,u,157),roof,4,1,194)
+        mark(c,"-112 62 L-7 74 L-12 79 L-116 69M-79 89 L-48 92 L-49 156 "
+             "L-82 154ZM18 93 L88 92 L90 99 L13 102ZM38 123 L89 117 L91 126 L39 130Z",
+             roof,a=194)
+
+
+def _ravine(c,n):
+    opening = key(n,(2411,1),(2418,.84),(2421,.62),(2424,0))
+    box(c,0,0,1280,540,wash(0,0,22,498,0x413C3F,0x918B89,0xA59C99,0xF7F0E9))
+    for i,(x,y,s) in enumerate(((37,-96,1.92),(155,-107,1.54),(264,-26,1.5),
+                                (443,89,1.34),(342,239,.85),(716,111,1.41),
+                                (984,42,1.82),(1226,-53,1.23))):
+        _peak(c,x+327*opening,y,s,211+i,219 if i<5 else 101)
+    _mist(c,645,384,392,0xFAF7F4,78,208)
+    _mist(c,846,323,316,0xFAF7F4,95,209)
+    size = key(n,(2411,3.8),(2414,2.57),(2418,1.36),(2424,1.19),(2463,1.19),(2468,2.5))
+    rise = key(n,(2411,150),(2417,381),(2420,381),(2424,268),(2464,268),(2468,441))
+    if n<2469:
+        _house(c,237,rise,size, 18-24*opening,.29)
+    _mist(c,217,467,271,0xD5CFCC,97,88)
+    mark(c,"-48 428 Q423 641 1367 385 L1382 588 L-55 578Z",
+         wash(0,395,0,555,0xBBB2B1,0x837A7B,0x211D23))
+    for j in range(5):
+        _drag(c,(-67,397+j*19,466,636+13*j,926,473+j*17,1351,362+j*29),
+              53,0x4E4749,714+j,129)
+    for j in range(7):
+        _mist(c,21+j*126,425+54*sin(.42*j),143,0xF7F2EC,86,90+j)
+    pounce.pursuit(c,n)
+    if 2415<=n<2470:
+        _house(c,1317,337+84*opening,1.6,4,.1)
+    chase(c,n)
+    if 2438<=n<2466:
+        _gusts(c,n)
+
+
+def _gusts(c,n):
+    # Sweep in front of the face, then peel away above the mother and child.
+    lift = ease((n-2448)/6)
+    drift = 442*ease((n-2453)/10)
+    pinch = 47*ease((n-2439)/6)
+    a = 245*ease((n-2438)/5)*(1-ease((n-2458)/5))
+    with place(c,-drift,0):
+        x,y = 93+256*lift,318-61*lift
+        _drag(c,(-87,53+pinch+281*lift,26,89+pinch+376*lift,44+329*lift,192+168*lift,
+                 x,y),31,W,312,a)
+        _drag(c,(x-7,y-14,95+132*lift,413-380*lift,
+                 280+180*lift,401-286*lift,495,478),22,W,315,a)
+        _drag(c,(-63,357,81,469,86,498,421,593),37,W,321,a*.87)
+    with place(c,175*lift-132*ease((n-2459)/5),0):
+        _drag(c,(1252,-97,1147,78,1278,210,817,435),32,W,369,a)
+        _drag(c,(1382,295,1161,504,1002,470,933,603),36,W,370,a)
+
+def _sky(c,n):
+    box(c,0,0,1280,540,wash(0,0,0,520,0x403B41,0xA29C9D,0xB6AFB0,0x736C71))
+    for i in range(7):
+        u = (i-3)*201
+        _mist(c,642+u,219+69*cos(i*3.5),247,0xE3DEDC,49,520+i)
+    if n<2501:
+        return
+    low = key(n,(2501,429),(2508,521),(2511,609),(2518,324))
+    for d in (-1,1):
+        with place(c,640,low,flip=d<0):
+            for j in range(4):
+                _peak(c,205+103*j,174-72*j+41*cos(j+d),.85+.19*j,191+j,204)
+            for j in range(4):
+                _house(c,231+121*j,132+18*sin(j+d),.41,4,.27)
+            _mist(c,322,85,273,0xAAA1A3,74,883+d)
+            _drag(c,(722,144,592,175,397,237,-137,233),67,K,78+d,207)
+    _mist(c,644,367,230,0xE3DCDC,62,115)
+
+
+def _street(c,n):
+    """Bank over the roofs. Carry the road and the runners into the distance."""
+    x,y,scale,roll = pounce._curve(n,(2472,561,987,1.21,14),
+            (2477,355,450,1.16,23),(2481,119,327,2.89,27),
+            (2484,1068,304,1.42,-9),(2489,987,296,.86,-13),
+            (2494,762,264,.68,-6),(2497,654,267,.89,1),
+            (2500,666,277,2.02,4),(2504,689,584,3.13,2))
+    rng = Random(277)
+    with place(c,x,y,scale,roll):
+        mark(c,"-24 -6 L-1846 722 L1674 693 L23 -4Z",wash(0,0,9,361,0xA8A0A2,0x594F54,0x211D23))
+        for j in range(135):
+            d = rng.uniform(32,611)
+            side = rng.uniform(-1.75,1.75)
+            hair(c,(d*side,d,d*.82*side,d*.82,d*.81*side,d*.81,d*.61*side,d*.62),
+                 K,1.2+d*.007,1,rng.randrange(65,205))
+        for d in (-1,1):
+            with place(c,flip=d<0):
+                for j in range(8):
+                    z=.14*1.44**j
+                    v=448*z+rng.uniform(-15,18)
+                    _house(c,v,9*z,z*.76,rng.uniform(-5,5),.51-.049*j,d<0)
+                    if j in (3,6):
+                        with place(c,v-65*z,16*z,z):
+                            hair(c,(0,85,3,15,-61,-72,-17,-161),INK,9,1)
+                            hair(c,(-13,-41,37,-72,2,-86,68,-121),INK,5,1)
+                            for k in range(6):
+                                _mist(c,52*cos(k*2),-111+41*sin(k),53,INK,170,90+k)
+            _mist(c,29*d,4,95,0xB5AEAD,161,19+d)
+        for j in range(4):
+            d = (61+25*j)*(.54+2*ease((n-2496)/6))
+            with place(c,d*sin(j*4.2),d,d*.0028,sin(j)*26):
+                mark(c,"-17 19 Q-81 56 -44 151 Q5 182 49 145 Q53 55 14 22Z",W)
+                mark(c,"-24 2 Q-22 -41 0 -36 Q29 -42 25 5 Q19 28 -8 22Z")
+                for k in (-1,1):
+                    hair(c,(0,120,31*k,149,16*k,165,33*k,182+k*26*sin(n*.67+j)),K,19,1)
+                    hair(c,(18*k,37,72*k,43,28*k,91,94*k,49),W,21,2)
+
+
+    if 2476<=n<2487:
+        # The eaves pass close enough to fill the field before the street opens.
+        x,y,s = pounce._curve(n,(2476,1378,352,1.31),(2478,920,158,1.89),
+                              (2481,532,-119,4.33),(2484,-42,-52,2.7),
+                              (2486,-473,69,2.26))
+        _house(c,x,y,s,roll,.09,True)
+    box(c,0,0,1280,540,K,69)
+
+
+def _flight(c,n):
+    # A dipped point becomes a hook behind the low roof. The hook crosses
+    # the lens and lifts from the street on the opposite side.
+    if n<2482:
+        x,y = pounce._curve(n,(2472,-67,-88),(2474,306,119),
+                            (2478,409,155),(2481,1091,741))
+        curl=ease((n-2474)/4)
+        _drag(c,(x,y,x-355*curl,y-168*curl,292,392,1433,717),68,SOOT,62)
+    elif n<2497:
+        x,y = pounce._curve(n,(2482,117,771),(2486,458,472),
+                            (2491,1109,231),(2496,1244,-187))
+        _drag(c,(x,y,x+195,y+181,969,738,175,615),39,SOOT,67)
+    elif n<2511:
+        y = key(n,(2497,67),(2500,208),(2504,61),(2509,-71),(2510,-234))
+        x = key(n,(2497,646),(2502,322),(2505,-218))
+        _drag(c,(1544,y-314,909,y+26,x-517,y+415,x,y-67),76,SOOT,71)
+        if n>=2502:
+            _drag(c,(1417,y+158,939,y+54,928,y-72,767,y-281),42,K,52,179)
+
+
+def _impact(c,n):
+    if 2513<=n<2524:
+        # The dark column makes contact first, then a corona of separate
+        # drops, and finally the displaced dust bank passes in front.
+        tip=key(n,(2513,-28),(2516,279),(2518,492),(2520,625))
+        load=1-ease((n-2520)/3)
+        for j in range(3):
+            x=637+j*29
+            _drag(c,(x-52,-122,x+79,29,x-77,tip*.67,x-19,tip),28+14*j,
+                  SOOT,42+j,load*223)
+        if n>=2518:
+            rng=Random(919)
+            u=ease((n-2517)/4)
+            for j in range(18):
+                with place(c,640,464,u,11*j-94):
+                    end=-rng.uniform(173,421)
+                    _drag(c,(0,112,0,-81,21,end+132,17,end),rng.uniform(6,24),
+                          SOOT if j%3 else W,87+j,load*237)
+                    for i in range(8):
+                        bloom(c,rng.uniform(-17,37),end+rng.uniform(-19,77),
+                              rng.uniform(2,10),K,load*212)
+    if 2520<=n<2535:
+        pounce.emerge(c,n)
+    if 2518<=n<2545:
+        u=ease((n-2517)/12)
+        a=229*ease((n-2517)/5)*(1-ease((n-2527)/16))
+        for side in (-1,1):
+            for j in range(13):
+                x=640+side*(23+j*47)*u
+                y=491-u*(327+91*sin(j*1.5)-17*j)
+                _mist(c,x,y,93+31*cos(j),0xEEE9E9,a*(.25+.75*ease(j/6)),72+j)
 
 
 def road(c,n):
-    z=key(n,(2411,1.21),(2429,.95),(2457,1.15),(2473,1.01),(2483,.56),
-          (2496,1.14),(2510,1.68),(2520,1))
-    angle=key(n,(2411,-21),(2422,-5),(2450,0),(2470,4),(2481,17),(2498,-13),(2510,0))
-    box(c,0,0,1280,540,wash(0,0,0,540,0x3F3B46,0x908D8F,0xE1DADA))
-    with place(c,640,218,z,angle):
-        c.translate(-640,-221)
-        if n<2472:
-            box(c,-418,-331,2118,1312,wash(0,-36,0,530,0x312D36,0x999294,0xFAF5F3,0xDDD9D9))
-            for i in range(7):
-                ridge(c,171*i-116,68+144*sin(i*.43),1.71,114+i)
-            bloom(c,645,369,384,W,125)
-        else:
-            _hills(c,n,.65)
-        for i in range(4):
-            hair(c,(-70,450+i*51,252,579,496,411,1424,354+i*71),INK,64,2,85)
-        if 2472<=n<2513:
-            for j in (-1,1):
-                with place(c,640,271,1,flip=j<0):
-                    for i in range(4):
-                        reach=1.03+i*.81
-                        with place(c,96*reach**1.83,12+49*reach,reach):
-                            shape(c,"-51 -49 L63 -53 L70 71 L-44 37Z",0x91878A)
-                            mark(c,"-73 -49 L-50 -71 L31 -88 L93 -59 L51 -57 L-39 -11Z")
-                            mark(c,"-47 -13 L-47 47 M21 -36 L28 51 M40 58 L37 -36 "
-                                 "M-27 -11 L-25 15 M-11 -21 L-11 21",K,3)
-    box(c,0,0,1280,540,K,79)
-    if n<2428:
-        u=ease((n-2411)/17)
-        hair(c,(256+1022*u,-42+399*u,935,117,582,109,-176,279),K,111,3)
-    if 2417<=n<2470:
-        pounce.pursuit(c,n)
     if n<2472:
-        chase(c,n)
-    if 2508<=n<2548:
-        # Following the stroke into the sky, the distant ridge drops away.
-        a=key(n,(2508,0),(2512,1),(2518,.71),(2538,.5),(2547,0))
-        box(c,0,0,1280,540,wash(0,0,0,540,0x484449,0xACA7AD,0x79757C),255*a)
-        for j in range(14):
-            bloom(c,99*j,172+102*cos(.57*j),219,0xE2DDDF,a*87)
-    if 2470<=n<2511:
-        a=key(n,(2470,23),(2484,-91),(2505,7),(2512,86))
-        x=640+390*sin(.24*(n-2470))
-        with place(c,x,209,1,a):
-            hair(c,(1103,49,481,333,-33,-429,-301,175),K,137,3)
-            hair(c,(1205,-23,531,360,-42,-475,-296,126),K,15,2,140)
-    if 2513<=n<2527:
-        u=ease((n-2513)/7)
-        load=1-ease((n-2520)/5)
-        hair(c,(689,-180,788,120,577,330,622,802*u-140),K,202,3,255*load)
-        for j in range(28):
-            with place(c,645,448,max(.08,u),j*7-97):
-                hair(c,(0,0,17,-76,14,-216,8,-254+88*sin(j)),K if j%3 else W,38,2,255*load)
-        bloom(c,642,494,314*u+1,W,238)
-    if 2520<=n<2535:
-        pounce.emerge(c,n)
+        _ravine(c,n)
+    else:
+        _sky(c,n)
+        if n<2505:
+            _street(c,n)
+        if n<2511:
+            _flight(c,n)
+        if n>=2513:
+            _impact(c,n)

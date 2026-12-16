@@ -3,9 +3,9 @@
 from math import cos, radians, sin
 from xcm.engine.brush import place, key, ease
 from .nian import beast
-from .lion import mane
+from .lion import _curl
 from .prowl import flank, wisp
-from .strokes import K, W, hair
+from .strokes import K, W, bloom, hair, mark, shape, wash
 
 
 def _curve(n,*knots):
@@ -147,16 +147,21 @@ def _bound(n,x,y,scale,pitch):
 
 def pursuit(c,n):
     """Pitch the shoulders down on entry and shift the chase to the haunches."""
+    if n<2421:
+        _dive(c,n)
+        return
+    if n>=2462:
+        if n<2470:
+            _extension(c,n)
+        return
     x,y,scale,angle,side,jaw=_curve(n,
-        (2417,1278,42,.47,-83,-.61,0),(2421,1061,373,.48,-31,-.44,.12),
-        (2423,1055,374,.48,-29,-.48,.08),(2426,908,489,.53,-41,-.76,0),
+        (2421,1061,373,.41,-31,-.44,.12),
+        (2423,1055,374,.41,-29,-.48,.08),(2426,908,489,.53,-41,-.76,0),
         (2431,904,504,.61,-28,-1,0),(2432,776,435,.7,-22,-1,.14),
         (2433,598,294,.795,-24,-1,.88),(2439,570,288,.856,-22,-1,1),
         (2445,554,287,.889,-23,-1,1),(2451,593,284,.91,-18,-1,.82),
         (2453,735,311,.792,-19,-1,.07),(2456,744,311,.797,-20,-1,.04),
-        (2458,830,373,.854,-21,-1,.01),(2461,821,402,.876,-18,-1,.04),
-        (2462,-115,-71,1.066,20,-1,.02),(2465,-699,-304,1,21,-1,.02),
-        (2469,-1669,-626,.82,19,-1,.02))
+        (2458,830,373,.854,-21,-1,.01),(2461,821,402,.876,-18,-1,.04))
     pitch=key(n,(2421,93),(2426,47),(2431,22),(2436,-6),(2447,3),(2454,23),(2461,28),(2462,-19))
     sx,sy,hip,feet=_bound(n,x,y,scale,pitch)
     with place(c,x,y,scale,flip=True):
@@ -164,18 +169,86 @@ def pursuit(c,n):
             a=radians(pitch)
             neck=(sx*cos(a)-sy*sin(a),-sy*cos(a)-sx*sin(a))
             flank(c,n/30,hip,feet,ease(n-2461),0,neck)
+    if n<2427:
+        drag=1-ease((n-2423)/4)
+        hair(c,(x+46,383,1232,76,1154,-8,214,17),0x373D42,133,2,249*drag)
+        hair(c,(x+63,355,1293,74,1055,-2,541,9),K,8,2,192*drag)
     dive=1-ease((n-2421)/9)
     beast(c,x,y,scale,t=n/30,side=side,tilt=angle,full=False,openjaw=jaw,lift=.68+.26*dive)
-    for j in (-1,1):
-        h=31*sin(n*.33+j)
-        for i in range(9):
-            v=9*sin(i*3.71)
-            hair(c,(x+(797+v)*j,h,x+294*j,122+v,x+609*j,325+h+v,x+106*j,504+v),
-                 W,39 if not i else i*1.6,2,164 if not i else 54)
+
+
+def _dive(c,n):
+    """A foreshortened head stays in shadow until the forefeet meet the ledge."""
+    ink = wash(526,-4,621,372,0x302A30,0x4F4549,0x323A3D)
+    if n<2418:
+        x,y = _curve(n,(2411,1022,-32),(2414,1024,5),(2416,854,101))
+        with place(c,x,y):
+            shape(c,"0 12 C61 -39 -135 -3 -238 -63 Q-399 -123 -468 -69 "
+                  "C-327 -109 -277 -18 -440 -17 Q-610 -30 -1032 123 "
+                  "C-608 -42 -327 87 -170 45 Q-97 15 -123 47 Q7 33 0 12",0x373236,4)
+            hair(c,(-287,-19,-621,-27,-804,49,-1075,131),K,11,2,183)
+        return
+    # The twist stretches the back into a single stroke. Paint the far
+    # wrist first, then let the near knuckles pass under the chin.
+    with place(c,1108,286,.59,-17):
+        _diving_paw(c,True)
+    with place(c,1056,326,.58,36):
+        _diving_paw(c,False)
+    mark(c,"-98 119 C212 154 529 -186 737 -135 Q1194 -101 1111 138 "
+         "C901 102 711 10 352 98 Q-33 176 -98 119",ink)
+    shape(c,"956 53 Q1193 21 1226 251 Q1247 357 1124 355 "
+          "Q1104 407 1032 369 Q999 353 1008 319 Q966 316 962 254 "
+          "Q935 188 912 139",ink,4)
+    mark(c,"864 87 Q924 54 1013 69 L1027 150 L872 119",ink)
+    hair(c,(-119,115,287,188,532,-69,950,143),K,5,2,195)
+    hair(c,(312,56,548,-9,572,-152,811,-72),K,9,2,188)
+    hair(c,(817,103,1021,119,832,278,1049,320),K,12,2)
+    hair(c,(1017,-7,1094,35,1049,136,1113,238),K,10,2)
+    mark(c,"1073 376 Q1080 300 1105 364 Q1133 346 1149 349 "
+         "Q1111 391 1073 376 M996 279 Q964 260 985 204 Q981 260 1009 226 "
+         "Q1047 278 1003 270 Q1021 286 996 279 M1098 269 Q1084 244 1121 203 "
+         "Q1146 282 1098 269")
+    for x in (1002,1110):
+        bloom(c,x,261,15,0xA7947D,167)
+
+
+def _diving_paw(c,far):
+    shade=0x302C31 if far else 0x373F42
+    shape(c,"-73 -41 Q-109 179 -60 186 Q-87 287 -29 273 Q12 298 48 264 "
+          "Q102 263 76 192 Q93 51 61 -48",shade,9)
+    for i in range(3):
+        x=-58+47*i
+        hair(c,(x+21,189,x-21,213,x+18,254,x-17,286),K,13,2)
+
+
+def _extension(c,n):
+    """Hold the stretched silhouette, then pull a narrow ribbon off the flank."""
+    with place(c,-609*ease((n-2464)/2),-226*ease((n-2464)/2)):
+        shape(c,"-57 -65 Q379 -87 807 119 Q1054 243 1320 261 Q1204 276 1129 237 "
+              "Q1194 304 1322 389 Q1007 361 759 228 Q813 327 870 378 "
+              "L792 373 Q678 324 652 261 Q459 182 322 126 Q165 34 -57 -65",
+              wash(713,61,630,327,0x27242A,0x484F52,0x363D3F),5)
+        for i in range(4):
+            h=32*sin(i*1.7)
+            hair(c,(182,-52+h,681,31+h,531,124+h,953,225+h),K,11-2*i,2,158)
+        hair(c,(516,88,603,261,754,211,803,383),K,16,2)
+        hair(c,(729,198,837,258,949,232,1117,288),0xBDA374,7,1,171)
+        hair(c,(708,196,1011,217,892,377,1944,567),K,12,2)
+    for j in range(4):
+        x=627+j*211-314*ease((n-2464)/5)
+        wisp(c,x,143+j*59,n/30+2*j,.82)
 
 
 def emerge(c,n):
-    """Expose the actual crown first, then part the smoke at the horns."""
-    rise=ease((n-2520)/13)
-    with place(c,643,986-231*rise,1.53+.64*rise,-6+5*rise):
-        mane(c,n/30,.08,rise)
+    """Lift the heavy curls through the dust before the brow catches the light."""
+    u=ease((n-2520)/7)
+    y=key(n,(2520,762),(2523,561),(2526,415),(2532,473),(2534,486))
+    with place(c,641,y,.76+1.24*u):
+        bloom(c,0,-60,215,0x211D25,255)
+        for d in (-1,1):
+            with place(c,flip=d<0):
+                for i in range(5):
+                    with place(c,91-17*i,-18-39*i,1+.12*sin(i),-9-28*i+11*sin(n*.24+i)):
+                        _curl(c,n/30,2*d+i,.39)
+                hair(c,(3,59,23,-135,88,-41,134,-212),K,52,2)
+                hair(c,(0,51,42,-117,54,-91,189,-145),0xAB946E,6,2)

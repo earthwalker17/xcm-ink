@@ -429,16 +429,16 @@ def _reach(c,x,y,u,v,open_palm,small=False):
             hair(c,(r*.59,-11,r*.55,-7,r*.58,2,r*.57,11),K,2.75,1)
 
 
-def _kid(c,x,y,angle,grip,high,dark):
+def _kid(c,x,y,angle,grip,high,dark,side):
     pivot = radians(angle)
-    arm = -6*cos(pivot) - 11*sin(pivot), -6*sin(pivot) + 11*cos(pivot)
+    arm = 6*side*cos(pivot) - 11*sin(pivot), 6*side*sin(pivot) + 11*cos(pivot)
     _reach(c,x+arm[0],y+arm[1],*grip,False,True)
     with place(c,x,y,1,angle):
         _step(c,-1,abs(high),True)
         _step(c,1,abs(high)*1.3,True)
         shape(c,"-8 5 Q-14 12 -12 28 L11 28 Q9 17 6 4Z",SMOKE if dark else SILK,1.43)
         mark(c,"-7 6 L4 14 L8 9 M-11 20 Q0 23 10 20",ASH if dark else INK,1.1)
-        _reach(c,6,9,18,8+high*.17,True,True)
+        _reach(c,-6*side,9,-18*side,8+high*.17,True,True)
         shape(c,"-10 -3 Q-7 -11 2 -9 Q13 -8 11 4 Q11 11 -1 10 Q-11 9 -10 -3",CREAM,1.22)
         if dark:
             mark(c,"-7 -6 Q0 -11 6 -6 L2 -1Z")
@@ -475,31 +475,46 @@ def _adult(c,kind,step,near,far,look,panic):
     _reach(c,-14,17,*near,panic)
 
 
-def _pair(c,t,mother,adult,child):
+def _contact(adult, child, mother):
+    """Aim at the near shoulder, keeping both wrists off the child's cheek."""
     x,y,s,angle = adult
     u,v,tilt = child
-    shocked = 2432<=t<2449
-    turning = t>=2449
-    stage = 3 if turning else 2 if shocked else int(2426<=t<2431)
+    a = radians(tilt)
+    side = -1 if mother else 1
+    # Cross the near shoulder onto the other side as the little one rolls.
+    if cos(a)<0:
+        side = -side
+    dx,dy = 16*side,7
+    grip = u+dx*cos(a)-dy*sin(a),v+dx*sin(a)+dy*cos(a)
+    a = radians(angle)
+    gx,gy = (grip[0]-x)/s, (grip[1]-y)/s
+    return grip,(gx*cos(a)+gy*sin(a),gy*cos(a)-gx*sin(a)),side
+
+
+def _pair(c,t,mother,adult,child):
+    shocked = 2436<=t<2448
+    turning = t>=2448
+    stage = 3 if turning else 2 if shocked else int(2426<=t<2436)
+    grip,held,side = _contact(adult,child,mother)
     if mother:
         step = (29,42,18,56)[stage]
-        near = ((-38,45),(-14,57),(-43,18),(61,23))[stage]
-        far = ((29,29),(35,54),(45,37),(60,11))[stage]
+        near = ((-38,45),(-22,56),(-48,18),(44,5))[stage]
+        far = held
+        if turning:
+            near,far = held,near
     else:
         step = (31,52,22,46)[stage]
-        near = ((-76,23),(-8,68),(-83,-7),(-42,-28))[stage]
-        far = ((24,63),(32,38),(23,-34),(35,52))[stage]
-    with place(c,x,y,s,angle):
+        near = held
+        # The free hand stays low until the second gust lifts the sleeve.
+        far = ((-71,18),(-64,33),(37,28),(-48,-27))[stage]
+        if turning:
+            near,far = far,held
+    with place(c,*adult):
         _adult(c,"mother" if mother else "runner",step,near,far,
                -29 if shocked or turning else 3,shocked or turning)
-    # Share a field-space contact as the little one swings off the ground.
-    if mother or stage==1:
-        dx,dy = near if (stage==1 and not mother) or turning else far
-        a = radians(angle)
-        grip = (x+s*(cos(a)*dx-sin(a)*dy), y+s*(sin(a)*dx+cos(a)*dy))
-    else:
-        grip = (u-14,v+5)
-    _kid(c,u,v,tilt,grip,-33 if turning else 23,mother)
+    _kid(c,*child,grip,-33 if turning else 23,mother,side)
+    with place(c,*grip,.48,adult[-1]+(180 if mother else 0)):
+        _fingers(c,True)
 
 
 def chase(c, n):
@@ -510,8 +525,8 @@ def chase(c, n):
     # allow the two parents to overtake them.
     t = max(f for f in (2421,2424,2426,2430,2432,2436,2440,2444,2448,
                         2450,2454,2457,2459,2461,2463) if f<=n)
-    runner = _pose(t,(2421,129,462,1,16),(2424,118,376,1.07,22),(2426,159,380,1.04,39),
-                   (2430,198,396,1,30),(2432,194,387,1,-16),
+    runner = _pose(t,(2421,129,487,.78,16),(2424,118,376,1.07,22),(2426,159,380,1.04,39),
+                   (2430,198,396,1,30),(2432,194,387,1,21),
                    (2436,208,375,1.15,-9),(2444,235,370,1.1,-11),
                    (2448,221,390,1.03,6),(2450,127,378,1.05,-9),
                    (2454,87,352,1.04,-7),(2457,-7,353,1,-10),(2459,-122,332,1,-18))
@@ -521,12 +536,12 @@ def chase(c, n):
                 (2454,80,424,-12),(2457,32,413,-23),(2459,-110,422,5))
     mother = _pose(t,(2421,183,484,.81,7),(2424,185,416,.82,9),(2426,222,426,.8,12),
                    (2430,260,426,.82,10),(2432,280,419,.83,-2),(2436,289,419,.8,9),
-                   (2444,326,423,.82,11),(2448,332,443,.8,-3),(2450,261,421,.82,10),
+                   (2444,326,423,.82,11),(2448,332,432,.8,-3),(2450,261,421,.82,10),
                    (2454,208,412,.84,17),(2457,112,404,.81,24),(2459,32,407,.85,18),
                    (2461,-111,409,.88,22))
     child = _pose(t,(2421,210,542,0),(2424,220,466,11),(2426,258,485,8),
                   (2430,292,477,12),(2432,324,462,-39),(2436,341,458,-25),
-                  (2444,378,448,-38),(2448,381,441,171),(2450,318,448,153),
+                  (2444,378,448,-38),(2448,381,441,131),(2450,318,448,153),
                   (2454,267,438,172),(2457,166,434,175),(2459,80,434,171))
     merchant = _pose(t,(2421,244,505,.74,6),(2424,290,444,.73,-6),(2426,325,449,.76,-4),
                      (2430,358,448,.73,-1),(2432,403,451,.76,-27),(2436,415,451,.77,-21),
@@ -545,10 +560,3 @@ def chase(c, n):
         near = (-48,59) if t<2432 or t>=2450 else (-63,36)
         far = (41,-4) if t<2432 else (41,32) if t<2450 else (65,19)
         _adult(c,"merchant",step,near,far,-27 if t>=2432 else 7,t>=2432)
-    if 2438<=n<2462:
-        dx = key(n,(2438,-138),(2445,8),(2454,-44),(2462,-357))
-        y = key(n,(2438,338),(2441,407),(2446,449),(2451,364),(2455,338),(2462,240))
-        for i in range(6):
-            d = i*4
-            hair(c,(-114+dx,y-192+d,53+dx,y+12+d,222+dx,y-47+d,429+dx,y+64+d),
-                 W,24 if i==2 else 2+i%3,2,133 if i==2 else 160)
