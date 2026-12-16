@@ -335,7 +335,8 @@ def _wake_turn(n):
     # Pass profile to look away. The return accelerates through the cheek,
     # then slows as the eyes meet the viewer again.
     return key(n,(1598,-10),(1622,-4),(1627,-7),(1630,-18),(1634,-23),
-               (1644,-79),(1650,-107),(1653,-106),(1669,-15),(1681,-4),(1718,0))
+               (1644,-79),(1645,-82),(1647,-98),(1650,-107),(1653,-106),
+               (1669,-15),(1681,-4),(1718,0))
 
 
 def waking(c,n):
@@ -349,7 +350,7 @@ def waking(c,n):
             (1666,276),(1718,279))
     sx = 2+14*twist
     sy = 30+21*lift+1.8*sin(n*.13)
-    left = (-53-19*twist-11*rise,119+25*lift)
+    left = (-53-19*twist-11*rise,119+25*lift+27*twist)
     right = (90+17*twist,113+38*lift)
     pose = Stance((sx,sy),(4+49*twist,sy+134),5-13*twist,
                   (left,right),((-34+49*lift,212),(151-14*lift,242)))

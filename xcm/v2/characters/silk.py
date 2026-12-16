@@ -2,7 +2,7 @@
 from math import hypot, sin
 
 from xcm.engine.canvas import Path
-from .strokes import mark, wash
+from .strokes import mark, mix, wash
 
 INK = 0x08070C
 
@@ -24,7 +24,8 @@ def _guide(points, width):
     return out
 
 
-def lock(c, points, width, phase, gleam=.65, *, ink=INK, light=0xCDC4CA, loose=1):
+def lock(c, points, width, phase, gleam=.65, *, ink=INK, light=0xCDC4CA, loose=1,
+         bleed=0):
     """Split the tip while the broad reflection breaks into dry parallel hairs."""
     if width < .03:
         return
@@ -58,12 +59,20 @@ def lock(c, points, width, phase, gleam=.65, *, ink=INK, light=0xCDC4CA, loose=1
         bristle(line, d, size)
         mark(c, line, color, a=opacity)
 
-    band(0, .61, ink, 249)
+    if bleed:
+        # At the nape a wet underpaint wicks along the lock. The dry tip and
+        # individual hairs stay dark, even where the centre has lost pigment.
+        body = wash(x,y,end_x,end_y,ink,mix(ink,light,bleed*.41),
+                    mix(ink,light,bleed),ink)
+        band(0,.67,body,234)
+        band(.48,.135,ink,187)
+    else:
+        band(0,.61,ink,249)
     # Keep a small light on the crest. It fades into the black root and point.
     if gleam:
         shift = .21*sin(phase*.63)
-        sheen = wash(x+(end_x-x)*shift, y+(end_y-y)*shift,
-                     end_x, end_y, ink, light, ink, light, ink)
+        colours = (ink,mix(ink,light,.12),light,ink) if bleed else (ink,light,ink,light,ink)
+        sheen = wash(x+(end_x-x)*shift, y+(end_y-y)*shift,end_x,end_y,*colours)
         band(-.145, .36, sheen, 204*gleam)
         band(-.19, .117, sheen, 233*gleam)
         band(.014, .045, ink, 173)

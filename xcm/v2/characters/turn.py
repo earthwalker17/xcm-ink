@@ -17,18 +17,41 @@ def _wave(c, start, middle, tip, width, light, phase):
     lock(c,(x,y,x+51,y-43,a-r,b-h,a,b,a+r,b+h,*tip),width,phase,.78,light=light)
 
 
-# Guide points in the plane of the shoulders. The left curls lengthen into
-# the wind. The far locks trail behind the chin instead of shrinking in place.
+# From shoulder to crown, the locks open at two distinct pressures of wind.
+# Hold the head until 2311. Change the outline of the hair on the beat at
+# 2307, keeping the roots in place. Each guide has a bend and a return.
 _FAN = (
-    (54,62,119,221,221,136,300,151,373,166,359,240,521,188,68),
-    (99,54,202,133,318,114,378,134,451,163,426,223,404,227,84),
-    (63,-39,123,51,211,122,295,92,369,71,420,116,467,9,102),
-    (59,-52,154,-2,206,44,280,15,339,-8,378,-63,416,24,83),
-    (64,-113,164,-26,231,-28,319,-68,419,-114,507,-25,413,9,99),
-    (48,-117,166,-89,188,-138,273,-143,356,-148,454,-59,487,-134,38),
-    (11,-158,105,-210,130,-102,211,-146,304,-196,348,-236,417,-159,87),
-    (7,-192,79,-272,136,-163,184,-175,232,-187,242,-229,196,-245,37),
-    (16,-148,110,-215,169,-127,248,-126,307,-123,360,-198,371,-205,57),
+    (54,62,130,212,236,116,303,148,357,174,403,215,361,297,55),
+    (99,54,204,186,222,85,306,98,363,108,403,145,392,204,62),
+    (63,-39,129,107,196,125,277,49,312,17,387,15,408,78,59),
+    (59,-52,154,59,243,18,280,-7,312,-29,355,-39,383,-15,65),
+    (64,-113,175,-33,208,-88,302,-100,392,-112,467,-3,370,54,94),
+    (48,-117,141,-91,197,-24,266,-62,326,-95,380,-118,407,-37,36),
+    (11,-158,105,-271,151,-116,241,-151,279,-166,311,-189,337,-167,63),
+    (7,-192,79,-272,117,-183,154,-197,172,-204,184,-221,177,-247,41),
+    (16,-148,110,-215,169,-113,228,-124,258,-130,291,-149,315,-138,42),
+)
+_FLARE = (
+    (278,143,372,85,409,213,506,152),
+    (335,121,424,105,492,178,413,197),
+    (255,67,311,91,357,63,402,34),
+    (270,-11,314,-64,384,-110,411,-46),
+    (344,-78,443,-134,528,58,383,26),
+    (299,-94,383,-152,442,-5,460,-118),
+    (283,-181,355,-260,460,-205,430,-112),
+    (178,-194,205,-200,226,-227,210,-253),
+    (228,-125,285,-139,274,-192,340,-180),
+)
+_RIGHT = (
+    ((304,174,382,195,389,231,369,309), (283,131,431,91,292,262,535,231)),
+    ((279,132,369,103,385,213,369,256), (283,102,413,55,350,247,431,242)),
+    ((268,51,337,58,382,65,357,156), (346,43,444,4,543,64,439,145)),
+    ((263,-9,305,-42,375,14,379,41), (296,6,354,-45,386,-22,399,18)),
+    ((334,-86,416,-109,478,-34,413,52), (356,-78,439,-124,492,-10,439,27)),
+    ((262,-59,311,-72,369,-52,401,4), (298,-110,360,-138,425,-127,391,-202)),
+    ((227,-154,253,-134,292,-188,332,-163), (189,-206,265,-286,381,-167,269,-174)),
+    ((146,-199,183,-177,217,-191,211,-219), (172,-217,208,-198,218,-243,277,-223)),
+    ((247,-109,296,-85,326,-160,387,-121), (263,-96,305,-79,345,-91,369,-140)),
 )
 _SWEEP = (
     (54,4,151,185,288,100,371,150,518,207,485,314,637,278),
@@ -58,26 +81,31 @@ def _stream(n, side, index, turn):
     """Lead with the root. Give the outside bend and the dry tip a later onset."""
     source = _FAN[index]
     target = _SWEEP[index] if side<0 else _FOLD[index]
+    blown = n >= 2307
+    hook = _RIGHT[index][blown] if side>0 else _FLARE[index] if blown else source[6:14]
     phase = n*.158+index*3.7+side
     wake = sin(phase)
-    tip_lag = key(n,(2310,0),(2312,.16),(2315,.53),(2318,.74),(2321,1))
+    tip_lag = key(n,(2310,0),(2311,.27),(2314,.32),(2315,.75),(2318,.78),(2321,1))
     if side<0:
-        tip_lag = key(n,(2310,0),(2312,.21),(2314,.32),(2316,.64),(2319,.93),(2321,1))
+        tip_lag = key(n,(2310,0),(2311,.09),(2314,.15),(2315,.59),(2318,.74),(2319,.93),(2321,1))
     arc = []
     for i in range(7):
         r = i/6
         f = turn+(tip_lag-turn)*r*r
-        x, y = source[i*2:i*2+2]
+        if i<3:
+            x,y = source[i*2:i*2+2]
+        else:
+            x,y = hook[2*i-6:2*i-4]
         u, v = target[i*2:i*2+2]
-        if side>0:
-            # A deeper bend on the far side leaves paper around the earring.
-            y += r*(49*sin(index*3.3)-23)
-            x += r*(45*sin(index*4.2)-13)
-            if index==7 and i>=4:
-                y += (35,138,117)[i-4]
-                x += (48,123,69)[i-4]
-        arc.extend((x+(u-x)*f+r*11*wake,
-                    y+(v-y)*f+r*14*sin(phase-r*1.7)+24*f*(1-f)*sin(index*2.6)))
+        if side<0 and i==6 and index<3:
+            x -= (31,18,157)[index]
+        arc.extend((x+(u-x)*f+r*8*wake,
+                    y+(v-y)*f+r*9*sin(phase-r*1.7)+24*f*(1-f)*sin(index*2.6)))
+    # The hand eases through the first bend. Keep a shared tangent as
+    # control points switch to the second wind and then turn in depth.
+    for d in (0,1):
+        pull = (arc[8+d]-arc[4+d])*.42
+        arc[4+d],arc[8+d] = arc[6+d]-pull,arc[6+d]+pull
     return arc
 
 
@@ -86,34 +114,36 @@ def _fan(c,n,turn):
         with place(c,flip=side<0):
             fold = max(0,turn*side)
             drag = max(0,-turn*side)
-            silk = wash(0,-112,45,229,BLACK,0x393539,0xB6AFB3)
+            silk = wash(0,-107,58,218,BLACK,0x49444B,0x999397,0xC5BEBF)
             with place(c):
                 c.scale(1+drag*.29-fold*.63,1)
-                mark(c,"-6 -163 C145 -218 146 -133 229 12 Q303 84 228 326 L-8 352Z",silk)
-                hair(c,(19,-2,190,17,196,163,431,117),silk,189,2)
-                hair(c,(27,-68,160,22,314,-86,396,22),silk,147,2)
-                hair(c,(47,49,145,161,258,138,322,319),silk,119,2)
+                mark(c,"-6 -163 C134 -224 140 -87 192 5 Q217 65 193 301 L-8 352Z",silk)
+                hair(c,(19,-2,152,24,155,177,322,124),silk,176,2)
+                hair(c,(27,-68,160,22,241,-93,358,-68),silk,142,2)
+                hair(c,(47,49,120,137,374,70,309,302),silk,156,2)
+                hair(c,(64,-129,173,-209,217,-63,296,-86),silk,115,2)
             for i,guide in enumerate(_FAN):
                 arc = _stream(n,side,i,turn)
-                width = guide[-1]*(.93-.52*fold+.04*drag)
-                light = (.69,.77,.9,.52,.84,.42,.76,.89,.29)[i]
-                lock(c,arc,width,i*8.15+side*.72+sin(n*.13)*.25,light,
-                     loose=1.16 if i<4 else .92)
-                if i in (1,4,6) and side<0:
+                width = guide[-1]*(.86-.43*fold+.18*drag)
+                light = (.83,.87,.9,.65,.76,.43,.49,.69,.36)[i]
+                phase = i*8.15+side*.72+sin(n*.13)*.25
+                if i==5 and side>0:
+                    width *= .44
+                lock(c,arc,width,phase,light,loose=.89,bleed=(.72,.47,.38,.31,.24,.15,.05,0,.1)[i])
+                if i in (1,2,4,6):
+                    # Brush out again from the inside bend. Keep the fine tips
+                    # with the hook even when the wind is almost edge-on.
                     a,b,u,v,m,k,x,y = arc[6:]
-                    lift = sin(n*.22+i)*12
-                    # Hooks split off the last bend, leaving a thin gap of paper.
+                    lift = sin(n*.22+i)*6
                     d = -1 if i==6 else 1
-                    hair(c,(a,b,u+53,v-69*d,m+49,k-24,x+23,y+72*d+lift),K,9,2)
-                    hair(c,(a,b-6,u+53,v-72*d,m+74,k-39,x+32,y+51*d+lift),K,4,2)
-                    hair(c,(a,b+3,u-26,v+72*d,m-49,k+21,x+32,y+34*d+lift),K,7,1)
-            # Stray ends escape on the far side of the arch.
-            if side<0:
-                lock(c,(13,-73,212,7,200,196,441+319*drag,63),37,6,.57)
-                lock(c,(75,-153,174,-87,304,-64,303+168*drag,-153),29,9,.56)
-            else:
-                lock(c,(28,-15,135,126,384-229*fold,196,439-312*fold,97),59,3,.51)
-                lock(c,(32,-177,156,-93,241-79*fold,-46,331-149*fold,-181),43,7,.46)
+                    hair(c,(a,b,u+14,v-26*d,m+17,k-16,x+6,y+12*d+lift),K,8,2)
+                    hair(c,(a,b+6,u-15,v+34*d,m-19,k+12,x-4,y+7*d+lift),K,4,1)
+            if side<0 and n>=2307:
+                lock(c,(68,50,115,110,200,175,299,162,
+                        385,151,403+166*drag,308,504+138*drag,174),44,3,.77,bleed=.61)
+            if drag:
+                lock(c,(41,41,164,143,252,82,331,113,
+                        425,145,462,175,346+272*drag,290),146*drag,3,.88,bleed=.71)
 
 
 def _shoulders(c,turn):

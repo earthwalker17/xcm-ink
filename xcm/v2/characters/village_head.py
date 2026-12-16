@@ -27,7 +27,7 @@ class View:
         x, y = self.project(49*side, 1+12*self.profile, 87-19*self.profile)
         # Each lid follows its own tangent. The far lid vanishes behind the nose.
         lateral = cos(radians(self.yaw + 28*side))
-        return x, y, max(0, lateral/.883)*(1-ease((abs(self.yaw)-75)/27))
+        return x, y, max(0, lateral/.883)*(1-ease((abs(self.yaw)-82)/8))
 
     def contour(self, side, height, radius, back, front):
         """Contact of the viewing ray with an elliptical horizontal section.
@@ -80,10 +80,14 @@ def _throat(c, view, hinge, weight):
     drop = 28 if weight > 1 else 43
     neck = (x-28*roll, y+drop)
     bend = (x-15, y-1, neck[0]+3, neck[1]-14)
-    shade = Path().moveTo(x+53, y-9).lineTo(x, y)
-    shade.cubicTo(*bend, *neck)
-    shade.quadTo(x+22, y+drop-7, x+55, y+drop+2).close()
-    mark(c, shade, wash(x+19, y, x+38, y+drop, 0x221F29, 0x49434B, 0x8C858B), a=244*roll)
+    # A single dark stroke at the jaw, with a lighter broken return into
+    # the collar. Let the white of the neck show through between the tips.
+    tint = wash(x+9,y,x+16,y+drop,0x221F29,0x6C656B,0xC7BFC1)
+    for i in range(9):
+        u = i/8
+        h = drop*(1-.17*u)+2*sin(i*2.7)
+        hair(c,(x+39*u,y-4,x-4+49*u,y+3,x-16+57*u,y+h*.61,
+                x-21+62*u,y+h),tint,20-7*u,2,roll*(209-88*u))
     hair(c, (x, y, *bend, *neck), INK, 4.4*weight, 2, 240*roll)
 
 
@@ -158,12 +162,14 @@ def mane(c, t, yaw, lag, wound):
                 lock(c,(71,30,109,236,210+wind,392,298+wind,244+lag_y),
                      81 if side<0 else 31,5,.44)
                 # The outer end flicks first, then the longer underside settles.
-                lock(c,(72,-78,140,-93,226,-102,257+wind*.37,22+lag_y*.43),81,6,.41)
+                bend = max(0,-side*turn)
+                lift = 48*bend
+                lock(c,(72,-78,140,-93,226,-102,257+wind*.37-lift,22+lag_y*.43-lift),81,6,.41)
                 lock(c,(89,-52,182,-55,189,-3,167,44,
-                        130,124,268+wind,168,285+wind,56+lag_y),74,8,.43)
-                lock(c,(78,-49,159,-106,258+wind*.4,12,217+wind,77+lag_y),59,1,.49)
-                hair(c,(101,-61,225,-90,270+wind,56,231+wind,81+lag_y),K,9,2)
-                hair(c,(112,35,193,168,368+wind,97,282+wind,51+lag_y),K,8,2)
+                        130,124,268+wind,168-lift,285+wind,56+lag_y-lift),74,8,.43)
+                lock(c,(78,-49,159,-106,258+wind*.4-lift,12,217+wind,77+lag_y-lift),59,1,.49)
+                hair(c,(101,-61,225,-90,270+wind-lift,56,231+wind,81+lag_y-lift),K,9,2)
+                hair(c,(112,35,193,168,340+wind,97-lift,282+wind,51+lag_y-lift),K,8,2)
                 hair(c,(147,45,130,222,377+wind,163,318+wind,230+lag_y),K,14,2)
 
 
@@ -242,11 +248,11 @@ def _crown(c, t, view, lag, close, direction):
             h = 49+drop
             extent = 161+near_lift*22-17*close
             rise = 15*sin(3.3*t+direction*side)-8*near_lift
-            glint = .86 if side*direction<0 else .5
+            glint = (.86 if side*direction<0 else .5)*(.59 if close else 1)
             lock(c,(1,-11,66,-85,129,12,extent+swing*.7,-37+rise),78,
                  7+side*direction,glint,loose=.39)
             lock(c,(0,-16,65,-50,122,48,extent+swing*.3,h-48+rise),79,
-                 2+side*direction,.56,loose=.5)
+                 2+side*direction,.26 if close else .56,loose=.5)
             lock(c,(10,-7,53,-25,61,h+49,122,h+21,
                     161,h+3,168,h+21,189+swing*.38,h-23+rise),71,
                  4+side*direction,.39,loose=.42)
@@ -273,11 +279,14 @@ def _crown(c, t, view, lag, close, direction):
         ear, _, lobe = view.ear(-1)
         lock(c,(px+4,py-1,px-61,py-99,ear[0]-95,-143,
                 ear[0]-121,-61,ear[0]-148,-3,lobe[0]-39,63,
-                lobe[0]-35+lag,lobe[1]+61),84*profile,2,.52)
+                lobe[0]-35+lag,lobe[1]+61),84*profile,2,.41)
         lock(c,(px+7,py-21,px-84,py-97,ear[0]-59,-121,ear[0]-121,-47),
              83*profile,4,.87)
         lock(c,(px-2,py-7,px-15,py+58,ear[0]-21,-63+49*behind,ear[0]-74,-92),
              76*profile,7,.68)
+        if behind:
+            lock(c,(px+8,py,px-8,py+73,ear[0]+23,57,
+                    ear[0]-54,-86),96*behind,3,.31,loose=.48)
     with place(c,px,py,flip=direction<0):
         # Short asymmetrical curls break the part.
         tip = 8*sin(2.91*t-direction)
@@ -299,18 +308,20 @@ def _tresses(c, view, t, lag, prayer):
         # finer reflected edge. The near root recedes with the temple.
         a = temple[0]+side*41+profile*(79 if side>0 else 0)
         h = v+36
-        hair(c,(px,py,px+side*26,-60,a,-14,u+sway,h),INK,4,2)
-        hair(c,(px+3*side,py-2,px+side*33,-68,a+5*side,-18,u+sway+6,h-9),
-             SILVER,2.6,1,196)
+        if prayer:
+            p = view.project(69*side,-49,81)
+            hair(c,(px,py,px+side*28,-87,p[0]+side*28,-87,*p),INK,4,2)
+        else:
+            hair(c,(px,py,px+side*26,-60,a,-14,u+sway,h),INK,4,2)
+            hair(c,(px+3*side,py-2,px+side*33,-68,a+5*side,-18,u+sway+6,h-9),
+                 SILVER,2.6,1,196)
         if side<0:
             ear, _, lobe = view.ear(-1)
-            hair(c,(px,py+4,px+18,-75,ear[0]-79,15,lobe[0]+lag,112),
-                 K,3.1,2,165*(.5+.5*profile))
+            if not prayer:
+                hair(c,(px,py+4,px+18,-75,ear[0]-79,15,lobe[0]+lag,112),
+                     K,3.1,2,165*(.5+.5*profile))
             hair(c,(ear[0]-11,5,ear[0]-26,45,lobe[0]-11,71,lobe[0]+lag+3,113),
                  W,1.8,2,154)
-    if prayer:
-        hair(c,(px,py,px-7,-45,-201+135*profile,-17,-116+94*profile,111),
-             K,3.5,2,175*ease(view.yaw/17))
 
 
 def portrait(c, t, view, lag, blink, gaze, look, smile, mouth, wound, surprise, *, prayer=False):
@@ -325,7 +336,7 @@ def _turned(c, t, view, lag, blink, gaze, look, smile, mouth, wound, surprise, p
     turn, depth = sin(angle), cos(angle)
     swing = .63*(view.yaw-lag)
     profile = ease((view.yaw-38)/40)
-    hidden = ease((view.yaw-86)/15)
+    hidden = ease((view.yaw-83)/10)
     face_light = wash(-32*turn, -98, 15*turn, 108, W, 0xF0DDDA, 0xFAEFEC, W)
     with place(c, -39*turn, -67):
         oval(c, 0, -26, 142-16*turn, 112, INK)
@@ -349,7 +360,7 @@ def _turned(c, t, view, lag, blink, gaze, look, smile, mouth, wound, surprise, p
                     mark(c, "-15 1 L15 9 M5 -1 L21 4", K, 2, 169*(1-ease((side*view.yaw-8)/28)))
             x, y = view.project(-31, 84, 68)
             mark(c, f"{x} {y} L{x-11} {y+5} M{x+10} {y+3} L{x+7} {y+7}", K, 2, 163)
-        if depth > 0:
+        if depth > 0 and view.yaw<84:
             mx, my = view.project(0, -20, 97)
             with place(c, mx, my):
                 c.scale(depth, 1)
