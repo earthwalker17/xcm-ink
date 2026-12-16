@@ -130,7 +130,9 @@ can change the match even when a cut falls on the same exposure.
 
 The viewing copy and the FFV1 master each have 3342 frames at 30 fps.
 The first 3240 tell the story. The 102-frame closing card is outside the
-comparison. The review included four exposures around each of the 12
+comparison. FFmpeg decoded the MP4 with both streams at playback speed
+through 111.4 seconds with no dropped or duplicated output frames.
+The review included four exposures around each of the 12
 joins and each story unit's lowest-scoring frame. A local reel pairs
 22 excerpts at normal speed with the matching bars of music. A second
 reel slows 21 movements to inspect the eyes, grips, silhouette changes
@@ -145,4 +147,11 @@ listening check used four contiguous excerpts from the decoded stereo mix.
 
 All 36 bilingual cues were checked at their midpoints on the encoded
 picture. The white lettering and its shadow remained distinct there.
-The midpoint check does not cover every frame of a fade.
+The midpoint check does not cover every frame of a fade. Over ten lines
+shared with V1, the mean absolute relative errors were 1.9% in aspect
+and 4.9% in ink fraction. Those measurements describe the silhouettes.
+They cannot detect a wrong character.
+
+The [independent build](reproduction.md#independent-build-of-the-d-candidate)
+reproduced the viewing copy byte for byte. Publication and acceptance of
+the acting result remain with the maintainer.

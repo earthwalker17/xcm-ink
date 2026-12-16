@@ -46,6 +46,23 @@ write code and documentation in English and keep reference material private.
   D gains most at the dive and street reversal. Compare the regular
   opening currents, donor framing, scroll spacing and early paper rolls
   at 195, 1853, 2703 and 2760. Keep C+ available for that comparison.
+- Ten V1 lines measured 1.9% mean aspect error and 4.9% mean ink fraction
+  error. Both meet the brief. See `pen.log` and `lettering/pairs.png`.
+  The WAV and subtitle files still match C+. Stereo blocks showed no
+  offset between the score and AAC. See `playback.log` for the 3342-frame
+  real-time decode and `check.log` for frame times and the comparison cut.
+  The demo matched the previous MP4 exactly. Preview E rendered and
+  resumed from its verified checkpoint.
+- A [fresh offline clone](docs/v2/reproduction.md#independent-build-of-the-d-candidate)
+  at `4b668d7` passed doctor, 139 tests, the full build and verification.
+  See `clean/`, `rebuild.log` and `repro.log` under `.local/v2/d/`.
+  After validating all 13 FFV1 reels, both master streams and the other
+  five files, we reclaimed 9.04 GB by discarding just the duplicate
+  lossless media under `XCM-Ink-V2-D-Rebuild`. Its manifests, MP4,
+  WAV and subtitles remain. The primary D masters and reels are intact.
+  To repeat the scratch build, use `.local/v2/d/production.ps1 -Rebuild`
+  from the root with the same two drives mounted. This reuses the
+  checkout at that commit. A later edit needs a new checkout.
 
 ### Pass C+ · previous full-size candidate
 

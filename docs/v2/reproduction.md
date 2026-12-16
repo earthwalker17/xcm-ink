@@ -59,6 +59,28 @@ machine when testing a rebuild. Muxer identifiers can change the file hash
 even when the streams match. Rasterization and floating point can differ
 between systems.
 
+## Independent build of the D candidate
+
+A fresh local clone of `4b668d7` used the locked packages from the local
+uv cache, its own environment and empty reel and output directories.
+The reference videos and private V1 inputs were absent. All 139 tests
+passed. The offline run took about 100 minutes from setup through
+verification. The drawing process reported a peak of 249 MiB, excluding
+the encoder. The reels and six deliverables occupied 9.46 GB in total.
+
+The [D cut](pass-d.md) produced the same MP4 in both runs. Its SHA-256
+was `1eb57a7c60f9caa07c54442027b224bec92ff7b7ce11197e9919bba8ad97537b`.
+The WAV, ASS and two SRT files also matched byte for byte. The two
+Matroska masters had different file hashes. For each of the 13 pairs
+of reels, then the two masters, we hashed the ordered FFV1 packets,
+prefixing each payload with its size as a four-byte little-endian
+integer. Both the counts and digests matched in all 14 pairs. The
+3342-frame master digest with those lengths included was
+`5168976da00cd2ba99e33d809756decd8ec408554cc51c3576b15ce580a76323`.
+The 24-bit PCM digest still matches the original release below. The
+`streamhash` command below omits packet lengths, so compare its output
+between builds separately.
+
 ## Independent build of film-v2.0
 
 An independent checkout with its own installed environment passed all 60
