@@ -386,9 +386,10 @@ def _scrolls(c,n):
     # Hold the preparation across four exposures, then snap open together.
     rolled=n<2701
     unfurl=key(n,(2700,0),(2701,.87),(2703,1),(2706,.985),(2711,1))
-    zoom=key(n,(2697,.74),(2700,.75),(2704,1.05),(2706,.986),(2737,.99),(2746,1.13))
-    lift=key(n,(2697,24),(2704,0),(2736,0),(2742,93),(2747,176))
-    with place(c,315,140+lift,.956*zoom):
+    zoom=key(n,(2697,.74),(2700,.75),(2701,1.08),(2704,1.20),(2707,1.11),(2737,1.11),(2746,1.24))
+    lift=key(n,(2697,24),(2704,2),(2736,0),(2742,93),(2747,176))
+    pan=key(n,(2697,329),(2700,329),(2704,351),(2707,343),(2737,342),(2746,349))
+    with place(c,pan,140+lift,.956*zoom):
         c.translate(-300,-141)
         for j in range(28):
             a=j*2.39
@@ -455,10 +456,10 @@ def _scrolls(c,n):
                 y=42+(j*43)%174-(n-2722)*6
                 colour=(0xFFF098,0xFFB094,0xF4A8D1,0xBCF7DC)[j%4]
                 with place(c,x,y,.83+.3*sin(j*1.6),-46+87*sin(j*2)):
-                    bloom(c,0,0,82,colour,176*glow)
-                    hair(c,(-41,18,-21,-6,28,-31,59,-22),colour,31,2,126*glow)
-            bloom(c,282,58,198,0xFF90BE,166*glow)
-            bloom(c,237,151,218,0xFFF78C,114*glow)
+                    bloom(c,0,0,36,colour,139*glow)
+                    hair(c,(-22,18,-14,-6,6,-29,27,-40),colour,35,2,223*glow)
+            bloom(c,282,58,137,0xFF90BE,94*glow)
+            bloom(c,237,151,154,0xFFF78C,89*glow)
         for j in range(27):
             age=n-(2718+j%13)
             if age<=0:

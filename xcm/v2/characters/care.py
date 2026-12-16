@@ -83,14 +83,24 @@ def kindness(c,n):
         mark(c,"25 146 L25 156 M31 146 L31 158 M37 147 L38 158",K,1.5)
         _woven(c,"58 35 C126 60 116 136 64 150 L37 124 Q70 92 45 63")
         shape(c,"32 126 Q48 116 71 149 L60 155 Q47 132 26 137Z",EDGE,2)
-        # The far fingers appear between the lapel and upper arm.
-        shape(c,"47 97 Q34 87 42 66 Q60 66 61 82 Q60 99 47 97Z",BARE,2)
-        mark(c,"44 76 L58 81 M44 85 L57 89",COAL,1.5)
+        # The far knuckles turn around the arm. Shorten the lower fingers
+        # where they meet the cloth and hide the thumb behind the sleeve.
+        with place(c,48,81,1,6+3*sin(n*.15)):
+            shape(c,"-9 -2 Q-18 -9 -10 -12 Q-12 -18 -4 -16 "
+                  "C9 -14 17 -8 14 -1 Q16 9 10 13 Q8 20 1 18 "
+                  "Q-8 16 -6 10 Q-13 5 -9 -2",wash(-9,-7,10,12,W,BARE,0xC6A59B),1.9)
+            hair(c,(-11,-12,-7,-11,5,-11,10,-4),K,1.95,2)
+            hair(c,(-10,-2,-5,-3,3,-2,10,3),COAL,1.66,1)
+            hair(c,(-6,10,-4,7,2,8,8,11),COAL,1.4,1)
     # Near fingers cup the outside of the sleeve and follow the bend at the wrist.
     shape(c,"946 244 C1013 290 995 447 902 433 L885 374 Q939 355 943 277",
           wash(917,233,984,354,HAZE,W,W),2.7)
     hair(c,(958,250,992,291,975,376,953,399),EDGE,3,2)
     shape(c,"884 374 Q915 412 900 432 Q881 423 884 374",HAZE,1.6)
-    shape(c,"886 375 Q872 376 863 392 L872 389 Q852 408 863 407 Q860 419 897 389Z",
-          BARE,1.7)
-    mark(c,"861 408 L881 393 M867 397 L878 387",COAL,1.1)
+    shape(c,"886 375 Q868 376 861 389 Q859 394 866 391 L871 388 "
+          "Q865 394 857 400 Q854 405 860 405 Q854 414 863 411 "
+          "Q863 417 873 411 Q877 415 888 403 L897 389Z",
+          wash(878,379,885,409,W,BARE,0xE3C2B7),1.7)
+    hair(c,(860,405,866,399,872,398,877,391),COAL,1.4,2)
+    hair(c,(863,411,869,407,876,403,883,395),COAL,1.4,2)
+    hair(c,(872,411,876,408,882,406,886,400),COAL,1.2)

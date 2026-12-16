@@ -156,7 +156,8 @@ def _rise(c,turn):
 
 def _girl(c,up):
     """Her knees unfold as the lotus falls to her side."""
-    with place(c,766+16*up,366-8*up,.89+.11*up):
+    bend = 4*up*(1-up)
+    with place(c,766+16*up+6*bend,366-8*up,.89+.11*up-.115*bend):
         if up<.5:
             shape(c,"-13 17 Q-26 18 -18 33 Q-13 35 0 31 Q11 36 22 26 Q25 17 15 15Z",SLATE,.96)
             shape(c,"-19 25 Q-10 23 0 31 Q5 26 16 24 Q23 21 20 33 "
