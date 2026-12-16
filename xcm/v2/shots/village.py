@@ -10,6 +10,7 @@ from xcm.v2.characters.donors import donors
 from xcm.v2.characters.figure import waking, courtyard, procession
 from xcm.v2.characters.bearer import bearer
 from xcm.v2.characters.sweets import children, child as _child
+from xcm.v2.characters.strokes import hair
 
 PINK, RED = 0xE5677A, 0xC82D2B
 STONE, CHAR = 0xAEA7A8, 0x423E44
@@ -28,69 +29,104 @@ def _peach(c,x,y,s,seed):
 
 
 def _wall(c,r):
-    for _ in range(250):
-        x,y=r.uniform(-15,1350),r.uniform(150,600)
-        a=r.uniform(3,44)
-        dot(c,x,y,22,15,0x655E61,a)
-        line(c,x-11,y-12,x+7,y-11,3,MILK,2*a)
-    for _ in range(210):
+    # Broad plaster washes followed by small stones peeking through the lime.
+    # Follow the window light across the upper left of each broken edge.
+    for x,y in ((26,200),(250,362),(553,203),(658,258),(1142,281)):
+        glow(c,x,y,184,0x827B80,46)
+        for _ in range(17):
+            u,v = r.gauss(x,77),r.gauss(y,64)
+            with place(c,u,v,r.uniform(.43,1.49),r.uniform(-28,19)):
+                d = r.uniform(7,24)
+                stone = wash((-8,-17),(3,19),0x746B70,0x9B9290,0xD3CDD0)
+                pen(c,f"-26 3/-22 -23 5 {-d}/34 -19 28 3/15 {d} -26 3",stone,a=r.uniform(16,62))
+                hair(c,(-21,-5,-11,-16,0,-d,11,-d+3),MILK,5,2,76)
+    for _ in range(470):
         x,y=r.uniform(0,1470),r.uniform(-80,560)
-        line(c,x,y,x+r.random()*2,y+r.uniform(1,126),r.uniform(.5,4),r.choice((MILK,INK)),r.uniform(6,28))
+        hair(c,(x,y,x+3,y+19,x-4,y+58,x+2,y+r.uniform(62,170)),
+             r.choice((MILK,INK)),r.uniform(.6,7),1,r.uniform(5,19))
 
 
 def _room(c,r):
-    box(c,0,0,1440,640,wash((0,0),(1361,36),0xD8D1CE,0xEEE9E9,0xBBB3B2))
+    box(c,0,0,1440,640,wash((0,0),(1361,36),0xCBC5C4,0xE7E1E2,0xB4ADB1))
     _wall(c,r)
     box(c,336,-15,224,300,CHAR,64)
     box(c,347,0,193,267,wash((411,12),(453,285),0xFFFAE8,MILK))
+    for i in range(12):
+        x = 338+r.uniform(-7,3)
+        hair(c,(x,1,x+6,110,x-7,227,x+4,300),CHAR,r.uniform(1,6),2,38)
+        y = 274+r.uniform(-9,15)
+        hair(c,(333,y,387,y+7,485,y-7,561,y-9),0xA29798,r.uniform(5,12),2,85)
     glow(c,433,169,267,MILK,170)
     for j in range(10):
-        twig(c,[(333,10*j+9),(445,10*j+6),(567,10*j+3)],14,CHAR,j,178)
+        y = 11*j + 12
+        twig(c,[(332,y),(445,y+1),(566,y-7)],16,CHAR,j,187,13)
+        hair(c,(338,y-4,387,y-6,476,y+3,536,y-8),MILK,3,2,110)
+        hair(c,(536,y-6,511,y+1,401,y-2,377,y+3),CHAR,9,2,108)
     for x in (368,508):
         line(c,x,0,x,187,1.7,CHAR)
         dot(c,x,186,3,7,CHAR)
     for i in range(2):
         x,y=108+66*i,134+115*i
-        with place(c,x,y,1-.36*i,-31):
+        with place(c,x,y,1-.36*i,-31+92*i):
             dot(c,0,0,98,66,wash((-64,0),(95,5),0x938888,0xBFB1A7))
             dot(c,0,0,98,66,CHAR,137,3)
-            for j in range(18):
-                pen(c,f"-74 5/{j*6-65} {r.uniform(-110,120)} 71 -7",None,1.3,r.uniform(13,160),INK)
-            pen(c,"-58 4/-7 -61 62 -6/8 -33 -58 4",CHAR,a=135)
+            for j in range(12):
+                u = r.uniform(-59,62)
+                h = r.uniform(-47,47)
+                hair(c,(u-21,h*.55,u-12,h,u+22,h*1.4,u+29,h*.49),
+                     INK,r.uniform(1.4,7),2,r.uniform(78,173))
+            hair(c,(-76,42,-115,-11,-56,-57,15,-62),CHAR,7,2,158)
+            hair(c,(82,-34,58,-60,22,-46,15,-49),MILK,4,2,72)
     line(c,52,106,69,0,4,CHAR)
     line(c,169,80,69,0,4,CHAR)
-    box(c,1012,0,57,540,CHAR,154)
-    for x,y,s in ((-255,397,.9),(435,393,1.3)):
+    box(c,974,0,58,557,wash((971,0),(1039,0),0x51484A,0x6C6368,0x464047),165)
+    for j in range(16):
+        x = r.uniform(969,1044)
+        hair(c,(x,-10,x+6,165,x-8,327,x+2,562),CHAR if j%3 else MILK,r.uniform(1,6),2,47)
+    for x,y,s in ((-232,397,.9),(385,393,1.3)):
         with place(c,x,y,s):
             for side in (21,368):
                 twig(c,[(side,43),(side+3,262),(side-8,319)],29,CHAR,19)
             pen(c,"0 20/378 0/426 28/41 58/0 20",0x958882,2)
             pen(c,"40 57/426 28/426 51/40 85",CHAR,a=165)
+            hair(c,(43,58,111,58,299,36,427,29),INK,5,2,206)
             for i in range(26):
                 xx=r.uniform(47,260)
                 line(c,xx,47-xx*.057,xx+83,40-xx*.057,2,INK,r.uniform(12,61))
+            for i in range(10):
+                y = 60+i*2.3
+                hair(c,(44,y,131,y-7,251,y-21,401,y-26),MILK if i%4 else CHAR,
+                     2+i%3,2,27)
             for i in range(3):
                 dot(c,154+i*28,11-i*4,21,16,wash((154,3),(159,22),0xA09A90,0x362D30))
                 line(c,154+i*28,1-i*4,146+i*28,-17,2)
-    pen(c,"2 393/-18 371 -5 345 6 338/19 320/17 305/47 304/47 337/71 384 51 396/2 393",MILK,4)
+    with place(c,38,8):
+        pen(c,"2 393/-18 371 -5 345 6 338/19 320/17 305/47 304/47 337/71 384 51 396/2 393",
+            wash((3,355),(62,342),0xE4E1DD,MILK,0xBFB5B3),3)
+        hair(c,(39,312,27,328,13,357,18,380),STONE,12,2,118)
+        hair(c,(16,304,31,313,50,302,55,307),INK,9,2)
+        pen(c,"73 385/78 410 103 411/119 408 121 384",MILK,2)
+        dot(c,97,384,24,6,CHAR,179)
+        hair(c,(74,382,87,388,108,387,122,383),INK,4,2)
     pen(c,"1100 540/1104 474 1193 461 1382 514/1440 640/1000 638",MILK,4,168)
 
 
 def _courtyard(c,r):
     box(c,0,0,1440,640,wash((23,0),(861,52),0xEEE8E8,0xFFFEFC,0xEEE9E9,MILK))
-    for j in range(230):
+    for j in range(195):
         x,y=r.uniform(-10,1440),r.uniform(180,600)
         a=r.uniform(12,39)
         twig(c,[(x,y),(x+r.uniform(21,64),y+r.uniform(-7,4))],
              r.uniform(5,36),STONE,j,a,1)
-    box(c,199,139,166,424,wash((320,130),(211,574),0x6C6162,0x716466,0x948887),225)
+    box(c,219,160,166,424,wash((320,130),(211,574),0x6C6162,0x716466,0x948887),225)
     for i in range(24):
-        x=r.uniform(197,363)
+        x=r.uniform(218,382)
         line(c,x,165,x+2,567,r.uniform(.6,6),CHAR,r.uniform(6,30))
-    for j in range(11):
-        y=145+j*16
-        twig(c,[(209,y),(288,y+3),(361,y-5)],7,MILK,j,r.randint(67,146))
-    for x in (190,371):
+    for j in range(9):
+        y=167+j*16
+        twig(c,[(214,y),(308,y+3),(392,y-5)],11,MILK,j,r.randint(86,174))
+        hair(c,(381,y-4,334,y+1,297,y-7,210,y+1),MILK,5,2,83)
+    for x in (210,391):
         twig(c,[(x,133),(x,287),(x+5,575)],21,0x726969,x,137)
         glow(c,x,510,78,RED,126)
     box(c,757,197,118,132,STONE,54)
@@ -98,32 +134,62 @@ def _courtyard(c,r):
         box(c,764+36*j,199,24,78,MILK,206)
     for x in range(-50,660,4):
         width=r.uniform(7,27)
-        twig(c,[(x-64,0),(x,89),(x+16,r.uniform(156,205))],width,0x706769,x,51,5)
+        s = x+r.gauss(0,15)
+        twig(c,[(s-19,0),(x,89),(s+9,r.uniform(156,221))],width,0x8E8587,x,46,5)
+        hair(c,(x,19,s+4,92,s,151,s-9,r.uniform(181,236)),INK if x%8 else MILK,
+             r.uniform(1.5,6),2,41)
     glow(c,542,146,127,MILK,159)
     for j in range(12):
         for side in (1,-1):
             twig(c,[(480,193+j*14),(480+side*20,219+j*14)],11,RED,j,91,2)
-    for j in range(30):
-        x=r.randint(0,1320)
-        twig(c,[(x,570),(x+r.randint(-24,18),519),(x+47,485)],63,STONE,j,76,5)
-    for x in (22,101):
+    for j in range(36):
+        x = r.uniform(0,1390)
+        with place(c,x,529,r.uniform(.62,1.46),r.uniform(-13,16)):
+            pen(c,"-41 33/-48 -24 -33 -38/-21 -51 12 -58 29 -31/43 -3 46 35",
+                wash((0,-60),(0,29),0x9B9394,0xE6E2DF),a=r.randint(81,126))
+            hair(c,(17,-42,38,-28,43,-13,44,35),MILK,6,2,139)
+    for x in (73,122):
         twig(c,[(x,373),(x-16,510),(x-23,636)],21,CHAR,40)
-    twig(c,[(-10,378),(28,381),(138,379)],20,CHAR,52)
+        hair(c,(x,373,x-9,413,x-11,492,x-12,526),INK,13,2,145)
+    twig(c,[(53,378),(95,381),(145,379)],20,CHAR,52)
     for y in (490,508):
-        twig(c,[(-10,y),(28,y),(128,y-3)],27,CHAR,y,155)
-    twig(c,[(1039,634),(1180,528),(1240,407),(1300,209),(1220,80),(938,-91)],82,CHAR,43)
-    pen(c,"1069 625/1241 425 1303 254/1258 453 1135 607",CHAR,a=152)
-    twig(c,[(1305,208),(1200,132),(1032,78),(893,-37)],34,CHAR,45)
+        twig(c,[(25,y),(64,y),(128,y-3)],27,CHAR,y,155)
+    trunk = wash((1192,424),(1290,242),0x716568,0x3F373C,0x60545A)
+    pen(c,"1004 635/1034 490 1240 468 1241 318/1246 206 1210 126 1119 76/"
+        "1205 88 1296 196 1304 300/1323 434 1196 491 1126 638",trunk,a=223)
+    hair(c,(1118,84,1188,75,1271,189,1286,265),CHAR,47,2)
+    hair(c,(1242,254,1210,102,1043,51,929,-92),CHAR,51,2)
+    hair(c,(1248,247,1206,133,1072,119,888,-31),CHAR,25,2)
+    twig(c,[(1247,223),(1176,152),(1088,157),(1044,121),(1033,67)],28,CHAR,74)
+    hair(c,(1279,294,1249,189,1118,129,1095,-10),CHAR,27,2)
+    hair(c,(1100,157,1014,113,975,139,853,52),CHAR,17,2)
+    for i in range(38):
+        v = r.uniform(-27,25)
+        x = 1043+r.uniform(-32,23)
+        hair(c,(x,602,1157+v,443,1284+v,491,1269+v,213),
+             MILK if i%4==0 else CHAR,r.uniform(1,9),2,r.randint(38,124))
+    for i in range(47):
+        v=i/46
+        x = 1278-207*v*v+r.uniform(-34,36)
+        y = 270+318*v
+        hair(c,(x,y,x+r.uniform(-19,9),y+6,x-36*v,y+22,x-61*v,y+52),
+             MILK if i%4==0 else CHAR,r.uniform(3,18),2,r.randint(53,155))
     twig(c,[(1164,163),(1109,109),(987,115),(930,58)],20,CHAR,33)
-    for i in range(17):
-        x=r.randint(736,1340)
-        y=46+int((x-879)*.19)+r.randint(-76,47)
-        twig(c,[(x+111,y+32),(x+11,y),(x-69,y-47)],r.uniform(4,17),CHAR,80+i)
+    for i in range(18):
+        x=r.randint(807,1330)
+        y=53+int((x-879)*.22)+r.randint(-69,66)
+        bend=sin(2.26*i)
+        twig(c,[(x+111,y+32),(x+11,y+25*bend),(x-59,y-37+33*bend)],r.uniform(4,17),CHAR,80+i)
         glow(c,x,y,49,PINK,83)
         for _ in range(7):
             a=x+r.gauss(0,47)
             b=y+r.gauss(0,23)
-            dot(c,a,b,r.uniform(4,13),r.uniform(6,14),PINK,r.randint(65,190))
+            for j in range(5):
+                angle = 1.257*j+i*1.74
+                dot(c,a+7*cos(angle),b+7*sin(angle),r.uniform(4,9),r.uniform(4,9),
+                    PINK if j%3 else 0xEE9FAC,r.randint(64,170))
+            dot(c,a,b,2.8,3,0xB43E50,158)
+            dot(c,a-1,b-3,1.7,2,MILK,171)
             glow(c,a-3,b,21,PINK,83)
 
 
@@ -138,6 +204,8 @@ def _street(c,r):
                 for i in range(33):
                     glow(c,r.gauss(x,44),r.gauss(y,23),r.uniform(17,56),
                          0x766971 if i%7 else PINK,r.uniform(22,54))
+                hair(c,(x-49,y+90,x+12,y+22,x-12,y-4,x+54,y-34),CHAR,7,2,93)
+                hair(c,(x-4,y+27,x-11,y-8,x-46,y-7,x-62,y-39),CHAR,4,2,146)
             for j in range(3):
                 x=187+j*136
                 z=(.31,.69,1.55)[j]*(1 if side<0 else .68)
@@ -146,15 +214,22 @@ def _street(c,r):
                         wash((0,-174),(22,164),0xE4DAD0,0xF5EDE8,MILK),1,238,STONE)
                     pen(c,"-115 -48/5 -166/201 -303/246 -264/-5 -118/-115 -48",
                         wash((74,-180),(86,-157),0x877E7B,0xD7CCC6),a=173)
+                    for k in range(14):
+                        d = r.uniform(-12,19)
+                        hair(c,(-115,-48+d,18,-160+d,118,-245+d,204,-305+d),
+                             CHAR if k%4 else MILK,r.uniform(2,15),2,r.randint(13,83))
                     for i in range(61):
                         h=r.uniform(-76,108)
                         line(c,h-19,-109-h*.79,h+11,-73-h*.79,2,CHAR,r.uniform(12,66))
                     for dx in (22,52,82,112,142):
-                        line(c,dx,-99-dx*.7,dx,27-dx*.51,6,CHAR,101)
-                    line(c,16,-52,147,-142,3,CHAR,119)
+                        hair(c,(dx,-99-dx*.7,dx-2,-78-dx*.7,dx+4,-23-dx*.5,dx,36-dx*.51),
+                             CHAR,10,2,156)
+                    hair(c,(16,-52,52,-74,109,-118,147,-142),CHAR,6,1,160)
                     for k in range(3):
                         with place(c,2,-100+41*k,1,-14+r.uniform(-8,8)):
-                            dot(c,0,0,19,18,RED,133)
+                            dot(c,0,0,19,18,RED,164)
+                            hair(c,(-21,1,-18,-26,14,-20,17,-6),RED,6,2,173)
+                            hair(c,(16,-9,25,8,4,19,-11,14),0xC24543,5,2,119)
                             for i in range(5):
                                 line(c,-11+i*5,8,-19+i*5,15,1.4,MILK,94)
                     for i in range(6):
@@ -167,8 +242,14 @@ def _street(c,r):
                 for k in range(8):
                     a=x-16*k
                     b=y+4*k
-                    twig(c,[(a,b),(a-32,b+r.uniform(-31,59))],r.uniform(5,14),
-                         CHAR,k+j,179 if side<0 else 89,3)
+                    h = r.uniform(-38,75)
+                    hair(c,(a,b,a-13,b+h*.28,a-21,b+h*.73,a-33,b+h),
+                         CHAR,r.uniform(7,17),2,179 if side<0 else 89)
+    for j in range(4):
+        x = 1231+45*j
+        twig(c,[(x,614),(x-5,471),(x+5,343+6*j)],22,CHAR,j,206)
+    for j in (375,429):
+        hair(c,(1428,j-13,1365,j-18,1236,j,1193,j+29),CHAR,18,2,194)
     glow(c,633,409,299,MILK,218)
 
 
@@ -180,8 +261,16 @@ def _valley(c,r):
         for j in range(15):
             dx=r.uniform(67,208)
             h=height*r.uniform(.83,1.05)
-            pen(c,f"{x-dx} 372/{x-11} {455-h-59} {x} {455-h}/{x+58} {443-h} {x+dx} 389",
+            pen(c,f"{x-dx} 407/{x-58} {512-h} {x-82} {458-h} {x} {455-h}/"
+                f"{x+41} {440-h} {x+dx*.42} {548-h} {x+dx} 410",
                 wash((x,431-h),(x,413),0x665E63,MILK),a=r.uniform(6,23))
+            hair(c,(x-33,455-h,x-78,483-h,x-42,532-h,x+48,409),
+                 STONE if j%3 else MILK,34+j*2,2,12)
+    # Pale cuts in the lower wash separate field from field.
+    for i in range(18):
+        x,y = 45+i*74,399+i%5*34
+        hair(c,(x-128,y+14,x-37,y+33,x+66,y-43,x+161,y-30),STONE,11+i%7,2,156)
+        hair(c,(x-138,y+17,x-27,y+33,x+56,y-41,x+181,y-25),MILK,9+i%7,2,156)
     for i in range(24):
         x,y=r.uniform(0,1389),r.uniform(421,594)
         s=r.uniform(.22,.48)
