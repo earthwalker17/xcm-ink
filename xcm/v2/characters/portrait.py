@@ -196,19 +196,19 @@ def face(c, t, *, blink=0, gaze=0, look=0, glow=0, scars=0, smile=0, fierce=0,
         chin = turn*71
         bridge = turn*91
         part = 54*turn
-        bottom = 126-9*pitch
-        # A receding cheek and projecting nose replace the far half of the face.
-        outline = (f"{part} -136 Q{116+16*turn} -78 {100+7*turn} 6 "
-                   f"L{98+12*turn} 43 L{92+11*turn} 48 "
-                   f"Q{81+18*turn} 91 {chin+20} {bottom-10} "
-                   f"Q{chin} {bottom+10} {chin-24} {bottom-10} "
-                   f"C{chin-64} 87 -83 68 -99 2 Q-116 -63 {part} -136Z")
+        bottom = 120-8*pitch
+        # Bring the same cheek into the pullback and the clasp. The
+        # cheekbone stays under the outer corner of the open eye.
+        outline = (f"{part} -136 Q{116+16*turn} -78 {97+7*turn} 6 "
+                   f"C{88+12*turn} 56 {69+25*turn} 78 {chin+21} {bottom-10} "
+                   f"Q{chin} {bottom+10} {chin-21} {bottom-10} "
+                   f"C{chin-67} 79 -86 56 -97 2 Q-116 -63 {part} -136Z")
         mark(c, outline, skin)
         for side in (-1, 1):
             with place(c, flip=side<0):
-                hair(c,(91,29,79,65,72,71,37+side*chin,101),K,3.3,2)
-        with place(c, chin, bottom):
-            mark(c,"-31 -17 Q0 5 31 -17 Q12 2 0 2 Q-8 3 -31 -17")
+                hair(c,(91,29,79,65,63,80,29+side*chin,bottom-16),K,3.2,2,225)
+        hair(c,(chin-24,bottom-11,chin-4,bottom+4,chin+7,bottom+3,chin+23,bottom-11),
+             K, 4-1.4*prayer, 2, 247-36*prayer)
         with place(c, bridge, 0):
             mark(c, "-7 41 Q-13 44 -2 55 Q-6 43 -7 41", K)
             hair(c, (-10,-17,-6,-14,-5,-4,-5,6), K, 2.1, 1)

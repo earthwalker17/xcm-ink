@@ -42,10 +42,11 @@ class View:
         return self.project(radius*dx*k, height, (front+back)/2 + half*dz*k)
 
     def jaw(self, side):
-        return (self.contour(side, 39, 89, -47, 98),
-                self.contour(side, 72, 69, -33, 81),
-                self.contour(side, 94, 39, 1, 71),
-                self.contour(side, 112, 12, 48, 68))
+        # Taper mostly below the eye. Keep the depth of the chin in profile.
+        return (self.contour(side, 39, 81, -42, 96),
+                self.contour(side, 72, 56, -23, 81),
+                self.contour(side, 94, 32, 9, 71),
+                self.contour(side, 112, 11, 48, 68))
 
     @property
     def profile(self):
@@ -60,8 +61,8 @@ class View:
         """Slide the nasal root and tip along the visible side of the head."""
         side = -1 if self.yaw < 0 else 1
         r = self.relief
-        root = self.contour(side, 13, 97, -49, 97-11*r)
-        tip = self.contour(side, 39+14*r, 89, -47, 96+5*r)
+        root = self.contour(side, 13, 93, -46, 97-11*r)
+        tip = self.contour(side, 39+14*r, 81, -42, 96+5*r)
         return root, tip
 
     def ear(self, side):
@@ -96,42 +97,55 @@ def _head(c, view, skin, weight):
     profile, relief = view.profile, view.relief
     near, far = view.jaw(-1), view.jaw(1)
     part = view.project(0, -142, 78)
-    chin = view.project(0, 116, 57)
-    temple = view.contour(-1, 0, 98, -51, 101)
+    chin = view.project(0, 116, 58)
+    temple = view.contour(-1, 0, 96, -51, 101)
     brow = view.contour(1, -54, 93, -47, 100)
     root, tip = view.nose()
     x, y = root
     u, v = tip
-    jaw_x, jaw_y = far[1]
-    # One convex forehead, a concave root and a short upturned tip. The lip
-    # notch comes out of the same curve when the nose passes the cheek.
+    # A smooth cheek seen head on. The nose and the two lips only break
+    # this silhouette when the bridge clears the far eye.
     outer = Path().moveTo(*brow)
-    outer.cubicTo(brow[0]+16-14*profile, brow[1]+29, x+1, y-18, *root)
-    outer.cubicTo(x-1, y+14, u+3-10*relief, v-8, *tip)
-    outer.cubicTo(u+2*relief, v+3, jaw_x+10-6*relief, jaw_y-13, jaw_x+3, jaw_y-7)
-    outer.cubicTo(jaw_x+1, jaw_y-4, jaw_x+3*relief, jaw_y-3, jaw_x, jaw_y)
-    outer.quadTo(jaw_x-4, jaw_y+3, jaw_x-4-2*relief, jaw_y+8)
-    outer.cubicTo(jaw_x-5-8*relief, jaw_y+18, far[2][0]+1, far[2][1]+11, *far[3])
-    outer.quadTo(chin[0]+6, chin[1], *chin)
+    outer.cubicTo(brow[0]+12-10*profile, brow[1]+29, x+4-4*profile, y-18, *root)
+    outer.cubicTo(x-3+3*profile, y+13, u+5-13*relief, v-9, *tip)
+    j, k = far[1]
+    # The rounded pad beside the mouth becomes visible in three-quarter
+    # view, before the notch of the upper lip replaces it in profile.
+    pad = sin(2*radians(view.yaw))**2*(1-profile)
+    j += 2*(1-profile)+9*pad
+    slope = 5-4*relief
+    outer.cubicTo(u-6+7*relief, v+11-7*relief, j+2*slope, k-12, j+slope, k-6)
+    outer.cubicTo(j, k, j+3*relief, k, j-slope, k+6)
+    outer.cubicTo(j-3*slope, k+18, far[2][0]+6*pad-5*relief, far[2][1]+6, *far[3])
+    outer.quadTo(chin[0]+4, chin[1], *chin)
+    # A single tangent at the angle of the jaw. As the ear rotates
+    # forward, the underside rolls up into the neck.
     under = Path().moveTo(*chin)
-    hinge = (near[2][0]+20*profile, near[2][1]+5+8*profile)
-    under.cubicTo(chin[0]-10, chin[1], near[3][0]-5, near[3][1], *hinge)
-    under.cubicTo(hinge[0]-21, hinge[1]-10+10*profile, near[1][0]-8, near[1][1]+12, *near[0])
-    under.quadTo(temple[0]+1, temple[1]+18, *temple)
+    hinge = (near[2][0]-4+18*profile, near[2][1]+2+4*profile)
+    a, b = hinge
+    slope = 9-6*profile
+    under.cubicTo(chin[0]-11, chin[1], a+12, b+slope, *hinge)
+    under.cubicTo(a-22, b-22*slope/12, near[1][0]-16, near[1][1]-7, *near[0])
+    under.quadTo(temple[0]+5, temple[1]+19, *temple)
     outline = Path().addPath(outer, Matrix.Translate(0, 0))
     outline.value.connectPath(under.value)
     outline.cubicTo(temple[0]-10, -87, part[0]-87, -124, *part)
     outline.quadTo(brow[0]-3, -100, *brow).close()
     _throat(c, view, hinge, weight)
     mark(c, outline, skin)
-    mark(c, outer, K, 2*weight, 215)
-    mark(c, under, K, 2*weight, 158*(1-profile))
-    hair(c, (*hinge, near[3][0]-5, near[3][1], chin[0]-10, chin[1], *chin), K, 3*weight, 2)
-    hair(c, (*chin, chin[0]+8, chin[1], far[3][0]+3, far[3][1], *far[2]), K, 2.6*weight, 1)
+    # Leave paper at the neck. In the close-up, let the change from skin
+    # to grey do most of the work. Keep more weight on the profile.
+    mark(c, outer, 0x342432, (1.27+.69*profile)*weight, 118+86*profile)
+    mark(c, under, 0x48303B, 1.08*weight, 68*(1-profile))
+    hair(c, (*near[0], near[1][0]-12, near[1][1]-5, a-19, b-17, a+3, b+3),
+         K, 2.35*weight, 1, 172*(1-profile))
+    cx, cy = chin
+    hair(c, (cx-22,cy-9+5*profile,cx-4,cy+3,cx+5,cy+3,cx+20-8*profile,cy-10),
+         K, 2.85*weight, 1, 214+22*profile)
     with place(c):
         c.clipPath(outline, doAntiAlias=True)
         hair(c, (*temple, *near[0], *near[1], *near[3]), 0xA27D82, 34, 2, 48*profile)
-        hair(c, (*temple, temple[0]+26, -69, part[0]-44, -58, *part), 0x68555A, 89, 2, 45)
+        hair(c, (*temple, temple[0]+26, -69, part[0]-44, -58, *part), 0x68555A, 79, 2, 24)
     return outline
 
 
@@ -176,6 +190,19 @@ def mane(c, t, yaw, lag, wound):
 
 def _lid(c, blink, gaze, look, surprise, width, profile, prayer):
     """Wrap the lids about a round iris. The near pupil turns into a narrow ellipse."""
+    if prayer and blink == 1:
+        # A closed lid is one uninterrupted seam. The cinnabar above
+        # it thins out before the lashes sweep up at the outer corner.
+        with place(c, 0, 6):
+            mark(c, "-28 7 C-11 -5 17 10 38 -20 Q28 13 -28 7", RED, a=176)
+            hair(c, (39,-21,18,9,-12,-5,-28,7), RED, 8, 2, 132)
+            hair(c, (26,-9,16,-1,-9,0,-24,6), RED, 13, 1, 64)
+            mark(c, "-29 8 C-9 -1 11 16 38 -19 Q26 13 -6 8 Q-20 6 -29 8", INK)
+            hair(c, (32,-9,22,9,3,6,-26,7), INK, 5.8, 2)
+            hair(c, (-28,2,-25,-6,-20,-9,-12,-12), K, 2, 1)
+            mark(c, "-34 -22 Q-19 -41 40 -48 Q-1 -41 -34 -22", INK)
+            hair(c, (-33,-22,-24,-32,2,-41,42,-49), INK, 9, 2)
+        return
     open_eye = 1-blink
     upper = 8-(26+5*surprise)*open_eye
     lower = 8+(11+5*surprise)*open_eye
@@ -278,6 +305,13 @@ def _crown(c, t, view, lag, close, direction):
                 hair(c,(8,-9,39,-39,129,-29,159+swing,-11+rise),W,5,2,105*glint)
     if profile:
         ear, _, lobe = view.ear(-1)
+        if close:
+            # Turn one lock over the forehead and into the shadow beyond
+            # the nose. Leave the leading edge of the lips in the clear.
+            arc = (px+3,py-10,px+47,-120,133,-56,122,-3,
+                   117,23,104,31,108+lag,47)
+            lock(c,arc,66*profile,2,.5,loose=.27)
+            hair(c,(px+5,py-4,px+33,-77,89,-75,103,16),INK,13*profile,2)
         lock(c,(px+4,py-1,px-61,py-99,ear[0]-95,-143,
                 ear[0]-121,-61,ear[0]-148,-3,lobe[0]-39,63,
                 lobe[0]-35+lag,lobe[1]+61),84*profile,2,.41)
@@ -311,7 +345,15 @@ def _tresses(c, view, t, lag, prayer):
         h = v+36
         if prayer:
             p = view.project(69*side,-49,81)
-            hair(c,(px,py,px+side*28,-87,p[0]+side*28,-87,*p),INK,4,2)
+            if side < 0:
+                # A single loose hair crosses the near temple and lashes
+                # as the head turns. Carry its pale end past the ear.
+                shift = ease(view.yaw/46)
+                curl = (px,py,px-72+91*shift,-94,a+4+14*shift,-4,u+21*shift,h-27)
+                hair(c,curl,INK,4.6,2,164+80*shift)
+                hair(c,(u+21*shift,h-27,a+4+14*shift,0,px-72+91*shift,-89,px,py),SILVER,3,1,136)
+            else:
+                hair(c,(px,py,px+56,-113,p[0]+6,-66,p[0]-9,-22),INK,4.3,2)
         else:
             hair(c,(px,py,px+side*26,-60,a,-14,u+sway,h),INK,4,2)
             hair(c,(px+3*side,py-2,px+side*33,-68,a+5*side,-18,u+sway+6,h-9),
@@ -369,19 +411,20 @@ def _turned(c, t, view, lag, blink, gaze, look, smile, mouth, wound, surprise, p
                      wash(0, -66, 0, 2, 0xDF756D, RED, 0xE0554F))
         bridge, seam = view.project(0, 12*profile, 98-16*profile)
         hair(c, (bridge, seam+5, bridge-1, seam-3, bridge, seam-12,
-                 bridge+3*turn, seam-19), K, 2.7, 1, 221*(1-profile))
-        x, y = view.project(0, 41+11*profile, 111-11*profile)
-        with place(c, x-4*turn, y, flip=True):
+                 bridge+3*turn, seam-19), K, 2.7, 1, (144 if prayer else 221)*(1-profile))
+        x, y = view.project(0, 41+11*profile+7*prayer, 111-11*profile)
+        with place(c, x-4*turn, y, flip=not prayer or turn>.25):
             hair(c, (-5, -3, -4, 2, -3, 5, 4, 6), K, 5, 1, 255*(1-profile))
         if hidden < 1:
             x, y = view.project(0, 73+3*profile, 91-15*profile)
-            with place(c, x-4*profile, y):
+            with place(c, x+4*profile-6*sin(2*angle)**2, y+3*prayer):
                 c.scale(.4+.6*depth, 1-hidden)
                 if mouth:
                     oval(c, 0, 0, 14, 8*mouth, 0x594045)
                     oval(c, 0, 1, 8, 5*mouth, W)
-                hair(c, (-18, -6*smile, -5, 4*smile-8*mouth, 6, 4*smile-8*mouth,
-                         18, -6*smile), INK, 3.9, 1)
+                half = 19-8*turn if prayer else 18
+                hair(c, (-half, -6*smile, -5, 4*smile-8*mouth-prayer, 6, 4*smile-8*mouth-prayer,
+                         half, -6*smile), INK, 3.4 if prayer else 3.9, 1)
     _crown(c, t, view, swing, prayer, direction)
     # A receding ear disappears behind the cheek, including the dangling bead.
     # At the frontal crossing both ears meet the same silhouette.

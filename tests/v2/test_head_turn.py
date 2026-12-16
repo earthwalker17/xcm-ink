@@ -16,7 +16,7 @@ def test_cheek_outline_tracks_the_tangent_through_profile(yaw):
     view = View(yaw, 8)
     # An independent angular sweep of the cheek section brackets the
     # silhouette even when the camera sees the back of the head.
-    points = [view.project(89*cos(radians(a)), 39, 25.5+72.5*sin(radians(a)))
+    points = [view.project(81*cos(radians(a)), 39, 27+69*sin(radians(a)))
               for a in range(360)]
     for side in (-1, 1):
         x, y = view.jaw(side)[0]

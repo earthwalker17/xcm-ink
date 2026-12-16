@@ -129,7 +129,8 @@ def _fan(c,n,turn):
                 phase = i*8.15+side*.72+sin(n*.13)*.25
                 if i==5 and side>0:
                     width *= .44
-                lock(c,arc,width,phase,light,loose=.89,bleed=(.72,.47,.38,.31,.24,.15,.05,0,.1)[i])
+                lock(c,arc,width,phase,light*(.83-.26*drag),loose=.89,
+                     bleed=(.72,.47,.38,.31,.24,.15,.05,0,.1)[i])
                 if i in (1,2,4,6):
                     # Brush out again from the inside bend. Keep the fine tips
                     # with the hook even when the wind is almost edge-on.
@@ -144,6 +145,11 @@ def _fan(c,n,turn):
             if drag:
                 lock(c,(41,41,164,143,252,82,331,113,
                         425,145,462,175,346+272*drag,290),146*drag,3,.88,bleed=.71)
+                # Join the separate tips into a deep shadow at the nape.
+                # The overlying reflection leads into the back of the head.
+                hair(c,(54,-72,236,197,377,-123,682,45),BLACK,182*drag,2,218)
+                hair(c,(54,-101,286,133,419,-84,594,11),0x6D6870,66*drag,2,146)
+                hair(c,(64,-129,236,69,448,-65,572,-135),BLACK,79*drag,2,214)
 
 
 def _shoulders(c,turn):
@@ -174,7 +180,7 @@ def _shoulders(c,turn):
 def prayer_turn(c,n):
     """The clasp travels a shorter arc than the forehead, with a late wrist roll."""
     yaw = key(n,(2310,0),(2311,.43),(2314,.43),(2315,.7),(2318,.7),(2319,1))
-    x = key(n,(2310,636),(2311,640),(2314,640),(2315,681),(2318,681),(2319,729))
+    x = key(n,(2310,636),(2311,649),(2314,649),(2315,696),(2318,696),(2319,741))
     y = key(n,(2310,272),(2311,282),(2314,282),(2315,296),(2318,296),(2319,314))
     with place(c,x,y):
         with place(c,14*yaw,-6*yaw):
