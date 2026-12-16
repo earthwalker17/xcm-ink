@@ -27,6 +27,11 @@ def bolts(c):
             mark(c, "26 -11 L37 -10 L31 11 L18 12Z", PALE, a=204)
 
 
+def folded_cloth(n):
+    """The same point on the top layer for the donor and the receiver."""
+    return 7,-20,.9,1+2*sin(n*.31)
+
+
 def logs(c):
     for i, j in ((1, -2), (4, -1), (-8, 1), (0, 0)):
         with place(c, i, 11*j, 1, -3*j):
@@ -71,7 +76,7 @@ def stack(c, n):
         with place(c, 0, -12, .8, -9):
             greens(c)
     if n >= 1937:
-        with place(c, 2, -30, .93, 6+2*sin(n*.31)):
+        with place(c, *folded_cloth(n)):
             bolts(c)
     if n >= 1989:
         with place(c, -57, -73):

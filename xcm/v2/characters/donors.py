@@ -1,9 +1,9 @@
 """Three arrivals across the valley, staged as held views and reverses."""
-from math import sin
+from math import cos, radians, sin
 
 from xcm.engine.brush import key, place
 from .figure import basket_pose
-from .parcels import SLATE, PALE, bolts, branch, greens, hen, logs
+from .parcels import SLATE, PALE, bolts, branch, folded_cloth, greens, hen, logs
 from .strokes import K, W, bloom, hair, mark, oval, path, shape, wash
 
 BARE = 0xFFF6F0
@@ -155,11 +155,15 @@ def _cloth_offer(c, n):
         # Drop to the animated rim while the cuff follows the near palm.
         catch = key(n, (1929, 0), (1937, 1))
         a, b, scale, *_, load = basket_pose(n)
-        u, v = (a+load[0]*scale-x)/z, (b+(load[1]-30)*scale-y)/z
-        dx = -101+(u+101)*catch
-        dy = 103+(v-103)*catch
+        px,py,weight,tilt = folded_cloth(n)
+        angle = radians(load[2])
+        u = (a+(load[0]+px*cos(angle)-py*sin(angle))*scale-x)/z
+        v = (b+(load[1]+px*sin(angle)+py*cos(angle))*scale-y)/z
+        dx = -81+(u+81)*catch
+        dy = 92+(v-92)*catch
         if n < 1937:
-            with place(c, dx, dy, .96-.22*catch, -3+6*catch):
+            with place(c, dx, dy, .96+(weight*scale/z-.96)*catch,
+                       -3+(3+load[2]+tilt)*catch):
                 bolts(c)
         hx, hy = dx-26+20*catch, dy+12+10*max(0, n-1937)
         shape(c, f"-26 47 Q-76 74 -75 101 L{hx+7} {hy-5} L{hx+12} {hy+20} "

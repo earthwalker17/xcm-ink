@@ -224,7 +224,7 @@ def _pass(c, n):
         hair(c, (u-20, 66, u-29, 54, u-24, 49, u-12, 19+v), K, 2, 1, 167)
         with place(c, u, v, 1, -rock):
             if n < 1785:
-                with place(c, 0, 0, 1, key(n, (1770, -16), (1777, -14), (1785, 0))):
+                with place(c, 0, 0, 1, key(n, (1770, 1), (1777, -3), (1785, 0))):
                     _candy(c, 1785)
                 shape(c, "-13 10 Q-17 4 -12 -1 Q-13 -6 -8 -8 Q-7 -13 -2 -12 "
                       "L4 -9 Q10 -19 13 -13 Q17 -6 13 3 L6 21",
@@ -270,7 +270,7 @@ def children(c, n, draw_child):
         a = radians(rock)
         size = .939
         hx, hy = sweet_contact(1785)
-        transfer = ease((n-1779)/6)
+        transfer = ease((n-1779)/5)
         x = key(n, (1769, 456), (1774, 487), (1781, 490))
         y = key(n, (1769, 383), (1775, 367), (1781, 369))
         x += (hx-size*(u*cos(a)-v*sin(a))-x)*transfer

@@ -179,7 +179,7 @@ def _hanging(c,tuck):
 
 def _candy(c,n):
     """Only the skewer. The child and Nian wrap different hands around it."""
-    with place(c,0,0,1,key(n,(1785,5),(1793,18),(1804,13))):
+    with place(c,0,0,1,key(n,(1785,-12),(1787,-7),(1793,18),(1804,13))):
         mark(c,"0 -98 L0 12",0x664A43,2.3)
         for j in range(6):
             y=-22-13*j
@@ -190,18 +190,20 @@ def _candy(c,n):
 def _take(c,n):
     # The palm rolls over the stick before the forearm turns up to the chest.
     _candy(c,n)
-    angle=key(n,(1785,-18),(1787,0),(1793,19),(1804,13))
+    angle=key(n,(1785,-17),(1787,-6),(1793,19),(1804,13))
     with place(c,angle=angle):
-        shape(c,"-9 7 C-11 -1 -10 -10 -7 -12 Q-4 -14 1 -12 "
-              "Q3 -16 7 -14 Q10 -13 8 -9 Q15 -8 11 -4 Q15 -1 10 2 "
-              "Q13 6 8 8 Q9 13 2 13 Q-5 14 -9 9",
-              wash(-9,9,10,-9,0xDFBFB8,SKIN,W),1.38,INK)
-        hair(c,(2,-12,5,-12,8,-9,10,-9),K,1.59)
-        hair(c,(11,-4,7,-5,4,-7,-2,-6),INK,1.47,1)
-        hair(c,(10,2,5,0,1,-1,-3,0),K,1.29,1)
-        hair(c,(8,8,4,7,2,5,-3,6),INK,1.21,1)
-        hair(c,(-8,-10,-11,-7,-10,4,-7,9),K,1.9)
-        hair(c,(-7,-4,-6,0,-7,3,-4,5),CLOUD,.9,0,164)
+        # Thumb closes over the upper knuckle. Leave a narrow sliver of the
+        # bamboo between the child's retreating palm and the little finger.
+        curl=ease((n-1785)/3)
+        shape(c,"12 -6 Q5 -15 1 -14 C-9 -17 -13 -11 -10 -7 "
+              f"Q-14 -5 -11 0 Q-12 4 -8 6 Q-8 {13-3*curl} -1 11 "
+              "Q5 12 9 7 L15 4",wash(7,8,-8,-5,0xDCB8AE,SKIN,W),1.4,INK)
+        hair(c,(-10,-7,-8,-9,-3,-8,-1,-6),INK,1.48,1)
+        hair(c,(-11,0,-8,-2,-4,-1,0,1),K,1.32,1)
+        hair(c,(-8,6,-6,4,-2,5,1,6),INK,1.21,1)
+        with place(c,5,-8,.93,-22*curl):
+            shape(c,"7 1 Q3 -5 -1 -5 C-7 -7 -9 -3 -5 0 L-2 3 Q4 9 7 5",
+                  wash(-6,-4,4,7,W,SKIN,0xDCB8AE),1.25,INK)
 
 
 def _palm(c,spread):
@@ -231,14 +233,14 @@ def _gesture(c,n,elbow,wrist,left,stop):
             _hanging(c,.07+.23*roll)
     elif stop and left:
         lift=ease((n-1834)/6)
-        give=ease((n-1847)/5)
-        angle=key(n,(1836,132),(1838,54),(1840,16),(1847,13),(1852,81))
+        give=ease((n-1850)/2)
+        angle=key(n,(1836,132),(1838,54),(1840,16),(1850,13),(1852,81))
         with place(c,angle=angle):
             c.scale(.61+.39*ease((n-1836)/2),1-.43*sin(pi*lift)-.36*give)
             _palm(c,lift*(1-.72*give))
     elif left and 1780<=n<1785:
         turn=ease((n-1780)/4)
-        with place(c,angle=axis*.77+65*turn,flip=True):
+        with place(c,angle=axis*.77+34*turn,flip=True):
             c.scale(1-.18*turn,1-.47*turn)
             _hanging(c,turn)
     else:
@@ -253,9 +255,10 @@ def _hamper(c,n):
         oval(c,x,y,16,14,wash(x,y-14,x,y+6,0xEDC3B8,0xC5807D))
         oval(c,x,y,16,14,K,212,1.3)
         hair(c,(x,y-12,x-6,y-2,x+3,y-18,x+8,y-18),INK,1.3)
-    shape(c,"-79 0 Q-74 53 1 55 Q66 52 79 0Z",
+    shape(c,"-86 0 Q-74 64 1 59 Q76 62 86 0Z",
           wash(-71,7,77,28,0x514B52,0xB9ABA9,0x887D7D,0x61585D),2.2)
-    shape(c,"-82 -1 Q-26 -12 82 -3 L81 5 Q-8 0 -82 8Z",0xA89B97,2)
+    shape(c,"-89 -2 Q-26 -12 88 -3 L88 6 Q-8 -2 -89 8Z",0xA89B97,2)
+    hair(c,(-88,6,-53,2,42,-3,89,6),K,4,2)
     for j in (-3,-2,2,3):
         with place(c,j*18,8,1,j*4):
             hair(c,(1,0,-2,11,3,21,0,27),K,1.3,1)
@@ -264,17 +267,26 @@ def _hamper(c,n):
     stack(c, n)
 
 
-def _grip(c):
-    shape(c,"-7 -5 Q-1 -6 5 -11 Q11 -13 20 -15 C23 -15 24 -12 19 -10 "
-          "L12 -6 Q13 -4 18 -4 L33 -6 Q38 -6 35 -3 Q33 -1 24 0 "
-          "Q41 -2 37 2 Q35 4 28 5 Q36 6 30 9 L19 11 Q24 15 13 14 "
-          "Q4 15 1 10 L-7 8 Q-10 1 -7 -5",
+def _grip(c,far,load):
+    """Settle under the rim, passing the far thumb behind the wicker."""
+    if far:
+        shape(c,"-5 -7 C-18 -13 -24 0 -20 9 Q-17 18 -7 17 Q-3 22 11 18 "
+              "Q16 16 15 13 C23 11 23 6 18 6 Q24 2 20 0 L9 1 Q2 1 -5 -7",
+              wash(-17,3,15,12,0xE5C3BA,SKIN,W),1.38,INK)
+        hair(c,(-12,-4,-7,5,7,8,20,1),INK,1.65,2)
+        hair(c,(-13,6,-7,14,8,12,19,6),K,1.42,1)
+        hair(c,(-9,13,-6,17,7,19,15,13),INK,1.26,1)
+        return
+    shape(c,"-7 -5 Q1 -9 7 -11 Q12 -11 21 -9 C25 -8 23 -4 18 -4 "
+          "L12 -4 Q9 1 18 3 L32 6 Q40 8 34 11 Q31 12 24 11 "
+          "Q35 13 32 16 Q29 18 25 17 Q31 22 24 21 L17 21 Q15 25 10 23 "
+          "Q2 21 -3 12 L-9 6 Q-10 1 -7 -5",
           wash(-7,8,20,-15,0xE5CBC2,SKIN,W),1.27,INK)
-    hair(c,(9,-5,12,-3,14,-5,20,-4),INK,1.3)
-    hair(c,(13,1,20,1,23,0,28,-1),INK,1.23,1)
-    hair(c,(14,6,19,6,25,5,31,5),INK,1.16,1)
-    hair(c,(21,11,19,11,15,11,12,10),INK,1.16,1)
-    hair(c,(-4,7,3,8,2,14,11,14),K,1.71,1)
+    hair(c,(9,-6,9,-1,12,3,19,3),INK,1.43)
+    hair(c,(11,6+2*load,15,10,21,10,29,11),INK,1.38,1)
+    hair(c,(10,13,14,15,19,16,26,17),INK,1.22,1)
+    hair(c,(20,21,15,21,12,19,9,18),INK,1.19,1)
+    hair(c,(-7,7,-1,12,1,20,10,23),K,1.71,1)
 
 
 def _support(load,side):
@@ -339,10 +351,10 @@ def _actor(c,n,pose,*,tilt=0,yaw=0,blink=0,gaze=0,look=.35,smile=0,mouth=0,
         with place(c,*load[:2],1,load[2]):
             _hamper(c,n)
             for side in (-1,1):
-                with place(c,side*53,40,1,side*-12,flip=side>0):
+                with place(c,side*53,40,1,side*-8,flip=side>0):
                     # Foreshorten the fingers wrapping around the receding wall.
                     c.scale(1-.28*max(0,side*load[0]/42),1)
-                    _grip(c)
+                    _grip(c,side>0,ease((n-1853)/4))
 
 
 def _wake_turn(n):
@@ -381,7 +393,7 @@ def waking(c,n):
 
 def sweet_pose(n):
     recoil = key(n,(1765,0),(1773,1),(1783,1),(1791,0))
-    take = ease((n-1778)/15)
+    take = key(n,(1778,0),(1785,.435),(1787,.445),(1793,1))
     interest = key(n,(1734,0),(1747,1),(1765,1),(1772,.07),(1787,0))
     s = key(n,(1719,1.06),(1747,1),(1819,.92))
     breath = 2*sin(n*.17)
@@ -391,7 +403,7 @@ def sweet_pose(n):
     right = (74+31*recoil,170-33*recoil)
     arc = sin(take*pi)
     pose = Stance((sx,sy),(hx,hy),-4*interest-5*recoil,(left,right),
-                  ((-102+sx+92*take-41*arc,273-140*take-20*arc),(99-57*recoil,273-68*recoil)),
+                  ((-102+sx+92*take-7*arc,273-140*take-20*arc),(99-57*recoil,273-68*recoil)),
                   18*sin(n*.12)-41*recoil)
     return 645-5*interest+24*recoil,197+breath+7*recoil+7*ease((n-1785)/9),s,pose,interest,recoil,take
 
@@ -427,7 +439,9 @@ def _basket_weight(n):
     xoff = key(n,(1853,42),(1861,35),(1881,29),(1897,0),(1911,-7),(1929,11),(1949,10),(1979,3))
     height = key(n,(1853,121),(1861,125),(1901,128),(1910,109),(1926,131),(1980,112))
     angle = key(n,(1853,-13),(1861,-9),(1881,-12),(1895,0))
-    load = xoff,height+3*sin(n*.34),angle+8*lean+1.3*cos(n*.24)
+    # The elbow on the donor's side drops as Nian turns to accept the cloth.
+    bow_angle = key(n,(1916,0),(1928,0),(1929,1),(1949,1),(1955,0))
+    load = xoff,height+3*sin(n*.34)-12*bow_angle,angle+8*lean+17*bow_angle+1.3*cos(n*.24)
     return lean,bow,load
 
 
@@ -441,7 +455,7 @@ def basket_pose(n):
     y = key(n,(1821,238),(1836,238),(1842,241),(1850,240),(1857,253),(1880,252),(1897,249),(1929,246),(1999,239))
     sx,sy = 6*lean,57-8*bow
     hx,hy = 28*lean,176-24*bow
-    catch = ease((n-1847)/6)
+    catch = key(n,(1850,0),(1851,.47),(1852,.95),(1853,1))
     load = None
     if n>=1853:
         load = rim
@@ -453,10 +467,11 @@ def basket_pose(n):
         wrists = tuple((u+(a-u)*catch,v+(b-v)*catch)
                        for (u,v),(a,b) in zip(rest,rim))
     up = lift+(1-lift)*catch
-    pose = Stance((sx,sy),(hx,hy),6*lean,
-                  ((sx-72-6*(up-catch),171-15*up-3*catch),(sx+78+5*up,170-28*up)),
+    brace = key(n,(1928,0),(1929,1),(1950,1),(1955,0))
+    pose = Stance((sx-10*brace,sy),(hx-14*brace,hy),6*lean+16*brace,
+                  ((sx-72-6*(up-catch)-25*brace,171-15*up-3*catch-21*brace),(sx+78+5*up,170-28*up)),
                   wrists,48*lean+11*sin(n*.13))
-    return x,y+bow*39+2*sin(n*.18)+7*ease((n-1853)/4),size,pose,lean,bow,lift,load
+    return x+8*brace,y+bow*(39-13*brace)+2*sin(n*.18)+7*ease((n-1853)/4),size,pose,lean,bow,lift,load
 
 
 def _basket_turn(n):
@@ -469,7 +484,7 @@ def procession(c,n):
     x,y,size,pose,lean,bow,lift,load = basket_pose(n)
     with place(c,x,y,size):
         _actor(c,n,pose,tilt=key(n,(1834,0),(1843,2),(1856,4),(1881,2),(1899,-3),
-               (1903,-14),(1912,-14),(1917,2),(1926,2),(1931,21),(1950,21),(1955,-5),
+               (1903,-14),(1912,-14),(1917,2),(1928,2),(1929,25),(1950,21),(1955,-5),
                (1971,-5),(1976,9)),yaw=_basket_turn(n),
                lag=_basket_turn(n-4),pitch=key(n,(1833,1),(1840,5),(1849,5),(1857,13),
                (1888,10),(1899,4),(1903,15),(1912,15),(1917,1),(1926,1),(1932,13),

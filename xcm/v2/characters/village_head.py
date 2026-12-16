@@ -146,7 +146,8 @@ def mane(c, t, yaw, lag, wound):
                 drag = side*(turn-trail)
                 c.scale(1-.69*fold,1)
                 mark(c, "-11 -181 C142 -201 157 -75 146 8 Q136 87 186 184 "
-                     "C246 298 175 362 208 513 L-11 469Z",silk)
+                     "C261 317 163 346 208 489 Q151 463 147 379 Q117 408 124 478 "
+                     "C65 407 80 309 -11 290Z",silk)
                 wind = 13*sin(t*2.76+side)-35*side*trail-42*drag
                 lag_y = 24*sin(t*2.76+side-1.24)+17*drag
                 tip = 359+lag_y+22*wound
