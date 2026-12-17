@@ -96,6 +96,15 @@ effects are interpretations. The original performance is more intricate.
 | V2 · 3342 frames | Parametric actors, procedural scenes, authored score and pen lettering | Complete film |
 | [V1 · 876 frames](docs/archive/v1.md) | Contours fitted to individual exposures with local controls | Demo and tests. Full V1 requires private materials |
 
+### Watch the published V2 study
+
+[![V2 YouTube cover — Can Code Paint?](docs/youtube-thumbnail-v2.jpg)](https://youtu.be/H33EuMPOm30)
+
+[Watch V2 on YouTube](https://youtu.be/H33EuMPOm30) · 2560 × 1080 · 111.4 seconds.
+At 1:14, watch Nian turn into a sweep of ink. The [final cut notes](docs/v2/final.md)
+explain how three drawings carry the turn. The cover is a separate
+promotional illustration made with OpenAI ImageGen.
+
 ### Watch the published V1 study
 
 [![V1 YouTube cover — 876 frames in Python](docs/youtube-thumbnail.jpg)](https://youtu.be/x8lOpmxyVqc)
